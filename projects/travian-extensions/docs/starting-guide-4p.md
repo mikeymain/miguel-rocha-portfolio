@@ -19,7 +19,7 @@ The step list follows the 4 party farming start from the community "Settling" sp
 
   ![Gold glow around the village-centre hotspot](images/qol-village-centre-glow.png)
 
-- The in-game glow pauses while the build queue is full and returns when a slot opens.
+- The in-game glow pauses while the build queue is full and returns when a slot opens. An unused Travian Plus waiting slot keeps the glow available.
 
 - To reuse a village's building positions, visit its resources and village centre, select it in **Build order**, then open the guide and click **Use this village layout**. The saved layout supplies preferred slots across worlds. If the preferred slot is occupied, the guide selects another free slot. Open the highlighted slot to see the building choice marked in the construction menu.
 - The highlighted row is the next required step. **Optional** rows are skipped by the highlight and the progress count.

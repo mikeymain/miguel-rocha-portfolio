@@ -13,6 +13,10 @@
 - Units needed forecasts the oasis defence at arrival using the selected team's travel time, scan age, and species spawn timers.
 - Troop loss tolerance now sets the estimated casualty limit. The calculator prefers loss-free clears up to 50 troops, then compares net resources across eligible loss thresholds.
 
+## Travian QoL 1.7.17 — 2026-11-28
+
+- The build glow stays visible while the Travian Plus waiting slot is available, even before the village has used it.
+
 ## Travian QoL 1.7.16 — 2026-11-28
 
 - The in-game build highlight pauses while the build queue is full and returns when a slot opens.

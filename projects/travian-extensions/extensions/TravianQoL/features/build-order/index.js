@@ -342,15 +342,17 @@
 		return n;
 	}
 
-	// Queue size is not in the page, so learn it: the most builds ever seen
-	// running at once on this host (1 without Plus, 2 with).
+	// The editable link list is a Travian Plus feature. Plus grants a waiting
+	// slot even if the village has never used it. Learn larger queues as before.
 	function hasFreeBuildSlot() {
 		const queued = queuedCount();
-		if (queued > queueCapacity) {
+		const plus = document.querySelector('#sidebarBoxLinklist a[href="/linklist"]');
+		const capacity = Math.max(queueCapacity, plus ? 2 : 1);
+		if (queued > capacity) {
 			queueCapacity = queued;
 			chrome.storage.local.set({ [capacityKey()]: queued });
 		}
-		return queued < queueCapacity;
+		return queued < capacity;
 	}
 
 	function render() {
