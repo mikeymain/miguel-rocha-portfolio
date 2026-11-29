@@ -84,6 +84,6 @@
 		});
 		return true;
 	}
-	// Defer slightly: the sidebar can render after document_idle.
+	// The game can render the sidebar after the document has been parsed.
 	setTimeout(() => scrapeVillages() || setTimeout(scrapeVillages, 2000), 500);
 })();
