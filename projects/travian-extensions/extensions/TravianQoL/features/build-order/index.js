@@ -29,7 +29,7 @@
 	const SLOT_HINT_ID = 'tqol-bo-slot-hint';
 	const TRAINING_COUNT = 'tqol-guide-training-count';
 	// Match the built-in Loot Calculator defaults by unit ID.
-	const FARM_UNITS = [5, 11, 24, 56, 63, 71];
+	const FARM_UNITS = [5, 11, 24, 56, 64, 71];
 	const STYLE_ID = 'tqol-bo-style';
 	const ORDER_ATTR = 'tqolBo';
 	const CSS = `
@@ -104,6 +104,7 @@
 	// other view saved (field levels for the village centre, building levels
 	// for the resources view).
 	let guideManual = new Set();
+	let farmProgress = {};
 	let storedFields = null;
 	let storedSlots = null;
 	let storedLayout = {};
@@ -115,6 +116,7 @@
 	const isResourcesPage = () => /^\/(dorf1\.php|resources)$/.test(location.pathname);
 	const isVillagePage = () => /^\/(dorf2\.php|village)$/.test(location.pathname);
 	const isSlotPage = () => /^\/(build\.php|building|slot)$/.test(location.pathname);
+	const isOwnTroopsPage = () => location.pathname === '/village/statistics/troops/own';
 	// Buildings the planner uses: boosts 5-9, main building 15, Hero's Mansion 37.
 	const TRACKED_GIDS = [5, 6, 7, 8, 9, 15, 37];
 	const bonusKey = () => BONUS_PREFIX + location.host;
@@ -277,8 +279,9 @@
 	/** { step, item } for the next starting guide step the game can show, or null. */
 	function guideTarget(fields, slots) {
 		const guide = window.TravianQoLGuide4P;
-		const step = guide.nextStep(fields, slots, guideManual);
-		const item = step?.visit ? { k: 'visit', g: step.visit } : step && guide.firstUnmet(step, fields, slots);
+		const step = guide.nextStep(fields, slots, guideManual, farmProgress);
+		const visit = guide.visitBuilding(step, farmProgress);
+		const item = visit ? { k: 'visit', g: visit } : step && guide.firstUnmet(step, fields, slots);
 		return item ? { step, item } : null;
 	}
 
@@ -318,6 +321,47 @@
 		markTargets(next?.el, wallTop);
 	}
 
+	const unitId = (icon) => Number(icon?.getAttribute('class')?.match(/\bu(\d+)\b/)?.[1]) || 0;
+	const farmTrainer = (unit) => unit % 10 === 1 ? 19 : 20;
+
+	function recordFarmProgress(unit, trained) {
+		const trainer = farmTrainer(unit);
+		const changes = {};
+		if (!farmProgress.farmResearch) changes.farmResearch = true;
+		if (farmProgress.farmTrainer !== trainer) changes.farmTrainer = trainer;
+		if (trained && !farmProgress.farmTraining) changes.farmTraining = true;
+		if (!Object.keys(changes).length) return;
+		Object.assign(farmProgress, changes);
+		saveSnapshot(farmProgress);
+	}
+
+	function readAcademyResearch() {
+		const academy = document.querySelector('#build.gid22');
+		// The current and future lists together include the units still locked.
+		if (!academy?.querySelector('.build_details.researches') || !academy.querySelector('#researchFuture.researches')) return;
+		const locked = [...academy.querySelectorAll('.research .title img.unit')].map(unitId);
+		const tribe = Math.ceil(locked.find(Boolean) / 10);
+		const farm = FARM_UNITS.find((unit) => Math.ceil(unit / 10) === tribe);
+		if (!farm || locked.includes(farm)) return;
+		if (academy.querySelector('table:is(.under_progress, .underProgress) .u' + farm)) return;
+		recordFarmProgress(farm, false);
+	}
+
+	function readOwnTroops() {
+		if (!guideOn()) return;
+		const table = document.querySelector('#content table#troops');
+		const row = [...table?.tBodies[0]?.rows || []].find((r) => {
+			const link = r.querySelector('.villageName a[href]');
+			return link && new URL(link.href).searchParams.get('newdid') === villageId();
+		});
+		if (!row) return;
+		const columns = [...table.tHead?.rows[0]?.cells || []];
+		const index = columns.findIndex((cell) => FARM_UNITS.includes(unitId(cell.querySelector('img.unit'))));
+		const total = row.cells[index]?.textContent.replace(/[\s.,'’\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '');
+		const count = window.TravianQoLGuide4P.STEPS.find((s) => s.training === 'farm').count;
+		if (/^\d+$/.test(total || '') && Number(total) >= count) recordFarmProgress(unitId(columns[index].querySelector('img.unit')), true);
+	}
+
 	function renderTraining() {
 		const build = document.querySelector('#build:is(.gid19, .gid20, .gid25, .gid26, .gid35)');
 		const labels = new Set(document.querySelectorAll('.' + TRAINING_COUNT));
@@ -331,6 +375,10 @@
 				if (!card) continue;
 				const { unit, present } = card;
 				const kind = FARM_UNITS.includes(unit) ? 'farm' : unit % 10 === 0 ? 'settler' : null;
+				if (kind === 'farm' && build.matches('.gid19, .gid20')) {
+					const count = window.TravianQoLGuide4P.STEPS.find((s) => s.training === 'farm').count;
+					recordFarmProgress(unit, present >= count);
+				}
 				const target = targets.find(s => s.training === kind);
 				if (!target) continue;
 				let queued = 0;
@@ -339,14 +387,14 @@
 					const count = desc.textContent.replace(BIDI, '').trim().match(/^\d+(?:[,.\s’']\d{3})*/)?.[0];
 					queued += Number(count?.replace(/\D/g, '')) || 0;
 				}
-				const remaining = Math.max(0, target.count - present - queued);
+				const remaining = kind === 'farm' && farmProgress.farmTraining ? 0 : Math.max(0, target.count - present - queued);
 				const label = duration.querySelector('.' + TRAINING_COUNT) || document.createElement('span');
 				if (!label.parentElement) {
 					label.className = TRAINING_COUNT;
-					duration.prepend(label);
+					duration.append(label);
 				}
 				label.title = 'Starting guide · ' + target.label;
-				const text = remaining + ' left · ';
+				const text = ' · ' + remaining + ' left';
 				if (label.textContent !== text) label.textContent = text;
 				labels.delete(label);
 			}
@@ -355,19 +403,19 @@
 	}
 
 	function trainingCard(duration, build) {
-		for (let card = duration.parentElement; card && card !== build; card = card.parentElement) {
-			const units = [...card.querySelectorAll('input[name^="t"]')].flatMap(input => {
-				const match = input.name.match(/^t(?:\[(\d+)\]|(\d+))$/);
-				return match ? [Number(match[1] || match[2])] : [];
-			});
-			if (units.length > 1) return null;
-			const present = card.textContent.replace(BIDI, '').match(/\bpresent\s+(\d+(?:[,.\s’']\d{3})*)\s*\)/i);
-			if (units[0] && present) return { unit: units[0], present: Number(present[1].replace(/\D/g, '')) };
-		}
-		return null;
+		const card = duration.closest('.action.troop');
+		if (!card || !build.contains(card)) return null;
+		// Form input names may use the troop's position within its tribe.
+		const unit = unitId(card.querySelector('.title .unit') || card.querySelector('.unit'));
+		const info = card.querySelector('.furtherInfo');
+		const digits = info
+			? info.textContent.replace(BIDI, '').match(/\d+(?:[,.\s’']\d{3})*/)?.[0]
+			: card.textContent.replace(BIDI, '').match(/\bpresent\s*(\d+(?:[,.\s’']\d{3})*)\s*\)/i)?.[1];
+		return unit && digits != null ? { unit, present: Number(digits.replace(/\D/g, '')) } : null;
 	}
 
 	function renderSlot() {
+		if (guideOn()) readAcademyResearch();
 		renderTraining();
 		const oldHint = document.getElementById(SLOT_HINT_ID);
 		const slot = Number(new URLSearchParams(location.search).get('id'));
@@ -398,7 +446,7 @@
 
 	function showSlotHint(oldHint, anchor, step) {
 		const hint = oldHint || document.createElement('p');
-		const label = 'Starting guide · ' + step.label + (step.visit ? ' · Tick in Build order when done' : '');
+		const label = 'Starting guide · ' + step.label;
 		if (!oldHint) hint.id = SLOT_HINT_ID;
 		if (hint.textContent !== label) hint.textContent = label;
 		if (hint.nextElementSibling !== anchor) anchor.before(hint);
@@ -460,14 +508,17 @@
 	}
 
 	function observeBuildChanges(container, update) {
+		const trackTroopCounts = isSlotPage() || isOwnTroopsPage();
 		observer = new MutationObserver((changes) => {
 			// Timer text changes do not affect the target or the available build slots.
 			if (changes.some((change) => change.type === 'attributes' ||
+				(trackTroopCounts && (change.target.nodeType === Node.ELEMENT_NODE ? change.target : change.target.parentElement)
+					?.closest('#build .furtherInfo, #content table#troops td')) ||
 				[...change.addedNodes, ...change.removedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE))) {
 				update();
 			}
 		});
-		observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-did', 'data-level', 'id'] });
+		observer.observe(container, { childList: true, subtree: true, characterData: trackTroopCounts, attributes: true, attributeFilter: ['class', 'data-did', 'data-level', 'id'] });
 	}
 
 	function applyBonuses(all) {
@@ -480,6 +531,14 @@
 		return [GUIDE_PREFIX + location.host, fieldsKey(), LAYOUT_KEY, capacityKey()];
 	}
 
+	function applyGuideSnapshot(snap) {
+		storedFields = snap?.fields || null;
+		storedSlots = snap?.slots || null;
+		storedLayout = snap?.layout || {};
+		farmProgress = { ...(snap?.farmResearch && { farmResearch: true }), ...(snap?.farmTraining && { farmTraining: true }),
+			...(snap?.farmTrainer && { farmTrainer: snap.farmTrainer }) };
+	}
+
 	function loadGuideState(done, preloaded) {
 		const guideKey = GUIDE_PREFIX + location.host;
 		const snapKey = fieldsKey();
@@ -487,10 +546,7 @@
 		const apply = (res) => {
 			queueCapacity = Math.max(1, Number(res?.[queueKey]) || 1);
 			guideManual = new Set(res?.[guideKey]?.[villageId()] || []);
-			const snap = res?.[snapKey]?.[villageId()];
-			storedFields = snap?.fields || null;
-			storedSlots = snap?.slots || null;
-			storedLayout = snap?.layout || {};
+			applyGuideSnapshot(res?.[snapKey]?.[villageId()]);
 			referenceLayout = res?.[LAYOUT_KEY] || {};
 			guideReady = true;
 			done();
@@ -508,10 +564,7 @@
 			if (changes[guideKey]) guideManual = new Set(changes[guideKey].newValue?.[villageId()] || []);
 			if (changes[LAYOUT_KEY]) referenceLayout = changes[LAYOUT_KEY].newValue || {};
 			if (changes[snapKey]) {
-				const snap = changes[snapKey].newValue?.[villageId()];
-				storedFields = snap?.fields || null;
-				storedSlots = snap?.slots || null;
-				storedLayout = snap?.layout || {};
+				applyGuideSnapshot(changes[snapKey].newValue?.[villageId()]);
 			}
 			onChange();
 		};
@@ -550,6 +603,7 @@
 				document.getElementById(SLOT_HINT_ID)?.remove();
 				scanVillage();
 			} else if (isSlotPage()) renderSlot();
+			else if (isOwnTroopsPage()) readOwnTroops();
 		};
 		loadGuideState(update, preloaded);
 		if (isVillagePage()) readGuideCp(update);
@@ -716,7 +770,7 @@
 				return false;
 			};
 			chrome.runtime?.onMessage?.addListener(messageListener);
-			const run = isResourcesPage() ? start : isVillagePage() || isSlotPage() ? startVillage : isMapPage() ? startMap : null;
+			const run = isResourcesPage() ? start : isVillagePage() || isSlotPage() || isOwnTroopsPage() ? startVillage : isMapPage() ? startMap : null;
 			if (!run) return;
 			if (preloaded) run(preloaded);
 			else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => run(), { once: true });
