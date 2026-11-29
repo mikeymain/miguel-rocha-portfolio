@@ -80,7 +80,7 @@
 		S('Stable 3', [b(GID.stable, 3)], 2105, 1200, 1, 6),
 		S('Population 150', null, 0, 4500, 0, 0, { metric: 'population', threshold: 150 }),
 		S('Research farm unit', null, 0, 0, 0, 0, { visit: GID.academy }),
-		S('Train 8 farm units', null, 3200, 3200, 0, 0),
+		S('Train 8 farm units', null, 3200, 3200, 0, 0, { visit: GID.stable }),
 		S('All resource fields to 4', allRes(4), 14280, 4800, 0, 12, { timing: 'Reach in 12–16h' }),
 		S('All Croplands to 5', all(CROP, 5), 9725, 2700, 0, 0),
 		S('Main Building 12', [b(GID.main, 12)], 9310, 2400, 11, 10),
