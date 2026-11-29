@@ -22,7 +22,7 @@ The step list follows the 4 party farming start from the community "Settling" sp
 - Build highlights pause while the build queue is full and return when a slot opens. An unused Travian Plus waiting slot keeps them available.
 - When **Research farm unit** is next, follow the gold glow to the village centre and then the Academy. The Academy marks the research step even when the build queue is full. After researching your chosen farm unit, tick the step in **Build order** to advance the highlight.
 
-- To reuse a village's building positions, visit its resources and village centre, select it in **Build order**, then open the guide and click **Use this village layout**. The saved layout supplies preferred slots across worlds. If the preferred slot is occupied, the guide selects another free slot. Open the highlighted slot to see the building choice marked in the construction menu.
+- To reuse a village's building positions, visit its resources and village centre, select it in **Build order**, then open the guide and click **Use this village layout**. The saved layout supplies preferred slots across worlds. If the preferred slot is occupied, the guide selects another free slot. Open the highlighted slot to see a gold border and glow around the recommended card in **Construct new building**.
 - The highlighted row is the next required step. **Optional** rows are skipped by the highlight and the progress count.
 - For all-field steps the guide skips fields already under construction. Single-field steps keep their target through intermediate upgrades. Buildings already under construction and steps ticked by hand are skipped.
 - **Cost** is the sheet's cost. **Net res/CP** is (cost - task reward) / CP per day gained, for steps that give CP.

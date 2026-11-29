@@ -68,11 +68,9 @@
 	stroke: #ffe176;
 	stroke-width: 4;
 }
-#content .buildingWrapper[data-tqol-bo="1"],
-#content .titleInHeader[data-tqol-bo="1"] {
-	outline: 3px solid #ffd75e;
-	outline-offset: 2px;
-	box-shadow: 0 0 0 2px #412700, 0 0 12px 4px rgba(255, 180, 0, .65);
+[id^="contract_building"][data-tqol-bo="1"] {
+	box-shadow: inset 0 0 0 3px #ffe176, inset 0 0 0 5px #412700,
+		inset 0 0 16px rgba(255, 180, 0, .45), 0 0 12px 3px rgba(255, 180, 0, .65);
 }
 #tqol-bo-slot-hint {
 	margin-block: 10px;
@@ -324,7 +322,7 @@
 		const target = guideOn() && storedFields && storedSlots ? guideTarget(storedFields, storedSlots) : null;
 		if (target?.item.k === 'visit') {
 			const building = document.querySelector('#build.gid' + target.item.g);
-			markTargets(building && document.querySelector('#content .titleInHeader'));
+			markTargets();
 			if (building) showSlotHint(oldHint, building, target.step);
 			else oldHint?.remove();
 			return;
@@ -337,8 +335,8 @@
 			return;
 		}
 		const card = [].concat(target.item.g).map((gid) => document.getElementById('contract_building' + gid)).find(Boolean);
-		const firstCard = document.querySelector('#content .buildingWrapper');
-		markTargets(card || (!firstCard && document.querySelector('#content .titleInHeader')));
+		const firstCard = document.querySelector('[id^="contract_building"]');
+		markTargets(card);
 		if (!firstCard) {
 			oldHint?.remove();
 			return;
@@ -348,7 +346,7 @@
 
 	function showSlotHint(oldHint, anchor, step) {
 		const hint = oldHint || document.createElement('p');
-		const label = 'Starting guide · ' + step.label;
+		const label = 'Starting guide · ' + step.label + (step.visit ? ' · Tick in Build order when done' : '');
 		hint.id = SLOT_HINT_ID;
 		if (hint.textContent !== label) hint.textContent = label;
 		if (hint.nextElementSibling !== anchor) anchor.before(hint);
