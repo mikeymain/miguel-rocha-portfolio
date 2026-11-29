@@ -107,20 +107,20 @@ function parseCellDelay(cell) {
 // ==========================================
 // TRAINING QUEUE FETCHER
 // ==========================================
+const TRAINING_BUILDING_NAMES = {
+	19: "Barracks",
+	20: "Stable",
+	21: "Workshop",
+	22: "Academy",
+	29: "Great Barracks",
+	30: "Great Stable",
+	36: "Trapper",
+	45: "Hospital",
+	46: "Hospital",
+};
+
 async function fetchTrainingData() {
 	if (!canFetch("training", 30000)) return;
-
-	const GID_NAMES = {
-		19: "Barracks",
-		20: "Stable",
-		21: "Workshop",
-		22: "Academy",
-		29: "Great Barracks",
-		30: "Great Stable",
-		36: "Trapper",
-		45: "Hospital",
-		46: "Hospital",
-	};
 
 	try {
 		const res = await fetch(
@@ -162,7 +162,7 @@ async function fetchTrainingData() {
 					(parseSmartDuration(durationSpan.textContent.trim()) ?? 0) / 1000;
 				if (seconds <= 0) return;
 
-				const buildingName = GID_NAMES[gid] || `Building ${gid}`;
+				const buildingName = TRAINING_BUILDING_NAMES[gid] || `Building ${gid}`;
 				const key = `${buildingName}__${vName}`;
 				if (!queueMap[key] || seconds > queueMap[key].seconds) {
 					queueMap[key] = { buildingName, vName, seconds };

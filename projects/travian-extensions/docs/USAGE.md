@@ -99,6 +99,8 @@ All active alarm countdowns use the same green timer text, including settlers an
 
 <a href="images/travalarm-timers.png"><img src="images/travalarm-timers.png" alt="Stable, settlers and research countdowns using identical timer text" width="236" /></a>
 
+Open a training building to add its remaining unit count to the alarm. The count drops as units finish, even after you leave the building page. Open the building again after changing its queue to refresh the count.
+
 Timers depend on available game data. Browser shutdown, computer sleep, expired sessions, and muted audio can affect alerts.
 
 TravAlarm refreshes game data only while its Travian tab is visible (a second monitor works) and the computer has had input in the last 10 minutes. Hidden tabs, an idle computer or a locked screen pause requests; new attacks are picked up when you return.

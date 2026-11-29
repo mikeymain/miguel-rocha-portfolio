@@ -85,6 +85,7 @@ function scan() {
     // Settler/Chieftain training on-page trigger (Residence/Palace only —
     // expansion units never appear on the troops training statistics page)
     if (isBuildingPage()) {
+      tryScan(scanTrainingBuilding, activeVillage);
       tryScan(scanSettlerTraining, activeVillage);
       tryScan(scanResearch, activeVillage);
     }
@@ -421,23 +422,82 @@ const NON_BUILDING_EMOJIS = [
   "🎓",
 ];
 
-// Settler/Chieftain ("expansion units") training only appears on the
-// Residence/Palace build page, inside `.trainExpansionUnits` — never on the
-// troops training statistics page that fetchTrainingData() reads. Scan the
-// on-page queue directly and emit a 🎓 alarm so it groups with the other
-// training alarms in the popup. Uses customType "settler" (not "training") so
-// the stats page's CLEAR_STALE_TRAINING can't wipe it.
+function trainingTimerMs(timer) {
+  if (!timer) return 0;
+  const text = cleanText(timer.textContent);
+  if (text.includes(":")) return parseSmartDuration(text) ?? 0;
+  return (Number(timer.getAttribute("value")) || 0) * 1000;
+}
+
+function readTrainingQueue(table) {
+  const rows = [...table.querySelectorAll("tbody .dur .timer")]
+    .map((timer) => {
+      const desc = timer.closest("tr").querySelector(".desc");
+      const text = cleanText((desc?.textContent || "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, ""));
+      const digits = text.match(/^\d+(?:[,.\s’']\d{3})*/)?.[0];
+      return { count: Number(digits?.replace(/\D/g, "")), end: trainingTimerMs(timer) };
+    })
+    .filter(({ end }) => end > 0)
+    .sort((a, b) => a.end - b.end);
+  const delay = rows.at(-1)?.end ?? 0;
+  if (!delay || rows.some(({ count }) => !Number.isSafeInteger(count) || count < 1)) {
+    return { delay };
+  }
+
+  const next = trainingTimerMs(table.querySelector("tr.next .timer"));
+  const unitBatches = rows.map(({ count, end }, i) => {
+    // The first unit may already be partly trained. Later batches start
+    // when the preceding batch ends.
+    const interval = i === 0 && count > 1 && next > 0 && next < end
+      ? (end - next) / (count - 1)
+      : (end - (rows[i - 1]?.end ?? 0)) / count;
+    return { count, endOffset: delay - end, interval: Math.max(1, interval) };
+  });
+  return { delay, unitBatches };
+}
+
+function refreshTrainingQueue(name, customType, queue) {
+  const existing = currentAlarms.find((a) => a.name === name && a.customType === customType);
+  if (existing && Math.abs(existing.scheduledTime - Date.now() - queue.delay) < 1500 &&
+      JSON.stringify(existing.unitBatches) === JSON.stringify(queue.unitBatches)) return;
+  api.runtime.sendMessage({
+    type: "REFRESH_ALARMS",
+    buildings: [{ name, customType, ...queue }],
+  });
+}
+
+function scanTrainingBuilding(activeVillage) {
+  const build = document.querySelector("#build");
+  const gid = build?.className.match(/\bgid(\d+)\b/)?.[1];
+  const building = TRAINING_BUILDING_NAMES[gid];
+  if (!building || gid === "22") return;
+  const table = build.querySelector("table.under_progress");
+  if (!table) return;
+  const queue = readTrainingQueue(table);
+  if (queue.unitBatches) {
+    refreshTrainingQueue(`🎓 ${building} (${activeVillage}) ${serverTag}`, "training", queue);
+  }
+}
+
+// Expansion-unit queues are absent from the training overview, so they keep
+// their own alarm type and stale-alarm cleanup.
 function scanSettlerTraining(activeVillage) {
   const wrapper = document.querySelector(".trainExpansionUnits");
   if (!wrapper) return;
 
   const alarmName = `🎓 Settlers (${activeVillage}) ${serverTag}`;
+  const table = wrapper.querySelector("table.under_progress");
+  const queue = table && readTrainingQueue(table);
+  if (queue?.unitBatches) {
+    refreshTrainingQueue(alarmName, "settler", queue);
+    return;
+  }
 
   // Each queued batch row carries a cumulative .timer (seconds until that batch
   // finishes); the largest one is the whole queue's completion time.
   let maxSeconds = 0;
   wrapper.querySelectorAll("table.under_progress .timer").forEach((t) => {
-    const s = parseInt(t.getAttribute("value"), 10) || 0;
+    const s = trainingTimerMs(t) / 1000;
     if (s > maxSeconds) maxSeconds = s;
   });
 

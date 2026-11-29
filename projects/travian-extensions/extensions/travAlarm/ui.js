@@ -660,6 +660,7 @@ function rebuildUI() {
       uiRefs.set(uid, {
         timeNode: card.querySelector(".t"),
         nameNode: card.querySelector(".n"),
+        unitsNode: card.querySelector(".tw-alarm-units"),
         finishNode: card.querySelector(".tw-alarm-finish"),
         progressNode: card.querySelector(".tw-alarm-progress"),
         cardNode: card,
@@ -845,6 +846,7 @@ function createAlarmNode(a, uniqueId) {
             </div>
             <div class="tw-alarm-timer">
                 <span class="t">--:--</span>
+                <span class="tw-alarm-units" hidden></span>
                 <span class="tw-alarm-finish"></span>
             </div>
         </div>
@@ -1093,6 +1095,11 @@ const _finishFormat = new Intl.DateTimeFormat([], {
   hour12: false,
 });
 
+function countTrainingUnits(batches, remaining) {
+  return batches.reduce((total, { count, endOffset, interval }) =>
+    total + Math.min(count, Math.max(0, Math.ceil((remaining - endOffset) / interval))), 0);
+}
+
 function tick() {
   const now = Date.now();
 
@@ -1138,15 +1145,23 @@ function tick() {
     const ref = uiRefs.get(uniqueId);
     if (!ref || !ref.timeNode) return;
 
-    // Finish time (tooltip + always-visible) only changes with the schedule
+    const remaining = a.scheduledTime - now;
     if (ref.finishFor !== a.scheduledTime) {
       ref.finishFor = a.scheduledTime;
-      const fTime = _finishFormat.format(a.scheduledTime);
-      ref.timeNode.dataset.finishTime = `Finish: ${fTime}`;
-      if (ref.finishNode) ref.finishNode.textContent = fTime;
+      const finishTime = _finishFormat.format(a.scheduledTime);
+      ref.timeNode.dataset.finishTime = `Finish: ${finishTime}`;
+      if (ref.finishNode) ref.finishNode.textContent = finishTime;
+    }
+    if (ref.unitsNode) {
+      const count = a.unitBatches ? countTrainingUnits(a.unitBatches, remaining) : null;
+      const units = count === null ? "" : `${count.toLocaleString()} ${count === 1 ? "unit" : "units"}`;
+      if (ref.unitsNode.textContent !== units) {
+        ref.unitsNode.textContent = units;
+        ref.unitsNode.hidden = count === null;
+      }
     }
 
-    const s = Math.max(0, Math.ceil((a.scheduledTime - now) / 1000));
+    const s = Math.max(0, Math.ceil(remaining / 1000));
     const isSilenced = silencedAlarms.has(uniqueId) || a.silenced;
     const newText = s === 0 ? "DONE" : formatHMS(s);
     if (ref.lastText !== newText) ref.timeNode.textContent = newText;

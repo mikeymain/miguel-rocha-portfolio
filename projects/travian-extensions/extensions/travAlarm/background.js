@@ -508,6 +508,12 @@ function handleMessage(msg, sender, sendResponse) {
               existing.name = newB.name;
               existing.noSound = newB.noSound || false;
             }
+            // The overview only knows the finish time. Keep a matching building snapshot.
+            if (newB.customType === "training" && existing.unitBatches && !newB.unitBatches &&
+                Math.abs(existing.scheduledTime - newScheduledTime) <= 2000) return;
+            if (newB.customType === "training" || newB.customType === "settler") {
+              existing.unitBatches = newB.unitBatches;
+            }
             existing.scheduledTime = newScheduledTime;
             existing.notified = false;
             if (newB.customType !== "culture" && newB.customType !== "world")
@@ -579,6 +585,7 @@ function handleMessage(msg, sender, sendResponse) {
             customType: newB.customType || null,
             isPinned: false,
             noSound: newB.noSound || false,
+            ...(newB.unitBatches ? { unitBatches: newB.unitBatches } : {}),
           });
         }
       });
