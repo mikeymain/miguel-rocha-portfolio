@@ -79,7 +79,7 @@
 		S('Stable 1', [b(GID.stable, 1)], 720, 600, 2, 5),
 		S('Stable 3', [b(GID.stable, 3)], 2105, 1200, 1, 6),
 		S('Population 150', null, 0, 4500, 0, 0, { metric: 'population', threshold: 150 }),
-		S('Research farm unit', null),
+		S('Research farm unit', null, 0, 0, 0, 0, { visit: GID.academy }),
 		S('Train 8 farm units', null, 3200, 3200, 0, 0),
 		S('All resource fields to 4', allRes(4), 14280, 4800, 0, 12, { timing: 'Reach in 12–16h' }),
 		S('All Croplands to 5', all(CROP, 5), 9725, 2700, 0, 0),
@@ -142,13 +142,14 @@
 	}
 
 	/**
-	 * First required step the game can show, that is not done and not ticked by
-	 * hand. Optional and manual steps are skipped.
+	 * First unfinished required step with an in-game target.
 	 * @param {Set<number>} [manual] step ids ticked by hand
 	 */
 	function nextStep(fields, slots, manual) {
 		for (const s of STEPS) {
-			if (s.optional || !s.need || manual?.has(s.id)) continue;
+			if (s.optional || manual?.has(s.id)) continue;
+			if (s.visit && slots?.[s.visit]?.length) return s;
+			if (!s.need) continue;
 			// Building levels unknown (village centre not opened yet): skip building steps.
 			if (!slots && s.need.some((item) => item.k === 'b')) continue;
 			if (!isDone(s, fields || [], slots)) return s;

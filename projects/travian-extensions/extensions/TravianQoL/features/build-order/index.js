@@ -51,10 +51,12 @@
 	stroke-linejoin: round;
 	vector-effect: non-scaling-stroke;
 }
-#villageContent .buildingSlot[data-tqol-bo="1"],
 #resourceFieldContainer svg.villageCenter > path[data-tqol-bo="1"] {
 	filter: drop-shadow(0 0 4px #ffd75e) drop-shadow(0 0 8px rgba(255, 200, 40, .85));
 	animation: tqol-bo-pulse 1.4s ease-in-out infinite alternate;
+}
+#villageContent .buildingSlot[data-tqol-bo="1"] {
+	filter: drop-shadow(0 0 2px #412700) drop-shadow(0 0 4px #ffe176) drop-shadow(0 0 9px #ffb400);
 }
 #villageContent .buildingSlot[data-gid="0"][data-tqol-bo="1"] .buildingShape,
 #villageContent .buildingSlot[data-gid="0"][data-tqol-bo="1"] .buildingShape path {
@@ -62,16 +64,24 @@
 	opacity: 1;
 }
 #villageContent .buildingSlot[data-gid="0"][data-tqol-bo="1"] .buildingShape path {
-	fill: rgba(255, 215, 94, .35);
-	stroke: #ffd75e;
-	stroke-width: 3;
+	fill: rgba(255, 215, 94, .5);
+	stroke: #ffe176;
+	stroke-width: 4;
 }
 #content .buildingWrapper[data-tqol-bo="1"],
 #content .titleInHeader[data-tqol-bo="1"] {
-	outline: 2px solid #ffd75e;
+	outline: 3px solid #ffd75e;
 	outline-offset: 2px;
+	box-shadow: 0 0 0 2px #412700, 0 0 12px 4px rgba(255, 180, 0, .65);
 }
-#tqol-bo-slot-hint { margin-block: 10px; color: #ffd75e; font-weight: bold; }
+#tqol-bo-slot-hint {
+	margin-block: 10px;
+	padding: 4px 8px;
+	width: fit-content;
+	background: #ffe8a2;
+	color: #412700;
+	font-weight: bold;
+}
 @keyframes tqol-bo-pulse {
 	from { filter: drop-shadow(0 0 3px #ffd75e) drop-shadow(0 0 5px rgba(255, 200, 40, .6)); }
 	to   { filter: drop-shadow(0 0 5px #ffd75e) drop-shadow(0 0 12px rgba(255, 200, 40, 1)); }
@@ -79,8 +89,7 @@
 @media (prefers-reduced-motion: reduce) {
 	#resourceFieldContainer a.resourceField[data-tqol-bo="1"] .labelLayer,
 	#resourceFieldContainer a:not(.resourceField)[data-tqol-bo="1"],
-	#resourceFieldContainer svg.villageCenter > path[data-tqol-bo="1"],
-	#villageContent .buildingSlot[data-tqol-bo="1"] { animation: none; }
+	#resourceFieldContainer svg.villageCenter > path[data-tqol-bo="1"] { animation: none; }
 }
 `;
 
@@ -269,7 +278,7 @@
 	function guideTarget(fields, slots) {
 		const guide = window.TravianQoLGuide4P;
 		const step = guide.nextStep(fields, slots, guideManual);
-		const item = step && guide.firstUnmet(step, fields, slots);
+		const item = step?.visit ? { k: 'visit', g: step.visit } : step && guide.firstUnmet(step, fields, slots);
 		return item ? { step, item } : null;
 	}
 
@@ -299,8 +308,11 @@
 	}
 
 	function renderVillage(buildings, slots) {
-		if (!hasFreeBuildSlot()) return markTargets();
 		const target = guideOn() && storedFields ? guideTarget(storedFields, slots) : null;
+		if (target?.item.k === 'visit') {
+			return markTargets(buildings.find((b) => b.gid === target.item.g)?.el);
+		}
+		if (!hasFreeBuildSlot()) return markTargets();
 		const next = target?.item.k === 'b' && pickBuildingSlot(target.item, buildings);
 		const wallTop = next?.slot === 40 && document.querySelector('#villageContent .buildingSlot.a40.top');
 		markTargets(next?.el, wallTop);
@@ -310,6 +322,13 @@
 		const oldHint = document.getElementById(SLOT_HINT_ID);
 		const slot = Number(new URLSearchParams(location.search).get('id'));
 		const target = guideOn() && storedFields && storedSlots ? guideTarget(storedFields, storedSlots) : null;
+		if (target?.item.k === 'visit') {
+			const building = document.querySelector('#build.gid' + target.item.g);
+			markTargets(building && document.querySelector('#content .titleInHeader'));
+			if (building) showSlotHint(oldHint, building, target.step);
+			else oldHint?.remove();
+			return;
+		}
 		const buildings = Object.entries(storedLayout).map(([slot, b]) => ({ ...b, slot: Number(slot) }));
 		const next = target?.item.k === 'b' && pickBuildingSlot(target.item, buildings);
 		if (!hasFreeBuildSlot() || !next || next.slot !== slot) {
@@ -324,11 +343,15 @@
 			oldHint?.remove();
 			return;
 		}
+		showSlotHint(oldHint, firstCard, target.step);
+	}
+
+	function showSlotHint(oldHint, anchor, step) {
 		const hint = oldHint || document.createElement('p');
-		const label = 'Starting guide · ' + target.step.label;
+		const label = 'Starting guide · ' + step.label;
 		hint.id = SLOT_HINT_ID;
 		if (hint.textContent !== label) hint.textContent = label;
-		if (hint.nextElementSibling !== firstCard) firstCard.before(hint);
+		if (hint.nextElementSibling !== anchor) anchor.before(hint);
 		injectStyle();
 	}
 
@@ -363,18 +386,19 @@
 		if (!guideReady) return;
 		// `building`: an upgrade to `level` is in the queue (shown in the settings tab).
 		saveSnapshot({ fields: fields.map(({ el, slot, gid, level }) => ({ slot, gid, level, ...(el.classList.contains('underConstruction') ? { building: true } : {}) })) });
-		if (!hasFreeBuildSlot()) return markTargets();
+		const useGuide = guideOn();
+		const target = useGuide ? guideTarget(fields, storedSlots) : null;
+		if (target?.item.k !== 'visit' && !hasFreeBuildSlot()) return markTargets();
 		// Plan deep enough to skip fields that already have an upgrade queued:
 		// the glow goes to the first step on a field that is not being built.
 		const building = new Set(fields.filter((f) => f.el.classList.contains('underConstruction')).map((f) => f.slot));
 		let next = null;
 		let village = null;
-		if (guideOn()) {
+		if (useGuide) {
 			// Show the guide's next field even while the previous step is building.
-			const target = guideTarget(fields, storedSlots);
 			const candidates = target?.item.n === 'all' ? fields.filter((f) => !building.has(f.slot)) : fields;
 			next = target?.item.k === 'f' ? window.TravianQoLGuide4P.pickField(target.step, target.item, candidates) : null;
-			if (target?.item.k === 'b') {
+			if (target?.item.k === 'b' || target?.item.k === 'visit') {
 				village = document.querySelector('#resourceFieldContainer svg.villageCenter > path')
 					|| document.querySelector('#resourceFieldContainer a:is(.village, .villageCenter, [href="/village"], [href^="/dorf2.php"])');
 			}
