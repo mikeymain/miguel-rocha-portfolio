@@ -99,7 +99,7 @@ All active alarm countdowns use the same green timer text, including settlers an
 
 <a href="images/travalarm-timers.png"><img src="images/travalarm-timers.png" alt="Stable, settlers and research countdowns using identical timer text" width="236" /></a>
 
-Open a training building to add its remaining unit count to the alarm. The count drops as units finish, even after you leave the building page. Open the building again after changing its queue to refresh the count.
+Open a training building to show the remaining unit count before its alarm name, for example **3 Stable**. The count drops as units finish, even after you leave the building page. Open the building again after changing its queue to refresh the count.
 
 Timers depend on available game data. Browser shutdown, computer sleep, expired sessions, and muted audio can affect alerts.
 

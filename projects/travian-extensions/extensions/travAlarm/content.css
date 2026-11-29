@@ -511,8 +511,7 @@
   text-shadow: 0 0 8px rgba(52, 211, 153, 0.2);
 }
 
-.tw-alarm-finish,
-.tw-alarm-units {
+.tw-alarm-finish {
   font-family: "JetBrains Mono", monospace;
   font-size: 10px;
   color: var(--tw-text-dim);

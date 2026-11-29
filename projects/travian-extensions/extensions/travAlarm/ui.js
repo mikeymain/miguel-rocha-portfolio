@@ -808,6 +808,7 @@ function getNameOnlyDisplay(rawName, isRecurring) {
   const s = getStructuredName(dailyName, isRecurring);
   let html = "";
   if (s.iconHtml) html += s.iconHtml;
+  html += '<span class="tw-alarm-units" title="Units remaining" hidden></span>';
   html += escapeHtml(s.name);
   if (s.isRecurring)
     html += ` <span class="recurring-indicator" title="Recurring Alarm">↺</span>`;
@@ -846,7 +847,6 @@ function createAlarmNode(a, uniqueId) {
             </div>
             <div class="tw-alarm-timer">
                 <span class="t">--:--</span>
-                <span class="tw-alarm-units" hidden></span>
                 <span class="tw-alarm-finish"></span>
             </div>
         </div>
@@ -1154,7 +1154,7 @@ function tick() {
     }
     if (ref.unitsNode) {
       const count = a.unitBatches ? countTrainingUnits(a.unitBatches, remaining) : null;
-      const units = count === null ? "" : `${count.toLocaleString()} ${count === 1 ? "unit" : "units"}`;
+      const units = count === null ? "" : `${count.toLocaleString()} `;
       if (ref.unitsNode.textContent !== units) {
         ref.unitsNode.textContent = units;
         ref.unitsNode.hidden = count === null;
