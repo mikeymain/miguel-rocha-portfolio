@@ -21,13 +21,15 @@ function readStock() {
   );
 }
 
-/** Cost boxes on the page, without dialogs, the simulator and troop movements. */
+/** Cost boxes eligible for an FNPC estimate. */
 function findCostWrappers() {
   const url = window.location.href.toLowerCase();
   if (url.includes("report") || url.includes("berichte.php")) return [];
   return Array.from(
     document.querySelectorAll(".resourceWrapper, .contractCosts, .showCosts"),
-  ).filter((el) => !el.closest(".dialog, #combatSimulator, table.troop_details"));
+  ).filter((el) => !el.closest(
+    ".dialog, #combatSimulator, table.troop_details, #build:is(.gid19, .gid20) .troop",
+  ));
 }
 
 /** Label text and done-at time for one cost, or null when it is affordable. */
