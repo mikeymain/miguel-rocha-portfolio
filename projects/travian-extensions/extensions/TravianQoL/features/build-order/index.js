@@ -12,7 +12,6 @@
 // no network calls.
 (function () {
 	const PLAN_DEPTH = 20; // steps planned so queued fields can be skipped
-	const DEBOUNCE_MS = 150;
 	// Per-host { villageId: [wood, clay, iron, crop] bonus % }.
 	const BONUS_PREFIX = 'travianQoL.buildOrder.';
 	// Per-host { villageId: { name, fields: [{slot, gid, level}], updatedAt } }.
@@ -93,7 +92,6 @@
 
 	let observer = null;
 	let storageListener = null;
-	let debounceTimer = null;
 	let bonuses = [0, 0, 0, 0];
 	let forceMax = false; // per-village "Simulate to level 20" toggle
 	let lastSnapshot = '';
@@ -347,7 +345,7 @@
 	function showSlotHint(oldHint, anchor, step) {
 		const hint = oldHint || document.createElement('p');
 		const label = 'Starting guide · ' + step.label + (step.visit ? ' · Tick in Build order when done' : '');
-		hint.id = SLOT_HINT_ID;
+		if (!oldHint) hint.id = SLOT_HINT_ID;
 		if (hint.textContent !== label) hint.textContent = label;
 		if (hint.nextElementSibling !== anchor) anchor.before(hint);
 		injectStyle();
@@ -407,9 +405,15 @@
 		markTargets(fields.find((f) => f.slot === next?.slot)?.el || village);
 	}
 
-	function schedule() {
-		clearTimeout(debounceTimer);
-		debounceTimer = setTimeout(render, DEBOUNCE_MS);
+	function observeBuildChanges(container, update) {
+		observer = new MutationObserver((changes) => {
+			// Timer text changes do not affect the target or the available build slots.
+			if (changes.some((change) => change.type === 'attributes' ||
+				[...change.addedNodes, ...change.removedNodes].some((node) => node.nodeType === Node.ELEMENT_NODE))) {
+				update();
+			}
+		});
+		observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-level', 'id'] });
 	}
 
 	function applyBonuses(all) {
@@ -465,10 +469,8 @@
 		chrome.storage.local.get(key, (res) => {
 			applyBonuses(res[key]);
 			render();
-			const container = document.getElementById('content') || document.body;
-			observer = new MutationObserver(schedule);
-			observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 		});
+		observeBuildChanges(document.getElementById('content') || document.body, render);
 		// Bonus edited in the settings tab: re-rank the highlighted fields.
 		const onGuide = watchGuideState(render);
 		storageListener = (changes, area) => {
@@ -483,6 +485,7 @@
 
 	function startVillage() {
 		const update = () => {
+			if (!guideReady) return;
 			if (isVillagePage()) {
 				document.getElementById(SLOT_HINT_ID)?.remove();
 				scanVillage();
@@ -492,12 +495,8 @@
 		if (isVillagePage()) readGuideCp(update);
 		storageListener = watchGuideState(update);
 		chrome.storage.onChanged?.addListener(storageListener);
-		const container = document.getElementById('content') || document.body;
-		observer = new MutationObserver(() => {
-			clearTimeout(debounceTimer);
-			debounceTimer = setTimeout(update, DEBOUNCE_MS);
-		});
-		observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-level'] });
+		// Construction dialogs can mount alongside the main content.
+		observeBuildChanges(isSlotPage() ? document.body : document.getElementById('content') || document.body, update);
 	}
 
 	// --- Map: tiles seen in tooltips and tile details --------------------
@@ -666,8 +665,6 @@
 			observer = null;
 			if (storageListener) chrome.storage.onChanged?.removeListener(storageListener);
 			storageListener = null;
-			clearTimeout(debounceTimer);
-			debounceTimer = null;
 			if (mapFeedListener) document.removeEventListener(MAP_FEED_EVENT, mapFeedListener);
 			mapFeedListener = null;
 			if (tileTimer) saveTiles();
