@@ -27,6 +27,9 @@
 	const VILLAGE_ENTRY = ':is(.villageList, #sidebarBoxVillageList, #sidebarBoxVillagelist) .listEntry:not(.group)';
 	const SLOT_SELECTOR = '#villageContent .buildingSlot:not(.top)';
 	const SLOT_HINT_ID = 'tqol-bo-slot-hint';
+	const TRAINING_COUNT = 'tqol-guide-training-count';
+	// Match the built-in Loot Calculator defaults by unit ID.
+	const FARM_UNITS = [5, 11, 24, 56, 63, 71];
 	const STYLE_ID = 'tqol-bo-style';
 	const ORDER_ATTR = 'tqolBo';
 	const CSS = `
@@ -315,7 +318,57 @@
 		markTargets(next?.el, wallTop);
 	}
 
+	function renderTraining() {
+		const build = document.querySelector('#build:is(.gid19, .gid20, .gid25, .gid26, .gid35)');
+		const labels = new Set(document.querySelectorAll('.' + TRAINING_COUNT));
+		if (build && guideOn()) {
+			const targets = window.TravianQoLGuide4P.STEPS.filter(s => s.training && !guideManual.has(s.id));
+			const durations = new Set([...build.querySelectorAll('.duration, .clock')].map(el =>
+				el.closest('.duration') || el.parentElement));
+			for (const duration of durations) {
+				if (!/\d+:\d{2}(?::\d{2})?/.test(duration.textContent)) continue;
+				const card = trainingCard(duration, build);
+				if (!card) continue;
+				const { unit, present } = card;
+				const kind = FARM_UNITS.includes(unit) ? 'farm' : unit % 10 === 0 ? 'settler' : null;
+				const target = targets.find(s => s.training === kind);
+				if (!target) continue;
+				let queued = 0;
+				for (const desc of build.querySelectorAll('table.under_progress tbody .desc')) {
+					if (!desc.querySelector('.u' + unit)) continue;
+					const count = desc.textContent.replace(BIDI, '').trim().match(/^\d+(?:[,.\s’']\d{3})*/)?.[0];
+					queued += Number(count?.replace(/\D/g, '')) || 0;
+				}
+				const remaining = Math.max(0, target.count - present - queued);
+				const label = duration.querySelector('.' + TRAINING_COUNT) || document.createElement('span');
+				if (!label.parentElement) {
+					label.className = TRAINING_COUNT;
+					duration.prepend(label);
+				}
+				label.title = 'Starting guide · ' + target.label;
+				const text = remaining + ' left · ';
+				if (label.textContent !== text) label.textContent = text;
+				labels.delete(label);
+			}
+		}
+		labels.forEach(label => label.remove());
+	}
+
+	function trainingCard(duration, build) {
+		for (let card = duration.parentElement; card && card !== build; card = card.parentElement) {
+			const units = [...card.querySelectorAll('input[name^="t"]')].flatMap(input => {
+				const match = input.name.match(/^t(?:\[(\d+)\]|(\d+))$/);
+				return match ? [Number(match[1] || match[2])] : [];
+			});
+			if (units.length > 1) return null;
+			const present = card.textContent.replace(BIDI, '').match(/\bpresent\s+(\d+(?:[,.\s’']\d{3})*)\s*\)/i);
+			if (units[0] && present) return { unit: units[0], present: Number(present[1].replace(/\D/g, '')) };
+		}
+		return null;
+	}
+
 	function renderSlot() {
+		renderTraining();
 		const oldHint = document.getElementById(SLOT_HINT_ID);
 		const slot = Number(new URLSearchParams(location.search).get('id'));
 		const target = guideOn() && storedFields && storedSlots ? guideTarget(storedFields, storedSlots) : null;
@@ -687,6 +740,7 @@
 			cpReading = null;
 			document.getElementById(STYLE_ID)?.remove();
 			document.getElementById(SLOT_HINT_ID)?.remove();
+			document.querySelectorAll('.' + TRAINING_COUNT).forEach(el => el.remove());
 			document.querySelectorAll('[data-tqol-bo]').forEach((el) => delete el.dataset[ORDER_ATTR]);
 		},
 	});

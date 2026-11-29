@@ -22,6 +22,7 @@ The step list follows the 4 party farming start from the community "Settling" sp
 - Build highlights pause while the build queue is full and return when a slot opens. An unused Travian Plus waiting slot keeps them available.
 - When **Research farm unit** is next, follow the gold glow to the village centre and then the Academy. The Academy marks the research step even when the build queue is full. After researching your chosen farm unit, tick the step in **Build order** to advance the highlight.
 - When **Train 8 farm units** is next, the glow leads to the Stable. Tick the training step in **Build order** when done to resume field highlights.
+- On training cards for the default farming unit of your tribe and for settlers, the number before the per-unit duration shows how many still need to be queued for the current training milestone. Units shown as present or already queued count toward the target. Tick the first settler step to move the target from one settler to three.
 
 - To reuse a village's building positions, visit its resources and village centre, select it in **Build order**, then open the guide and click **Use this village layout**. The saved layout supplies preferred slots across worlds. If the preferred slot is occupied, the guide selects another free slot. Open the highlighted slot to see a gold border and glow around the recommended card in **Construct new building**.
 - The highlighted row is the next required step. **Optional** rows are skipped by the highlight and the progress count.
