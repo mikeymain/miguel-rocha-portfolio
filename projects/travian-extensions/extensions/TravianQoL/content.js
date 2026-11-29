@@ -6,6 +6,9 @@
 	const KEY = window.TravianQoL.STORAGE_KEY;
 	const features = window.TravianQoL.features;
 	const live = new Map(); // id -> feature (currently initialised)
+	const earlyBuildOrder = window.TravianQoL.earlyBuildOrder;
+	if (earlyBuildOrder) live.set(earlyBuildOrder.id, earlyBuildOrder);
+	window.TravianQoL.contentStarted = true;
 
 	function applyState(enabledMap) {
 		for (const feature of features) {

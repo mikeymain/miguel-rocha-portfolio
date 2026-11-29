@@ -11,6 +11,7 @@
 // Compliance note: read-only DOM change plus extension storage. No clicks,
 // no network calls.
 (function () {
+	if (window.TravianQoL.features.some((feature) => feature.id === 'build-order')) return;
 	const PLAN_DEPTH = 20; // steps planned so queued fields can be skipped
 	// Per-host { villageId: [wood, clay, iron, crop] bonus % }.
 	const BONUS_PREFIX = 'travianQoL.buildOrder.';
@@ -23,7 +24,7 @@
 	// Per-host { villageId: [starting guide step ids ticked by hand] }.
 	const GUIDE_PREFIX = 'travianQoL.buildGuide.';
 	const LAYOUT_KEY = 'travianQoL.buildGuideLayout';
-	const VILLAGE_ENTRY = ':is(.villageList, #sidebarBoxVillageList, #sidebarBoxVillagelist) .listEntry';
+	const VILLAGE_ENTRY = ':is(.villageList, #sidebarBoxVillageList, #sidebarBoxVillagelist) .listEntry:not(.group)';
 	const SLOT_SELECTOR = '#villageContent .buildingSlot:not(.top)';
 	const SLOT_HINT_ID = 'tqol-bo-slot-hint';
 	const STYLE_ID = 'tqol-bo-style';
@@ -413,7 +414,7 @@
 				update();
 			}
 		});
-		observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-level', 'id'] });
+		observer.observe(container, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'data-did', 'data-level', 'id'] });
 	}
 
 	function applyBonuses(all) {
@@ -422,11 +423,15 @@
 	}
 
 	/** Loads the guide state, village snapshot and build queue capacity. */
-	function loadGuideState(done) {
+	function guideKeys() {
+		return [GUIDE_PREFIX + location.host, fieldsKey(), LAYOUT_KEY, capacityKey()];
+	}
+
+	function loadGuideState(done, preloaded) {
 		const guideKey = GUIDE_PREFIX + location.host;
 		const snapKey = fieldsKey();
 		const queueKey = capacityKey();
-		chrome.storage.local.get([guideKey, snapKey, LAYOUT_KEY, queueKey], (res) => {
+		const apply = (res) => {
 			queueCapacity = Math.max(1, Number(res?.[queueKey]) || 1);
 			guideManual = new Set(res?.[guideKey]?.[villageId()] || []);
 			const snap = res?.[snapKey]?.[villageId()];
@@ -436,7 +441,9 @@
 			referenceLayout = res?.[LAYOUT_KEY] || {};
 			guideReady = true;
 			done();
-		});
+		};
+		if (preloaded) apply(preloaded);
+		else chrome.storage.local.get(guideKeys(), apply);
 	}
 
 	// Guide ticks edited in the settings tab, or the other view saved its part.
@@ -457,10 +464,10 @@
 		};
 	}
 
-	function start() {
+	function start(preloaded) {
 		const key = bonusKey();
 		const maxKey = MAX20_PREFIX + location.host;
-		loadGuideState(render);
+		loadGuideState(render, preloaded);
 		readGuideCp(render);
 		chrome.storage.local.get(maxKey, (res) => {
 			forceMax = !!res?.[maxKey]?.[villageId()];
@@ -483,7 +490,7 @@
 		chrome.storage.onChanged?.addListener(storageListener);
 	}
 
-	function startVillage() {
+	function startVillage(preloaded) {
 		const update = () => {
 			if (!guideReady) return;
 			if (isVillagePage()) {
@@ -491,7 +498,7 @@
 				scanVillage();
 			} else if (isSlotPage()) renderSlot();
 		};
-		loadGuideState(update);
+		loadGuideState(update, preloaded);
 		if (isVillagePage()) readGuideCp(update);
 		storageListener = watchGuideState(update);
 		chrome.storage.onChanged?.addListener(storageListener);
@@ -646,7 +653,10 @@
 		id: 'build-order',
 		label: 'Build order',
 		description: 'Highlights the resource field with the best payback and numbers the next upgrades. Steps, oases and boost buildings are in the Build order tab.',
-		init() {
+		isHighlightPage: () => isResourcesPage() || isVillagePage() || isSlotPage(),
+		hasActiveVillage: () => !!activeVillage()?.dataset.did,
+		guideKeys,
+		init(preloaded) {
 			messageListener = (request, sender, sendResponse) => {
 				if (request?.type !== 'TQOL_ACTIVE_VILLAGE') return false;
 				sendResponse({ did: activeVillage()?.dataset?.did || null });
@@ -655,7 +665,8 @@
 			chrome.runtime?.onMessage?.addListener(messageListener);
 			const run = isResourcesPage() ? start : isVillagePage() || isSlotPage() ? startVillage : isMapPage() ? startMap : null;
 			if (!run) return;
-			if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run, { once: true });
+			if (preloaded) run(preloaded);
+			else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => run(), { once: true });
 			else run();
 		},
 		destroy() {
