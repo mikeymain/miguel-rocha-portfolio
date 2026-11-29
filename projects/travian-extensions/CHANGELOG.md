@@ -1,5 +1,9 @@
 # Changelog
 
+## World Watch 1.12.1 — 2026-11-29
+
+- The 15c Finder ranks croppers using the best three observed crop oasis bonuses in the centered 7 × 7 area.
+
 ## Rank Tracker 5.1.23 — 2026-11-28
 
 - Playtime checks the visible Beginner’s Protection countdown when the popup opens and corrects a stale start after a respawn when the timing is unambiguous.

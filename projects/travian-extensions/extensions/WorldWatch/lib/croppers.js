@@ -3,7 +3,7 @@
 	"use strict";
 	// Travian's map dictionary (karte.json) maps f6 to 1-1-1-15.
 	const cropperTitle = /^\s*\{k\.vt\}\s*\{k\.f6\}\s*$/;
-	const OASIS_RADIUS = 1;
+	const OASIS_RADIUS = 3;
 
 	function mapResponseHost(rawUrl) {
 		const url = URL.parse(rawUrl);
