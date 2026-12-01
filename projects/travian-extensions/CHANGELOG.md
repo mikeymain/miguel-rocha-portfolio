@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.5 — 2026-12-01
+
+- The theme applies before the first paint, so refreshing a game page no longer flashes the light theme.
+
 ## World Watch 1.12.1 — 2026-11-29
 
 - The 15c Finder ranks croppers using the best three observed crop oasis bonuses in the centered 7 × 7 area.
