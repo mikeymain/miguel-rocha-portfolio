@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 3.82 — 2026-12-01
+
+- The alarm list shows right after a refresh. It is read from saved storage first, instead of waiting for the background to wake up.
+
 ## TravAlarm 3.81 — 2026-12-01
 
 - The widget no longer rescans the page, rewrites storage and re-saves every alarm once a second because of the game's own countdowns. Open Travian tabs stay lighter and pages refresh faster.

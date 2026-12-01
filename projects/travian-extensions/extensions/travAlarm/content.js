@@ -144,7 +144,8 @@ function startLoops(firstAlarms) {
       syncState();
     }, 50);
   });
-  syncState(firstAlarms);
+  // Paint the stored state first, then take the background's live state.
+  syncState(firstAlarms).finally(() => syncState());
   const syncInterval = setInterval(() => {
     if (!isContextAlive()) return clearInterval(syncInterval);
     syncState();
@@ -234,10 +235,29 @@ function startTravAlarm() {
   loadWorldTimers().catch((err) =>
     console.warn("[TravAlarm] world timers unavailable:", err),
   );
-  const firstAlarms = api.runtime
-    .sendMessage({ type: "GET_ACTIVE_ALARMS" })
-    .catch(() => null);
+  // First paint reads the alarms the background persists, so the list shows
+  // without waiting for a sleeping service worker to wake and load. startLoops
+  // then syncs with the background for the live state.
+  const storedAlarms = readStoredAlarmState();
   Promise.all([loadProdCache(), restoreSectionState(), restoreVillageColors()]).then(() => {
-    startLoops(firstAlarms);
+    startLoops(storedAlarms);
   });
+}
+
+/** The background's persisted alarm state, in the GET_ACTIVE_ALARMS shape. */
+async function readStoredAlarmState() {
+  try {
+    const res = await api.storage.local.get(["_w4a", "_w4sc_snd", "_w4snd_on", "_w4vol"]);
+    const alarms = Array.isArray(res._w4a)
+      ? res._w4a.filter((a) => a && typeof a.name === "string" && Number.isFinite(a.scheduledTime))
+      : [];
+    return {
+      alarms,
+      soundCategories: res._w4sc_snd || {},
+      soundEnabled: res._w4snd_on !== false,
+      volume: res._w4vol ?? null,
+    };
+  } catch {
+    return null;
+  }
 }
