@@ -17,8 +17,6 @@
 	const BONUS_PREFIX = 'travianQoL.buildOrder.';
 	// Per-host { villageId: { name, fields: [{slot, gid, level}], updatedAt } }.
 	const FIELDS_PREFIX = 'travianQoL.buildFields.';
-	// Per-host build queue size learned from the page (at least 1).
-	const CAPACITY_PREFIX = 'travianQoL.buildQueueSize.';
 	// Per-host { villageId: true } for villages simulated to level 20.
 	const MAX20_PREFIX = 'travianQoL.buildMax20.';
 	// Per-host { villageId: [starting guide step ids ticked by hand] }.
@@ -99,7 +97,6 @@
 	let bonuses = [0, 0, 0, 0];
 	let forceMax = false; // per-village "Simulate to level 20" toggle
 	let lastSnapshot = '';
-	let queueCapacity = 1;
 	// Starting guide: ticks by hand and the part of the village snapshot the
 	// other view saved (field levels for the village centre, building levels
 	// for the resources view).
@@ -121,7 +118,6 @@
 	const TRACKED_GIDS = [5, 6, 7, 8, 9, 15, 37];
 	const bonusKey = () => BONUS_PREFIX + location.host;
 	const fieldsKey = () => FIELDS_PREFIX + location.host;
-	const capacityKey = () => CAPACITY_PREFIX + location.host;
 
 	function activeVillage() {
 		return document.querySelector(VILLAGE_ENTRY + '.active');
@@ -288,7 +284,9 @@
 	function pickBuildingSlot(item, buildings) {
 		const gids = [].concat(item.g);
 		const matching = buildings.filter((b) => gids.includes(b.gid));
-		const existing = window.TravianQoLGuide4P.pickBuilding(item, matching.filter((b) => !b.building));
+		const guide = window.TravianQoLGuide4P;
+		const tiered = { ...item, to: guide.tierLevel(item, matching.map((b) => b.level)) };
+		const existing = guide.pickBuilding(tiered, matching.filter((b) => !b.building));
 		if (existing || matching.length >= item.n) return existing;
 		const empty = buildings.filter((b) => b.gid === 0 && !b.building);
 		const fixed = gids.length > 1 ? 40 : { 15: 26, 16: 39 }[item.g];
@@ -315,7 +313,6 @@
 		if (target?.item.k === 'visit') {
 			return markTargets(buildings.find((b) => b.gid === target.item.g)?.el);
 		}
-		if (!hasFreeBuildSlot()) return markTargets();
 		const next = target?.item.k === 'b' && pickBuildingSlot(target.item, buildings);
 		const wallTop = next?.slot === 40 && document.querySelector('#villageContent .buildingSlot.a40.top');
 		markTargets(next?.el, wallTop);
@@ -429,7 +426,7 @@
 		}
 		const buildings = Object.entries(storedLayout).map(([slot, b]) => ({ ...b, slot: Number(slot) }));
 		const next = target?.item.k === 'b' && pickBuildingSlot(target.item, buildings);
-		if (!hasFreeBuildSlot() || !next || next.slot !== slot) {
+		if (!next || next.slot !== slot) {
 			oldHint?.remove();
 			markTargets();
 			return;
@@ -453,40 +450,16 @@
 		injectStyle();
 	}
 
-	/** Builds in progress; master builder "waiting" rows do not occupy a slot. */
-	function queuedCount() {
-		let n = 0;
-		for (const row of document.querySelectorAll('.buildingList li')) {
-			if (row.classList.contains('masterBuilder') || row.querySelector('.buildStart')) continue;
-			if (row.querySelector('.timer')) n++;
-		}
-		return n;
-	}
-
-	// The editable link list is a Travian Plus feature. Plus grants a waiting
-	// slot even if the village has never used it. Learn larger queues as before.
-	function hasFreeBuildSlot() {
-		const queued = queuedCount();
-		const plus = document.querySelector('#sidebarBoxLinklist a[href="/linklist"]');
-		const capacity = Math.max(queueCapacity, plus ? 2 : 1);
-		if (queued > capacity) {
-			queueCapacity = queued;
-			chrome.storage.local.set({ [capacityKey()]: queued });
-		}
-		return queued < capacity;
-	}
-
 	function render() {
 		if (!isResourcesPage()) return;
 		const fields = readFields();
 		if (!fields.length) return;
-		// Wait for the guide ticks and saved queue capacity before showing a glow.
+		// Wait for the guide ticks before showing a glow.
 		if (!guideReady) return;
 		// `building`: an upgrade to `level` is in the queue (shown in the settings tab).
 		saveSnapshot({ fields: fields.map(({ el, slot, gid, level }) => ({ slot, gid, level, ...(el.classList.contains('underConstruction') ? { building: true } : {}) })) });
 		const useGuide = guideOn();
 		const target = useGuide ? guideTarget(fields, storedSlots) : null;
-		if (target?.item.k !== 'visit' && !hasFreeBuildSlot()) return markTargets();
 		// Plan deep enough to skip fields that already have an upgrade queued:
 		// the glow goes to the first step on a field that is not being built.
 		const building = new Set(fields.filter((f) => f.el.classList.contains('underConstruction')).map((f) => f.slot));
@@ -526,9 +499,9 @@
 		bonuses = Array.isArray(saved) && saved.length === 4 ? saved.map((v) => Number(v) || 0) : [0, 0, 0, 0];
 	}
 
-	/** Loads the guide state, village snapshot and build queue capacity. */
+	/** Loads the guide state and village snapshot. */
 	function guideKeys() {
-		return [GUIDE_PREFIX + location.host, fieldsKey(), LAYOUT_KEY, capacityKey()];
+		return [GUIDE_PREFIX + location.host, fieldsKey(), LAYOUT_KEY];
 	}
 
 	function applyGuideSnapshot(snap) {
@@ -542,9 +515,7 @@
 	function loadGuideState(done, preloaded) {
 		const guideKey = GUIDE_PREFIX + location.host;
 		const snapKey = fieldsKey();
-		const queueKey = capacityKey();
 		const apply = (res) => {
-			queueCapacity = Math.max(1, Number(res?.[queueKey]) || 1);
 			guideManual = new Set(res?.[guideKey]?.[villageId()] || []);
 			applyGuideSnapshot(res?.[snapKey]?.[villageId()]);
 			referenceLayout = res?.[LAYOUT_KEY] || {};

@@ -19,7 +19,7 @@ The step list follows the 4 party farming start from the community "Settling" sp
 
   ![Gold glow around the village-centre hotspot](images/qol-village-centre-glow.png)
 
-- Build highlights pause while the build queue is full and return when a slot opens. An unused Travian Plus waiting slot keeps them available.
+- The next step stays highlighted while the build queue is full.
 - When **Research farm unit** is next, follow the gold glow to the Academy. The guide checks off research when it sees that the tribe's farm unit is unlocked in the Academy or the training building.
 - When **Train 8 farm units** is next, the glow leads to the training building. The guide resumes field highlights once the training building shows eight units present or the village's **Own troops** overview shows eight owned units, including troops away from home. Units still in the training queue do not count toward completion.
 - On training cards for the default farming unit of your tribe and for settlers, the count after the per-unit duration shows how many still need to be queued for the current training milestone. Units shown as present or already queued count toward the target. Tick the first settler step to move the target from one settler to three.
@@ -27,7 +27,8 @@ The step list follows the 4 party farming start from the community "Settling" sp
 - To reuse a village's building positions, visit its resources and village centre, select it in **Build order**, then open the guide and click **Use this village layout**. The saved layout supplies preferred slots across worlds. If the preferred slot is occupied, the guide selects another free slot. Open the highlighted slot to see a gold border and glow around the recommended card in **Construct new building**.
 - The highlighted row is the next required step. **Optional** rows are skipped by the highlight and the progress count.
 - For all-field steps the guide skips fields already under construction. Single-field steps keep their target through intermediate upgrades. Buildings already under construction and steps ticked by hand are skipped.
-- **Cost** is the sheet's cost. **Net res/CP** is (cost - task reward) / CP per day gained, for steps that give CP.
+- For the 7-cranny steps, the guide raises every cranny to one breakpoint before starting the next: all to level 1, then to 3, then to 6, then to 7.
+- **Cost** is the sheet's cost. **Reward** is the task's resource reward. **Res/CP** is (cost - reward) / CP per day gained, for steps that give CP.
 
 ## Improvements found
 

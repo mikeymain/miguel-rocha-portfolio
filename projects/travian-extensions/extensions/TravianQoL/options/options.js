@@ -325,23 +325,6 @@
 		return found.sort((a, b) => a.host.localeCompare(b.host));
 	}
 
-	// Hostname of the Travian tab the user is on, or null. Note this needs no
-	// "tabs" permission: tab.url is populated for any tab the extension holds a
-	// host permission for, which is exactly the Travian domains. (Passing a
-	// `url` filter to query() *would* require it, so we filter ourselves.)
-	async function detectCurrentServer() {
-		try {
-			const tabs = await chrome.tabs.query({});
-			const travian = tabs.filter((t) => t.url && /^https?:\/\/[^/]*\.travian\.[a-z.]+(\/|$)/i.test(t.url));
-			if (travian.length === 0) return null;
-			// The active tab wins; otherwise just take the first Travian tab.
-			const tab = travian.find((t) => t.active) || travian[0];
-			return new URL(tab.url).hostname;
-		} catch {
-			return null;
-		}
-	}
-
 	function el(tag, className, text) {
 		const node = document.createElement(tag);
 		if (className) node.className = className;
@@ -512,14 +495,16 @@
 	}
 
 	async function initLootCalcTab() {
-		const servers = await discoverServers();
-		const current = await detectCurrentServer();
+		const Server = window.TravianQoLServer;
+		await Server.ready;
+		const current = Server.detected();
+		const servers = (await discoverServers()).filter(Server.isGameHost);
 		// A server visited for the first time has no keys yet, so discovery
 		// misses it — add it so its settings are editable right away.
-		if (current && !servers.includes(current)) {
-			servers.push(current);
-			servers.sort();
+		for (const host of [current, Server.get()]) {
+			if (host && !servers.includes(host)) servers.push(host);
 		}
+		servers.sort();
 
 		serverSelect.innerHTML = '';
 		// "Default (all servers)" is always present, so the default unit can be
@@ -537,10 +522,17 @@
 			serverSelect.appendChild(opt);
 		}
 
-		const initial = current || LC_GLOBAL;
-		serverSelect.value = initial;
-		serverSelect.onchange = () => renderServerSettings(serverSelect.value);
-		renderServerSettings(initial);
+		serverSelect.value = Server.get() || LC_GLOBAL;
+		serverSelect.onchange = () => {
+			if (serverSelect.value !== LC_GLOBAL) Server.set(serverSelect.value);
+			renderServerSettings(serverSelect.value);
+		};
+		Server.onChange((host) => {
+			if (serverSelect.value === host || !servers.includes(host)) return;
+			serverSelect.value = host;
+			renderServerSettings(host);
+		});
+		renderServerSettings(serverSelect.value);
 	}
 	initLootCalcTab();
 })();

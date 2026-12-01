@@ -38,6 +38,8 @@
 
 	const root = document.getElementById('bo-root');
 	const select = document.getElementById('bo-village');
+	const serverSelect = document.getElementById('bo-server');
+	const Server = window.TravianQoLServer;
 	const manage = document.getElementById('bo-manage');
 	const villageList = document.getElementById('bo-village-list');
 	const removeTemplate = document.getElementById('bo-remove-village');
@@ -69,7 +71,6 @@
 	}
 
 	const formatHours = (h) => (h < 48 ? `${Math.round(h)}h` : `${Math.round(h / 24)}d`);
-	const shortHost = (host) => host.replace(/\.travian\.[a-z.]+$/i, '');
 	const sumOf = (a) => a.reduce((x, y) => x + y, 0);
 
 	function formatAge(ms) {
@@ -143,11 +144,15 @@
 		select.innerHTML = '';
 		const focused = document.activeElement?.dataset.removeVillage;
 		const rows = [];
-		const multiHost = new Set(villages.map((v) => v.host)).size > 1;
-		for (const v of villages) {
-			const duplicate = villages.some((entry) => entry !== v && entry.host === v.host && entry.name === v.name);
+		const hosts = [...new Set(villages.map((v) => v.host))].filter(Server.isGameHost).sort();
+		serverSelect.replaceChildren(...hosts.map((h) => new Option(h, h)));
+		serverSelect.value = Server.pick(hosts);
+		serverSelect.disabled = hosts.length === 0;
+		const shown = villages.filter((v) => v.host === serverSelect.value);
+		for (const v of shown) {
+			const duplicate = shown.some((entry) => entry !== v && entry.name === v.name);
 			const location = Number.isInteger(v.x) && Number.isInteger(v.y) ? `(${v.x}|${v.y})` : `#${v.id}`;
-			const label = [v.name, duplicate && location, multiHost && shortHost(v.host)].filter(Boolean).join(' · ');
+			const label = [v.name, duplicate && location].filter(Boolean).join(' · ');
 			const opt = el('option', null, label);
 			opt.value = v.value;
 			select.appendChild(opt);
@@ -160,10 +165,10 @@
 			rows.push(row);
 		}
 		villageList.replaceChildren(...rows);
-		manage.hidden = villages.length === 0;
-		select.disabled = villages.length === 0;
-		const latest = [...villages].sort((a, b) => b.updatedAt - a.updatedAt)[0];
-		select.value = villages.some((v) => v.value === pick) ? pick : latest?.value || '';
+		manage.hidden = shown.length === 0;
+		select.disabled = shown.length === 0;
+		const latest = [...shown].sort((a, b) => b.updatedAt - a.updatedAt)[0];
+		select.value = shown.some((v) => v.value === pick) ? pick : latest?.value || '';
 		if (focused) {
 			const button = rows.find((row) => row.lastElementChild.dataset.removeVillage === focused)?.lastElementChild;
 			(button || (manage.hidden ? villageStatus : manage.querySelector('summary'))).focus();
@@ -650,6 +655,7 @@
 		tr.append(
 			name,
 			el('td', 'bo__num', step.cost ? step.cost.toLocaleString() : ''),
+			el('td', 'bo__num', step.reward ? step.reward.toLocaleString() : ''),
 			el('td', 'bo__num', perCp == null ? '' : perCp.toLocaleString()),
 		);
 		return tr;
@@ -697,7 +703,7 @@
 		const table = el('table', 'bo__table');
 		const thead = el('thead');
 		const hr = el('tr');
-		['Step', 'Cost', 'Net res/CP'].forEach((h) => hr.appendChild(el('th', null, h)));
+		['Step', 'Cost', 'Reward', 'Res/CP'].forEach((h) => hr.appendChild(el('th', null, h)));
 		thead.appendChild(hr);
 		const tbody = el('tbody');
 		state.forEach((s, i) => {
@@ -707,7 +713,7 @@
 		if (!tbody.children.length) {
 			const row = el('tr');
 			const cell = el('td', null, 'All guide steps are complete.');
-			cell.colSpan = 3;
+			cell.colSpan = 4;
 			row.appendChild(cell);
 			tbody.appendChild(row);
 		}
@@ -752,6 +758,15 @@
 		guideCard.querySelector('.bo__guide-scroll').scrollTop = guideScroll;
 	}
 
+	serverSelect.addEventListener('change', () => {
+		villageStatus.textContent = '';
+		Server.set(serverSelect.value);
+	});
+	Server.onChange(() => {
+		fillSelect(select.value);
+		render();
+	});
+
 	select.addEventListener('change', () => {
 		villageStatus.textContent = '';
 		chrome.storage.local.set({ [PICK_KEY]: select.value });
@@ -770,6 +785,7 @@
 	});
 
 	load().then(async (pick) => {
+		await Server.ready;
 		fillSelect((await activeTabVillage()) || pick);
 		render();
 	});

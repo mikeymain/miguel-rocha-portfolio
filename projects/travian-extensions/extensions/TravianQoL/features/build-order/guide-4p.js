@@ -184,11 +184,22 @@
 		return closest((buildings || []).filter((x) => gids.includes(x.gid) && x.level < item.to));
 	}
 
+	// Cranny levels where CP per population steps up. Multi-cranny steps raise
+	// every cranny to one breakpoint before any cranny goes to the next.
+	const CRANNY_BREAKS = [1, 3, 6, 7];
+
+	/** Level the next upgrade should reach for a building need, given current levels. */
+	function tierLevel(item, levels) {
+		if (item.g !== GID.cranny || item.n <= 1) return item.to;
+		const breaks = [...CRANNY_BREAKS.filter((l) => l < item.to), item.to];
+		return breaks.find((l) => levels.filter((x) => x >= l).length < item.n) ?? item.to;
+	}
+
 	/** Net resources the step costs once its task reward is cashed. */
 	const netCost = (step) => step.cost - step.reward;
 
 	/** Net resources per culture point per day, or null if the step gives none. */
 	const costPerCp = (step) => (step.cp > 0 ? Math.round(netCost(step) / step.cp) : null);
 
-	root.TravianQoLGuide4P = { STEPS, isDone, nextStep, visitBuilding, firstUnmet, pickField, pickBuilding, netCost, costPerCp, WALLS };
+	root.TravianQoLGuide4P = { STEPS, isDone, nextStep, visitBuilding, firstUnmet, pickField, pickBuilding, tierLevel, netCost, costPerCp, WALLS };
 })(typeof window !== 'undefined' ? window : globalThis);

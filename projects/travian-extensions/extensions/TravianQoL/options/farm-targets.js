@@ -5,12 +5,11 @@
 	const TARGETS_KEY = 'travianQoL.farmTargets';
 	const FILL_KEY = 'travianQoL.raidFill';
 	const KILLS_KEY = 'travianQoL.oasisKills';
-	const HOST_KEY = 'travianQoL.farmTargets.host';
 	const SORT_KEY = 'travianQoL.farmTargets.sort';
 	const COLLAPSED_KEY = 'travianQoL.farmTargets.collapsed';
 	const LOW_FILL = 0.3;
 
-	// Remembered sort and server; storage can be unavailable, so never required.
+	// Remembered sort; storage can be unavailable, so never required.
 	function readPref(key) {
 		try {
 			return localStorage.getItem(key);
@@ -142,13 +141,15 @@
 			/* all lists open */
 		}
 		let data = await chrome.storage.local.get([TARGETS_KEY, FILL_KEY, KILLS_KEY]);
+		const Server = window.TravianQoLServer;
+		await Server.ready;
 
 		function render() {
 			const now = Date.now();
-			const hosts = [...new Set(Object.keys(data[TARGETS_KEY] || {}).map((id) => id.split('|')[0]))].sort();
-			const chosen = hosts.includes(hostSelect.value) ? hostSelect.value : readPref(HOST_KEY);
+			const hosts = [...new Set(Object.keys(data[TARGETS_KEY] || {}).map((id) => id.split('|')[0]))]
+				.filter(Server.isGameHost).sort();
 			hostSelect.replaceChildren(...hosts.map((h) => new Option(h, h)));
-			hostSelect.value = hosts.includes(chosen) ? chosen : hosts[0] || '';
+			hostSelect.value = Server.pick(hosts);
 			const host = hostSelect.value;
 			const rows = sortRows(buildRows(data[TARGETS_KEY], data[FILL_KEY], data[KILLS_KEY], host, now), sort);
 			countEl.textContent = rows.length ? `${rows.length} targets` : '';
@@ -220,9 +221,10 @@
 		}
 
 		hostSelect.addEventListener('change', () => {
-			writePref(HOST_KEY, hostSelect.value);
+			Server.set(hostSelect.value);
 			render();
 		});
+		Server.onChange(render);
 		chrome.storage.onChanged.addListener((changes, area) => {
 			if (area !== 'local') return;
 			if (![TARGETS_KEY, FILL_KEY, KILLS_KEY].some((key) => changes[key])) return;

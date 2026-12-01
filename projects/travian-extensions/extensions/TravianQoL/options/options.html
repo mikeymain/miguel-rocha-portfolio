@@ -107,9 +107,15 @@
 				<section id="tab-build-order" class="panel is-active" role="tabpanel" aria-labelledby="tabbtn-build-order" tabindex="0">
 					<header class="panel__head">
 						<h1 class="panel__title">Build order</h1>
-						<div class="server-pick">
-							<label for="bo-village">Village</label>
-							<select id="bo-village" class="select" disabled></select>
+						<div class="panel__meta">
+							<div class="server-pick">
+								<label for="bo-server">Server</label>
+								<select id="bo-server" class="select" disabled></select>
+							</div>
+							<div class="server-pick">
+								<label for="bo-village">Village</label>
+								<select id="bo-village" class="select" disabled></select>
+							</div>
 						</div>
 					</header>
 					<details id="bo-manage" hidden>
@@ -311,6 +317,7 @@
 		<script src="../features/resource-full-time/index.js"></script>
 		<script src="../features/trade-route-production/core.js"></script>
 		<script src="../features/trade-route-production/index.js"></script>
+		<script src="server.js"></script>
 		<script src="options.js"></script>
 		<script src="counter.js"></script>
 		<script src="build-order.js"></script>

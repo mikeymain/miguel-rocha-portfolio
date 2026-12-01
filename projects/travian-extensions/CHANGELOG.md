@@ -1,5 +1,13 @@
 # Changelog
 
+## Travian QoL 1.8.0 — 2026-12-01
+
+- One **Server** choice is shared by Build order, Farm targets and Loot Calculator. It follows the open Travian tab, and only game-world hosts are listed.
+- Build order lists only the chosen server's villages.
+- Build highlights stay on while the build queue is full.
+- The 7-cranny guide steps raise every cranny to level 1, then 3, then 6, then 7.
+- The starting guide shows each step's task **Reward**; **Net res/CP** is now **Res/CP**.
+
 ## TravAlarm 3.82 — 2026-12-01
 
 - The alarm list shows right after a refresh. It is read from saved storage first, instead of waiting for the background to wake up.
