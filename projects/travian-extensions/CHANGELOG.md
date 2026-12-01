@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 3.81 — 2026-12-01
+
+- The widget no longer rescans the page, rewrites storage and re-saves every alarm once a second because of the game's own countdowns. Open Travian tabs stay lighter and pages refresh faster.
+
 ## Travian Dark Mode 2.7.5 — 2026-12-01
 
 - The theme applies before the first paint, so refreshing a game page no longer flashes the light theme.

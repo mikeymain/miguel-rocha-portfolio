@@ -86,6 +86,9 @@ const TIMING_INTERVALS = {
 
 const STORAGE_ALARM_ICONS = ["📦", "🌾"];
 
+// Elements the game updates every second on its own.
+const GAME_TICK_SELECTOR = ".timer, #servertime, #stockBar";
+
 /** Detects newly-fired storage/resource alarms and triggers an immediate warehouse re-fetch. */
 function checkFiredStorageAlarms() {
   const now = Date.now();
@@ -170,12 +173,22 @@ function startLoops(firstAlarms) {
   // Re-scan the page after it changes, at most every 300ms. Mutations inside
   // our own widget/tooltip are ignored — scan() re-renders the widget, so
   // reacting to those would loop and thrash the section scroll position.
+  // The game's own once-a-second ticks (countdowns, server clock, stock bar)
+  // are ignored too: otherwise every open tab rescans, writes storage and
+  // re-saves all alarms every second.
   let scanTimer = 0;
+  const isGameTick = (node) => {
+    const el = node.nodeType === Node.ELEMENT_NODE ? node : node.parentElement;
+    return !!el?.closest(GAME_TICK_SELECTOR);
+  };
   new MutationObserver((mutations) => {
     if (scanTimer) return;
     const tooltip = document.getElementById("_tw-tt");
     const external = mutations.some(
-      (m) => !timerWidget.contains(m.target) && !tooltip?.contains(m.target),
+      (m) =>
+        !timerWidget.contains(m.target) &&
+        !tooltip?.contains(m.target) &&
+        !isGameTick(m.target),
     );
     if (external) {
       scanTimer = setTimeout(() => {

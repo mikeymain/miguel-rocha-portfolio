@@ -68,6 +68,8 @@ async function loadProdCache() {
   }
 }
 function writeProdCache(key, total, prodMap) {
+  const prev = _prodCache.get(key);
+  if (prev && prev.total === total && JSON.stringify(prev.map) === JSON.stringify(prodMap)) return;
   _prodCache.set(key, { total, map: prodMap });
   const obj = Object.fromEntries(_prodCache);
   api.storage.local.set({ _prodCache: obj });
