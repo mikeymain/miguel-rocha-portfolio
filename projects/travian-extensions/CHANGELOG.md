@@ -1,5 +1,10 @@
 # Changelog
 
+## Travian QoL 1.8.2 — 2026-12-02
+
+- Oasis kills no longer show on the in-game farm list. They stay in the Farm targets tab.
+- Farm targets: **Open oases** on each list header and **Open all oases** at the top open the active oases' map tiles in background tabs.
+
 ## Next Settlement Calc 2.6.28 — 2026-12-02
 
 - The first village's ETA history starts when total CP reached 500.
