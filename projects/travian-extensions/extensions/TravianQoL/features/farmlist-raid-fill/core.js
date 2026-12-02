@@ -85,17 +85,5 @@
 		};
 	}
 
-	/**
-	 * A farm list's bag fill as the Farm targets tab shows it: the mean of the
-	 * per-target averages of the list's saved targets on this server, or null.
-	 */
-	function listFill(targets, fills, host, listName) {
-		const avgs = Object.entries(targets || {})
-			.filter(([id, t]) => id.startsWith(`${host}|`) && (t.list || 'No list') === listName)
-			.map(([id]) => averageFill(fills?.[id] || []))
-			.filter((v) => v != null);
-		return avgs.length ? avgs.reduce((a, b) => a + b, 0) / avgs.length : null;
-	}
-
-	window.TravianQoLRaidFill = { UNIT_CARRY, MAX_RAIDS, slotCapacity, lastRaid, addRaid, averageFill, listFill, clean, rowMeta };
+	window.TravianQoLRaidFill = { UNIT_CARRY, MAX_RAIDS, slotCapacity, lastRaid, addRaid, averageFill, rowMeta };
 })();
