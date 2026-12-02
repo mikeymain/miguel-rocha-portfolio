@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.7 — 2026-12-02
+
+- Auction house: the "Don't show this message again" label in the 2% fee dialog is readable.
+
 ## Oasis Finder 70.42 — 2026-12-02
 
 - Oasis database: the radius filter is now a **Range** with a minimum and a maximum distance (for example 5 – 15 fields). Both values are saved.
