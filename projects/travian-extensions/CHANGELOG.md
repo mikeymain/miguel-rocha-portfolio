@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.29 — 2026-12-02
+
+- The ETA history Y axis fits every value, so the curve is no longer cut off at the top.
+
 ## Travian QoL 1.8.2 — 2026-12-02
 
 - Oasis kills no longer show on the in-game farm list. They stay in the Farm targets tab.
