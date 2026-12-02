@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.28 — 2026-12-02
+
+- The first village's ETA history starts when total CP reached 500.
+
 ## Next Settlement Calc 2.6.27 — 2026-12-02
 
 - ETA history starts after the first off-scale samples, so the curve fills the chart width.
