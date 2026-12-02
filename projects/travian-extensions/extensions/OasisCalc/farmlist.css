@@ -19,6 +19,8 @@
 ._vpfl-unknown { opacity: 0.6; cursor: help; }
 
 ._vpfl-animals { display: inline-flex; vertical-align: middle; margin-left: 3px; flex-wrap: nowrap; align-items: center; gap: 0 5px; padding: 3px 0 4px; font-size: 0.9em; font-weight: normal; }
+._vpfl-animals > span { white-space: nowrap; }
+._vpfl-animals .unit { vertical-align: middle; }
 
 td.target > a { padding: 3px 0 4px; }
 /* Oasis rows: line 1 is 20px (name, report), line 2 is 22px directly below

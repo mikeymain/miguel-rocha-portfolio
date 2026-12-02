@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.43 — 2026-12-02
+
+- Farm list: restore scanned animal icons and counts beneath each oasis name, alongside defence and scan-age information.
+
 ## Travian Dark Mode 2.7.7 — 2026-12-02
 
 - Auction house: the "Don't show this message again" label in the 2% fee dialog is readable.

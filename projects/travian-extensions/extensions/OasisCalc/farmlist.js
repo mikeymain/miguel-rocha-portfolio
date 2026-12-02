@@ -120,6 +120,17 @@
       label.replaceChildren();
       if (valid) {
         delete label.dataset.noData;
+        for (const { id, count } of animals) {
+          const item = document.createElement("span");
+          const icon = document.createElement("i");
+          const name = ANIMAL_STATS[id].name;
+          item.title = name + " ×" + count;
+          icon.className = "unit u" + id;
+          icon.setAttribute("role", "img");
+          icon.setAttribute("aria-label", name);
+          item.append(icon, "×" + count);
+          label.appendChild(item);
+        }
         label.dataset.infantry = oasisDefense(animals, 0);
         label.dataset.cavalry = oasisDefense(animals, 1);
         const parts = [];
