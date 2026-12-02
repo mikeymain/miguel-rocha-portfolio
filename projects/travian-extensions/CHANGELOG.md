@@ -67,6 +67,10 @@
 - The 7-cranny guide steps raise every cranny to level 1, then 3, then 6, then 7.
 - The starting guide shows each step's task **Reward**; **Net res/CP** is now **Res/CP**.
 
+## TravAlarm 3.84 — 2026-12-02
+
+- Corner radius is another 1px tighter on every rounded box in the widget and popup.
+
 ## TravAlarm 3.83 — 2026-12-02
 
 - Corner radius is 1px tighter on every rounded box in the widget and popup.
