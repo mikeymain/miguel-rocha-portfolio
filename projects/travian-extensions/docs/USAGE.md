@@ -34,7 +34,7 @@ Replace the files in the same installed folder, click **Reload** in the extensio
 
 Click an unoccupied oasis on the map to see the **Clear** table under its animals: how many of the unit chosen under **Troops → Unit** to send from the panel's selected village so no animals survive, and the predicted losses. It uses the smithy levels, Tournament Square, hero and risk settings from the panel; hover a count to see the reserve animals it includes.
 
-The farm list shows the last saved count beside each animal’s unit icon beneath the oasis name. Hover over the counts for the scan time when available. **No scan** means Oasis Finder has no saved garrison for those coordinates. Run **Update** on the map to refresh known oases.
+The farm list shows each oasis's bonus badge and the age of its last saved scan beneath the oasis name. Hover over them for the whole oasis's defence: cavalry defence when most of the list's troops are cavalry, otherwise infantry defence. **No scan** means Oasis Finder has no saved garrison for those coordinates. Run **Update** on the map to refresh known oases.
 
 Select **Def** in the Target header to see the defence score and sort weakest first. It uses cavalry defence when most of the list's troops are cavalry, otherwise infantry defence. Select it again for strongest first. Oases with no saved animal data use the base score of 10 in either direction. Targets without a score follow scored targets within each enabled-first group. Select a native sort header to return to the game’s ordering.
 
