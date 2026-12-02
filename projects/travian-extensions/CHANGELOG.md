@@ -1,5 +1,9 @@
 # Changelog
 
+## Rank Tracker 5.1.25 — 2026-12-02
+
+- Drag-to-compare edges snap to the same point as the hover dot, so they line up on series with gaps.
+
 ## Next Settlement Calc 2.6.31 — 2026-12-02
 
 - ETA history hover snaps to the first or last sample near the chart edges.
