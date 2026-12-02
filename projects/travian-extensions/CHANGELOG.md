@@ -1,5 +1,9 @@
 # Changelog
 
+## World Watch 1.13.2 — 2026-12-02
+
+- Map: middle-click saved 15c markers to open their game-map tiles in a background tab.
+
 ## World Watch 1.13.1 — 2026-12-02
 
 - Map: click saved 15c markers to open their game-map tiles; Ctrl-click opens a background tab.

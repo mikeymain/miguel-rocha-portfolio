@@ -578,6 +578,7 @@
 		let drag = null;
 		canvas.addEventListener("pointerdown", (e) => {
 			drag = { x: e.clientX, y: e.clientY, cx: st.cx, cy: st.cy, button: e.button, ctrlKey: e.ctrlKey };
+			if (e.button === 1) e.preventDefault();
 			canvas.style.cursor = "";
 			canvas.setPointerCapture(e.pointerId);
 			canvas.classList.add("dragging");
@@ -599,10 +600,10 @@
 			st.cy = signedWrap(st.cy);
 			canvas.classList.remove("dragging");
 			draw();
-			if (e.type === "pointerup" && start.button === 0 && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) {
+			if (e.type === "pointerup" && (start.button === 0 || start.button === 1) && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 5) {
 				const tile = cropperAt(e);
 				canvas.style.cursor = tile ? "pointer" : "grab";
-				if (tile && st.onTileClick) st.onTileClick(tile, start.ctrlKey || e.ctrlKey);
+				if (tile && st.onTileClick) st.onTileClick(tile, start.button === 1 || start.ctrlKey || e.ctrlKey);
 			} else canvas.style.cursor = "grab";
 		};
 		canvas.addEventListener("pointerup", endDrag);
