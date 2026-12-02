@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.46 — 2026-12-02
+
+- Fix: farm list village rows are vertically aligned again. The two-line oasis layout no longer applies to village rows.
+
 ## World Watch 1.13.2 — 2026-12-02
 
 - Map: middle-click saved 15c markers to open their game-map tiles in a background tab.
