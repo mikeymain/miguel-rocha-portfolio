@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.4 — 2026-12-02
+
+- Settings tabs fit the popup again. Inactive tabs show only their icon; hover one for its name.
+
 ## Travian QoL 1.8.3 — 2026-12-02
 
 - Bag fill keeps every raid, not just the last 5. Oasis raids read from the map tile also count, using the carry the tile shows.
