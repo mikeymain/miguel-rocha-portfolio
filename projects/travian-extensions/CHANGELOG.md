@@ -1,5 +1,11 @@
 # Changelog
 
+## Travian QoL 1.8.5 — 2026-12-02
+
+- **Start button reorder**: when a sort is active, the Start button sends raids in display order instead of the game's native order. The first click in a session passes through so the extension can learn the API format.
+- **Bag fill % sort**: a new `%` toggle in the Last Raid column header sorts farm list targets by average bag fill percentage, with distance as a tie-breaker. Bag sort and bounty sort are mutually exclusive.
+- **Fix**: resolved an infinite MutationObserver loop that froze the page when opening a farm list.
+
 ## Oasis Finder 70.38 — 2026-12-02
 
 - Farm list: one **Def** sort button replaces Inf def / Cav def. It uses cavalry defence when most of the list's troops are cavalry, otherwise infantry.
