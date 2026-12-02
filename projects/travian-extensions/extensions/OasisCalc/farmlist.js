@@ -142,7 +142,7 @@
         label.dataset.noData = "1";
         label.dataset.infantry = OASIS_BASE_DEF;
         label.dataset.cavalry = OASIS_BASE_DEF;
-        label.textContent = "No scan";
+        label.textContent = "None";
         if (defenceMode) label.append(" · Def " + OASIS_BASE_DEF);
       }
     }

@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.45 — 2026-12-02
+
+- Farm list: rename the empty animal-data label to **None**.
+
 ## Travian QoL 1.8.7 — 2026-12-02
 
 - The Farm targets tab now reports oasis animal kills from the past three hours. The feature is renamed **Animal kill scraping**.
