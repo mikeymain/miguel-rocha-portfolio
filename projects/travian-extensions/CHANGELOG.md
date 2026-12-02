@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.37 — 2026-12-02
+
+- Farm list: the Inf def / Cav def sort buttons no longer spill over the first row, and oases without saved animals show **No scan** so the label fits.
+
 ## Rank Tracker 5.1.25 — 2026-12-02
 
 - Drag-to-compare edges snap to the same point as the hover dot, so they line up on series with gaps.
