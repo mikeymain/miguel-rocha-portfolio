@@ -50,6 +50,12 @@ Compare each quadrant's best score alongside its observed tile count. Hover or f
 
 ![Heat map example using synthetic observations](../../docs/images/world-watch-heat.png)
 
+## Top 10 history
+
+Open **Statistics → Player(s) → Top 10** in the game. Each visit saves the four weekly lists (Robbers, PvE, PvP, Defenders) for that world. World Watch reads only the page you opened and sends no requests. Identical visits are not saved twice. Europe 1 is excluded.
+
+Open **Dashboard → Top 10** and pick a list. The table shows each listed player's last and best rank, this week's and last week's points, the tracked total (sum of weekly peaks), weeks listed, and their villages from the selected `map.sql` snapshot. The chart plots points over time and breaks each line at the weekly reset. The map marks the villages of the ten players with the highest tracked totals. Watch the world in the popup so village locations are available. Visit the page regularly; the history only grows when you open it.
+
 ## Live mode
 
 `WWCore.fetchLive(host)` in `lib/core.js` is the hook for a logged-in mode. With a session in that world, same-origin `POST /api/v1/graphql` answers; without one it returns 401. v1 does not use it.
@@ -67,6 +73,7 @@ Compare each quadrant's best score alongside its observed tile count. Hover or f
 | `lib/map-scan.js` | Navigate the game tab and wait for saved map views |
 | `cropper-collector.js` | Read 15c valley tooltips |
 | `own-village.js` | Content script: your villages from the game sidebar |
+| `top10-collector.js`, `lib/top10.js`, `top10-view.js` | Read the weekly Top 10 page, keep its history, and show the Top 10 tab |
 | `map-view.js` | Map canvas |
 | `popup.*`, `dashboard.*` | UI |
 

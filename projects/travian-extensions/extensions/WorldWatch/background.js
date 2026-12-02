@@ -1,5 +1,5 @@
 // WorldWatch service worker: polls map.sql for each watched world.
-if (typeof importScripts === "function") importScripts("lib/mapsql.js", "lib/db.js", "lib/core.js", "lib/croppers.js", "lib/map-scan.js");
+if (typeof importScripts === "function") importScripts("lib/mapsql.js", "lib/db.js", "lib/core.js", "lib/croppers.js", "lib/map-scan.js", "lib/top10.js");
 
 const ALARM = "worldwatch-poll";
 const HOST_GAP_MS = 3000;
@@ -122,6 +122,49 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 	if (!msg || typeof msg.type !== "string") return false;
+	if (msg.type === "ww-fullscan-tiles") {
+		const host = typeof msg.host === "string" ? WWCore.normalizeHost(msg.host) : null;
+		if (!host || !Array.isArray(msg.tiles) || !msg.tiles.length || msg.tiles.length > 2000) return false;
+		// Store via the existing saveTiles path for oasis/cropper data.
+		const write = cropperWrites.then(() => saveTiles(host, msg.tiles, true));
+		cropperWrites = write.catch(() => {});
+		write.then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+		return true;
+	}
+	if (msg.type === "ww-fullscan-progress") {
+		// Store progress for popup queries.
+		if (typeof msg.host === "string") {
+			const key = `wwFullScanProgress:${msg.host}`;
+			chrome.storage.local.set({ [key]: { covered: msg.covered, total: msg.total, running: msg.running, t: Date.now() } });
+		}
+		return false;
+	}
+	if (msg.type === "ww-fullscan-cmd") {
+		// Forward start/stop/status to the content script in the game tab.
+		const { tabId, action } = msg;
+		if (!Number.isInteger(tabId) || !["start", "stop", "status"].includes(action)) return false;
+		chrome.tabs.sendMessage(tabId, { type: `ww-fullscan-${action}` }).then(sendResponse, (err) => sendResponse({ error: err.message }));
+		return true;
+	}
+	if (msg.type === "ww-top10") {
+		const page = sender.frameId === 0 && URL.parse(sender.url || "");
+		const host = page && page.protocol === "https:" && /^\/statistics\/player\/top10\/?$/.test(page.pathname)
+			? WWCore.normalizeHost(page.hostname) : null;
+		const lists = host && host !== "ts1.x1.europe.travian.com" ? WWTop10.normalize(msg.raw) : null;
+		if (!lists) return false;
+		const write = cropperWrites.then(async () => {
+			const key = `wwTop10:${host}`;
+			const data = await chrome.storage.local.get([key, "wwTop10Hosts"]);
+			const hosts = Array.isArray(data.wwTop10Hosts) ? data.wwTop10Hosts : [];
+			await chrome.storage.local.set({
+				[key]: WWTop10.addCapture(data[key], Date.now(), lists),
+				...(!hosts.includes(host) && { wwTop10Hosts: [...hosts, host] }),
+			});
+		});
+		cropperWrites = write.catch(() => {});
+		write.then(() => sendResponse({ ok: true }), () => sendResponse({ ok: false }));
+		return true;
+	}
 	if (msg.type === "ww-cropper") {
 		if (!sender.url || sender.frameId !== 0) return false;
 		const url = URL.parse(sender.url);

@@ -28,6 +28,7 @@
 		const page = URL.parse(tab?.url || "");
 		const scanPanel = $("map-scan");
 		if (!scanPanel || !Number.isInteger(tab?.id) || !WWCore.canScanMap(page)) return;
+		showFscanPanel(tab.id);
 		scanTab = tab.id;
 		const x = page.searchParams.get("x"), y = page.searchParams.get("y");
 		if (x !== null && y !== null) $("scan-centre").value = `${x}|${y}`;
@@ -164,6 +165,48 @@
 	$("interval").addEventListener("change", saveInterval);
 	$("poll").addEventListener("click", pollNow);
 	$("open-dash").addEventListener("click", () => api.tabs.create({ url: api.runtime.getURL("dashboard.html") }));
+	// Full map scan.
+	let fscanTab, fscanTimer;
+	function showFscanPanel(tabId) {
+		const panel = $("full-scan");
+		if (!panel || !Number.isInteger(tabId)) return;
+		fscanTab = tabId;
+		panel.hidden = false;
+		void fscanPoll();
+	}
+	async function fscanCmd(action) {
+		$("fscan-start").disabled = true;
+		$("fscan-stop").disabled = true;
+		const result = await api.runtime.sendMessage({ type: "ww-fullscan-cmd", tabId: fscanTab, action }).catch((err) => ({ error: err.message }));
+		fscanUpdate(result);
+		return result;
+	}
+	function fscanUpdate(state) {
+		if (!state) return;
+		const running = state.running;
+		$("fscan-start").hidden = running;
+		$("fscan-start").disabled = false;
+		$("fscan-stop").hidden = !running;
+		$("fscan-stop").disabled = false;
+		const status = $("fscan-status");
+		if (state.error) {
+			status.textContent = state.error;
+			status.hidden = false;
+			status.classList.add("error");
+		} else {
+			status.hidden = true;
+			status.classList.remove("error");
+		}
+		if (state.covered != null) $("fscan-progress").textContent = `${state.covered} / ${state.total}`;
+		if (running) { clearTimeout(fscanTimer); fscanTimer = setTimeout(fscanPoll, 2000); }
+	}
+	async function fscanPoll() {
+		const result = await api.runtime.sendMessage({ type: "ww-fullscan-cmd", tabId: fscanTab, action: "status" }).catch(() => null);
+		if (result) fscanUpdate(result);
+	}
+	$("fscan-start")?.addEventListener("click", () => void fscanCmd("start"));
+	$("fscan-stop")?.addEventListener("click", () => void fscanCmd("stop"));
+
 	$("scan-form")?.addEventListener("submit", (event) => {
 		event.preventDefault();
 		void scanAction("start");

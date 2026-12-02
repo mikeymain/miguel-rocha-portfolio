@@ -17,6 +17,23 @@
 	const TOP100 = "#ffffff";
 	const OWN = "#1e88e5";
 	const CROPPER = "#124c44";
+	const OASIS_COLORS = {
+		crop: { free: "#e8b400", occupied: "#8a6e10" },
+		lumber: { free: "#2d8c2d", occupied: "#1a5a1a" },
+		clay: { free: "#c46030", occupied: "#7a3a1c" },
+		iron: { free: "#7088a0", occupied: "#445868" },
+		mixed: { free: "#9070c0", occupied: "#5a4080" },
+	};
+
+	function oasisKind(bonuses) {
+		if (!bonuses || !Object.keys(bonuses).length) return "crop";
+		const keys = Object.keys(bonuses).map(Number);
+		if (keys.length > 1) return "mixed";
+		if (keys[0] === 1) return "lumber";
+		if (keys[0] === 2) return "clay";
+		if (keys[0] === 3) return "iron";
+		return "crop";
+	}
 
 	// Zoom levels for a view; the last one fits the whole world.
 	function zoomLevels(vw, vh) {
@@ -125,7 +142,7 @@
 				if (resize()) draw();
 			}).observe(container);
 		}
-		const st = { snap: null, layers: null, croppers: new Map(), show: { spawns: true, alliances: true, top10: false, top100: false, croppers: true }, cx: 0, cy: 0, zoom: 0, byField: new Map(), onChange: null };
+		const st = { snap: null, layers: null, croppers: new Map(), oases: new Map(), heatCanvas: null, show: { spawns: true, alliances: true, top10: false, top100: false, croppers: true, oases: false, oasisHeat: false }, cx: 0, cy: 0, zoom: 0, byField: new Map(), onChange: null };
 
 		const levels = () => zoomLevels(vw, vh);
 		const zoomValue = () => levels()[st.zoom];
@@ -353,6 +370,54 @@
 			}
 		}
 
+		function drawHeatOverlay(s) {
+			if (!st.show.oasisHeat || !st.heatCanvas) return;
+			const hc = st.heatCanvas;
+			// Draw the 401x401 heatmap canvas stretched over the world, once per copy.
+			g.save();
+			g.globalAlpha = 0.65;
+			g.imageSmoothingEnabled = true;
+			g.imageSmoothingQuality = "high";
+			// World pixel dimensions
+			const worldPx = SPAN * s;
+			// Top-left of world copy 0: field (-200, 200) top-left corner.
+			const [x0, y0] = toScreen(-200, 200, s);
+			const drawX = x0 - s / 2;
+			const drawY = y0 - s / 2;
+			// Handle wrapping: draw copies.
+			const copies = Math.ceil(vw / worldPx) + 2;
+			const copiesY = Math.ceil(vh / worldPx) + 2;
+			for (let cx = -1; cx < copies; cx++) {
+				for (let cy = -1; cy < copiesY; cy++) {
+					const ox = drawX + cx * worldPx;
+					const oy = drawY + cy * worldPx;
+					if (ox + worldPx < RULER_Y_W || ox > RULER_Y_W + vw || oy + worldPx < 0 || oy > vh) continue;
+					g.drawImage(hc, ox, oy, worldPx, worldPx);
+				}
+			}
+			g.restore();
+		}
+
+		function drawOases(s, project) {
+			if (!st.show.oases) return;
+			const r = s >= 30 ? 8 : s >= 12 ? 5 : 3;
+			for (const oasis of st.oases.values()) {
+				const [x, y] = project(oasis.x, oasis.y);
+				if (x < RULER_Y_W - r || x > RULER_Y_W + vw + r || y < -r || y > vh + r) continue;
+				const kind = oasisKind(oasis.bonuses);
+				const palette = OASIS_COLORS[kind] || OASIS_COLORS.crop;
+				g.fillStyle = oasis.occupied ? palette.occupied : palette.free;
+				g.beginPath();
+				g.arc(x, y, r, 0, Math.PI * 2);
+				g.fill();
+				if (s >= 20) {
+					g.strokeStyle = "rgba(255,255,255,0.6)";
+					g.lineWidth = 1;
+					g.stroke();
+				}
+			}
+		}
+
 		function drawCroppers(s, project) {
 			if (!st.show.croppers) return;
 			const label = s >= 45;
@@ -406,12 +471,14 @@
 					copies.push((fx, fy) => toScreen(fx + x * SPAN, fy + y * SPAN, s));
 				}
 			}
+			drawHeatOverlay(s);
 			if (st.snap) {
 				for (const project of copies) drawRing(s, project);
 				for (const project of copies) drawVillages(s, project);
 				for (const project of copies) drawLabels(project, placed);
 			}
 			drawEdges(s, fx0, fx1, fy0, fy1);
+			for (const project of copies) drawOases(s, project);
 			for (const project of copies) drawCroppers(s, project);
 			g.restore();
 			drawRulers(s, fx0, fx1, fy0, fy1);
@@ -445,7 +512,8 @@
 				}
 				if (cropper) ({ x: fx, y: fy } = cropper);
 			}
-			if (!st.snap && !cropper) { tooltip.hidden = true; return; }
+			const oasis = st.show.oases ? st.oases.get(`${fx}|${fy}`) : null;
+			if (!st.snap && !cropper && !oasis) { tooltip.hidden = true; return; }
 			const i = st.byField.get(fx * 1000 + fy);
 			const lines = [`(${fx}|${fy})`];
 			if (cropper) {
@@ -453,6 +521,13 @@
 				lines.push(cropper.seen ? `Crop potential +${cropper.potential}% · Free when seen +${cropper.free}%` : "Oasis bonuses unknown");
 				lines.push(`${cropper.seen}/${cropper.total} nearby tiles checked`);
 				for (const oasis of cropper.best) lines.push(`${oasis.x}|${oasis.y}  +${oasis.crop}% crop${oasis.occupied ? " · occupied" : ""}`);
+			}
+			if (oasis && !cropper) {
+				const kind = oasisKind(oasis.bonuses);
+				const bonusParts = oasis.bonuses ? Object.entries(oasis.bonuses).map(([r, p]) => `+${p}% ${({ 1: "lumber", 2: "clay", 3: "iron", 4: "crop" })[r] || `r${r}`}`).join(", ") : `+${oasis.crop || 0}% crop`;
+				lines[0] = `Oasis (${fx}|${fy})`;
+				lines.push(bonusParts);
+				lines.push(oasis.occupied ? "Occupied" : "Free");
 			}
 			if (i != null) {
 				const snap = st.snap;
@@ -525,6 +600,14 @@
 				indexFields();
 				draw();
 			},
+			setOases(oases) {
+				st.oases = new Map(oases.map((o) => [`${o.x}|${o.y}`, o]));
+				draw();
+			},
+			setHeat(canvas) {
+				st.heatCanvas = canvas || null;
+				draw();
+			},
 			setShow(show) {
 				st.show = { ...st.show, ...show };
 				tooltip.hidden = true;
@@ -541,6 +624,9 @@
 			},
 			get zoom() {
 				return st.zoom;
+			},
+			get oases() {
+				return st.oases;
 			},
 			onChange(fn) {
 				st.onChange = fn;

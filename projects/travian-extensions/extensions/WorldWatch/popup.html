@@ -35,6 +35,15 @@
 			<button id="poll" type="button">Fetch now</button>
 			<button id="open-dash" type="button">Dashboard</button>
 		</div>
+		<section id="full-scan" hidden>
+			<h2 id="fscan-title">Full map scan</h2>
+			<div class="row">
+				<button id="fscan-start" type="button">Scan full map</button>
+				<button id="fscan-stop" type="button" hidden>Stop</button>
+				<span id="fscan-progress" class="summary"></span>
+			</div>
+			<p id="fscan-status" class="msg" role="status" hidden></p>
+		</section>
 		<section id="map-scan" hidden aria-labelledby="scan-title">
 			<h2 id="scan-title">Map grid scan</h2>
 			<form id="scan-form" class="row">
