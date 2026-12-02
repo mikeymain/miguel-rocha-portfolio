@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.31 — 2026-12-02
+
+- ETA history hover snaps to the first or last sample near the chart edges.
+
 ## Next Settlement Calc 2.6.30 — 2026-12-02
 
 - The first village's ETA history starts at the latest moment total CP was at or below 500.
