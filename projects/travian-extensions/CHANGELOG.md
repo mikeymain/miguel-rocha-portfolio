@@ -1,5 +1,14 @@
 # Changelog
 
+## Travian QoL 1.8.7 — 2026-12-02
+
+- The Farm targets tab now reports oasis animal kills from the past three hours. The feature is renamed **Animal kill scraping**.
+
+## Oasis Finder 70.44 — 2026-12-02
+
+- Fix: preserve scanned animal icons and counts while appending defence and scan-age details on the farm list.
+
+
 ## Oasis Finder 70.43 — 2026-12-02
 
 - Farm list: restore scanned animal icons and counts beneath each oasis name, alongside defence and scan-age information.

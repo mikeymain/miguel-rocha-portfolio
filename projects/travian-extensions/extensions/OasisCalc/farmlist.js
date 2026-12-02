@@ -137,7 +137,7 @@
         if (defenceMode) parts.push("Def " + label.dataset[defenceMode]);
         if (age) parts.push(age);
         if (scan.observationIncomplete) parts.push("last known");
-        label.textContent = parts.join(" · ");
+        if (parts.length) label.append(" · " + parts.join(" · "));
       } else {
         label.dataset.noData = "1";
         label.dataset.infantry = OASIS_BASE_DEF;
