@@ -10,6 +10,7 @@
 	const LOW_COLOR = '#e05555';
 	const SCAN_DELAY_MS = 300;
 	const BADGE_CLASS = 'tqol-raid-fill';
+	const LIST_BADGE_CLASS = 'tqol-list-fill';
 
 	// Farm list target details, read by the Farm targets settings tab:
 	// `${host}|${slotId}` -> rowMeta() + seenAt.
@@ -69,6 +70,29 @@
 		setIfChanged(el, 'title', list.map((r) => `${Math.round(r.fill * 100)}%`).join(' · '));
 	}
 
+	// List header badge: the list's bag fill, same value as the Farm targets tab.
+	function renderListFill(wrapper, host) {
+		const nameEl = wrapper.querySelector('.farmListName .name');
+		if (!nameEl) return;
+		const name = core().clean(nameEl.textContent) || 'No list';
+		const avg = core().listFill(targets, history, host, name);
+		let el = nameEl.parentElement.querySelector(`:scope > .${LIST_BADGE_CLASS}`);
+		if (avg === null) {
+			el?.remove();
+			return;
+		}
+		if (!el) {
+			el = document.createElement('span');
+			el.className = LIST_BADGE_CLASS;
+			el.style.marginLeft = '6px';
+			el.style.fontWeight = 'normal';
+			nameEl.after(el);
+			added.add(el);
+		}
+		setIfChanged(el, 'textContent', `${Math.round(avg * 100)}%`);
+		setIfChanged(el.style, 'color', avg < LOW_FILL ? LOW_COLOR : '');
+	}
+
 	function prune(all, now) {
 		return Object.fromEntries(
 			Object.entries(all).filter(([, list]) => list.length && now - list[list.length - 1].t < STALE_MS),
@@ -121,6 +145,7 @@
 			targets = Object.fromEntries(Object.entries(nextTargets).filter(([, t]) => now - t.seenAt < STALE_MS));
 			chrome.storage.local.set({ [TARGETS_KEY]: targets });
 		}
+		for (const wrapper of document.querySelectorAll('.farmListWrapper')) renderListFill(wrapper, host);
 	}
 
 	// Throttle, not debounce: the farm list re-renders constantly.
@@ -135,7 +160,7 @@
 	window.TravianQoL.register({
 		id: 'farmlist-raid-fill',
 		label: 'Farm list bag fill',
-		description: 'Average bag fill of each target\'s last 5 raids, before the bounty sum. Red below 30%.',
+		description: 'Average bag fill of each target\'s last 5 raids, before the bounty sum, and of each list next to its name. Red below 30%.',
 		init() {
 			if (!isFarmListPage()) return;
 			chrome.storage.local.get([STORE_KEY, TARGETS_KEY], (res) => {
