@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.6 — 2026-12-02
+
+- Fix: hovering the farm list no longer shows stacked duplicate tooltips from the bag fill `%` toggle.
+
 ## Travian QoL 1.8.5 — 2026-12-02
 
 - **Start button reorder**: when a sort is active, the Start button sends raids in display order instead of the game's native order. The first click in a session passes through so the extension can learn the API format.

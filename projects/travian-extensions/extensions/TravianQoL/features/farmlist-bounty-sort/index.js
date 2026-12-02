@@ -192,14 +192,14 @@
 		const wantText = bagActive ? (bagDir === 'desc' ? '%↓' : '%↑') : '%';
 		const wantOpacity = bagActive ? '1' : '0.5';
 		const wantWeight = bagActive ? 'bold' : 'normal';
-		const wantTitle = bagActive
-			? 'Bag fill: ' + (bagDir === 'desc' ? 'high→low' : 'low→high')
-			: 'Sort by bag fill %';
 		for (const th of document.querySelectorAll('table.slots thead th.lastRaid')) {
 			let control = [...bagControls].find((c) => c.parentElement === th);
 			if (!control) {
 				control = document.createElement('span');
 				control.className = 'tqol-bag-sort';
+				// Set once: the game converts title attributes into tooltips and
+				// strips them, so re-setting it stacks extra tooltips.
+				control.title = 'Bag fill';
 				control.style.cssText =
 					'cursor:pointer;font-size:10px;margin-left:4px;vertical-align:middle;user-select:none;';
 				th.appendChild(control);
@@ -208,7 +208,6 @@
 			if (control.style.opacity !== wantOpacity) control.style.opacity = wantOpacity;
 			if (control.style.fontWeight !== wantWeight) control.style.fontWeight = wantWeight;
 			if (control.textContent !== wantText) control.textContent = wantText;
-			if (control.title !== wantTitle) control.title = wantTitle;
 		}
 		for (const c of bagControls) if (!c.isConnected) bagControls.delete(c);
 	}
