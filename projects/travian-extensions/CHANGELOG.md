@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.26 — 2026-12-02
+
+- ETA history: early outlier ETAs no longer draw a flat line along the top edge. The curve enters from above the chart instead.
+
 ## Travian QoL 1.8.1 — 2026-12-02
 
 - The starting guide's "N left" troop count sits next to the present count, no longer over the training timer.
