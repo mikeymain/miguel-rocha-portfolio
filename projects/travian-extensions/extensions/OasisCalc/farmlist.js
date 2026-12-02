@@ -93,14 +93,23 @@
     return row;
   }
 
+  function animalTitle(animals, scannedAt) {
+    const lines = animals.map(({ id, count }) => {
+      const s = ANIMAL_STATS[id];
+      return `${s.name} ×${count} · Inf ${s.defI * count} · Cav ${s.defC * count}`;
+    });
+    lines.push(`Total · Inf ${oasisDefense(animals, 0)} · Cav ${oasisDefense(animals, 1)}`);
+    if (Number.isFinite(scannedAt)) lines.push("Observed " + new Date(scannedAt).toLocaleString());
+    return lines.join("\n");
+  }
+
   function showAnimals(cell, scan, isOasis, defenceMode) {
     let label = cell.querySelector("._vpfl-animals");
     if (!isOasis) { label?.remove(); cell.querySelector("._vpfl-row")?.remove(); return; }
     const animals = scan?.animals;
     const valid = Array.isArray(animals) && animals.length && animals.every(a =>
       a && Number.isInteger(a.id) && ANIMAL_STATS[a.id] && Number.isSafeInteger(a.count) && a.count > 0);
-    const title = valid && Number.isFinite(scan.scannedAt)
-      ? "Observed " + new Date(scan.scannedAt).toLocaleString() : "Animal counts from saved Oasis Finder scans";
+    const title = valid ? animalTitle(animals, scan.scannedAt) : "Animal counts from saved Oasis Finder scans";
     if (!label) {
       label = document.createElement("small");
       label.className = "_vpfl-animals";
@@ -120,7 +129,6 @@
           const item = document.createElement("span");
           const icon = document.createElement("i");
           const name = ANIMAL_STATS[id].name;
-          item.title = name + " ×" + count;
           icon.className = "unit u" + id;
           icon.setAttribute("role", "img");
           icon.setAttribute("aria-label", name);
