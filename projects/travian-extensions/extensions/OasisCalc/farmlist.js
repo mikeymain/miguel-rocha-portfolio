@@ -18,8 +18,24 @@
   let knownOases = new Set();
   let scans = new Map();
   let timer = 0;
-  let defenceMode = "";
+  let defenceSort = false;
   let direction = 1;
+  // Cavalry unit numbers (t1..t10) per tribe id in `unit_small tribeN tM`.
+  const CAVALRY = { 1: [4, 5, 6], 2: [4, 5, 6], 3: [3, 4, 5, 6], 6: [4, 5, 6], 7: [3, 4, 5, 6], 8: [5, 6] };
+
+  // Defence the list's raids meet: cavalry when most of its troops are cavalry.
+  function listDefence(table) {
+    let infantry = 0, cavalry = 0;
+    for (const icon of table.querySelectorAll("tr.slot td.troops i.unit_small")) {
+      const tribe = icon.className.match(/\btribe(\d+)\b/)?.[1];
+      const unit = Number(icon.className.match(/\bt(\d+)\b/)?.[1]);
+      if (!tribe || !unit) continue;
+      const count = parseNum(icon.parentElement?.querySelector(".value")?.textContent) || 0;
+      if (CAVALRY[tribe]?.includes(unit)) cavalry += count;
+      else infantry += count;
+    }
+    return cavalry > infantry ? "cavalry" : "infantry";
+  }
 
   function parseNum(text) {
     const n = parseInt(String(text ?? "").replace(BIDI, "").replace(/[−–]/g, "-").replace(/[^\d-]/g, ""), 10);
@@ -77,7 +93,7 @@
     return row;
   }
 
-  function showAnimals(cell, scan, isOasis) {
+  function showAnimals(cell, scan, isOasis, defenceMode) {
     let label = cell.querySelector("._vpfl-animals");
     if (!isOasis) { label?.remove(); cell.querySelector("._vpfl-row")?.remove(); return; }
     const animals = scan?.animals;
@@ -131,7 +147,10 @@
   // mutations this causes settle instead of re-triggering the observer.
   function decorate() {
     if (!bonuses) return;
+    const modes = new Map();
     for (const row of document.querySelectorAll("table.slots tr.slot")) {
+      const table = row.closest("table.slots");
+      if (!modes.has(table)) modes.set(table, defenceSort ? listDefence(table) : "");
       const cell = row.querySelector("td.target");
       const key = cell && readKey(cell);
       if (!key) continue;
@@ -147,7 +166,7 @@
       }
       const state = isOasis ? `${key}=${bonus}` : "";
       const existing = cell.querySelector("._vpfl-bonus");
-      showAnimals(cell, scans.get(key), isOasis);
+      showAnimals(cell, scans.get(key), isOasis, modes.get(table));
       if ((existing?.dataset.state || "") === state) continue;
       existing?.remove();
       if (!isOasis) continue;
@@ -176,9 +195,10 @@
   function groupOases() {
     for (const table of document.querySelectorAll("table.slots")) {
       const header = table.querySelector("thead th.target");
-      if (header) defenceControls(header);
-      if (defenceMode) {
-        sortByDefence(table);
+      const mode = listDefence(table);
+      if (header) defenceControls(header, mode);
+      if (defenceSort) {
+        sortByDefence(table, mode);
         continue;
       }
       // The game marks the active sort column with an arrow lacking .inactive.
@@ -204,31 +224,31 @@
     }
   }
 
-  function defenceControls(header) {
-    for (const [mode, caption] of [["infantry", "Inf"], ["cavalry", "Cav"]]) {
-      let btn = header.querySelector(`button[data-vpfl-def="${mode}"]`);
-      if (!btn) {
-        btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.vpflDef = mode;
-        btn.title = "Sort by defence against " + mode;
-        btn.setAttribute("aria-label", btn.title);
-        btn.addEventListener("click", event => {
-          event.stopPropagation();
-          direction = defenceMode === mode ? -direction : 1;
-          defenceMode = mode;
-          decorate();
-        });
-        header.appendChild(btn);
-      }
-      const active = mode === defenceMode;
-      const captionText = caption + " def" + (active ? (direction === 1 ? " ↑" : " ↓") : "");
-      if (btn.textContent !== captionText) btn.textContent = captionText;
-      btn.setAttribute("aria-pressed", String(active));
+  function defenceControls(header, mode) {
+    let btn = header.querySelector("button[data-vpfl-def]");
+    if (!btn) {
+      btn = document.createElement("button");
+      btn.type = "button";
+      btn.dataset.vpflDef = "";
+      btn.addEventListener("click", event => {
+        event.stopPropagation();
+        direction = defenceSort ? -direction : 1;
+        defenceSort = true;
+        decorate();
+      });
+      header.appendChild(btn);
     }
+    const title = "Sort by defence against " + mode;
+    if (btn.title !== title) {
+      btn.title = title;
+      btn.setAttribute("aria-label", title);
+    }
+    const captionText = "Def" + (defenceSort ? (direction === 1 ? " ↑" : " ↓") : "");
+    if (btn.textContent !== captionText) btn.textContent = captionText;
+    btn.setAttribute("aria-pressed", String(defenceSort));
   }
 
-  function sortByDefence(table) {
+  function sortByDefence(table, defenceMode) {
     const tbody = table.tBodies[0];
     if (!tbody) return;
     const rows = [...tbody.querySelectorAll(":scope > tr.slot")];
@@ -248,9 +268,9 @@
   }
 
   document.addEventListener("click", event => {
-    if (defenceMode && !event.target.closest("[data-vpfl-def]") &&
+    if (defenceSort && !event.target.closest("[data-vpfl-def]") &&
         event.target.closest("th.sortable, .contextMenu.sorting a")) {
-      defenceMode = "";
+      defenceSort = false;
       scheduleDecorate();
     }
   }, true);

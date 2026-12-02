@@ -2,7 +2,7 @@
 
 Scores nearby oases using observed game data, troop costs and travel estimates.
 
-The rally point farm list shows saved animal counts with species icons beneath each oasis. Select **Inf def** or **Cav def** to sort by defence against that attacker type.
+The rally point farm list shows saved animal counts with species icons beneath each oasis. Select **Def** to sort by defence against the list's main troop type (infantry or cavalry).
 
 **Units needed** estimates the animals and defence at arrival, then shows the recommended troop count, expected losses, travel time and net resources. Set **Troop loss tolerance** in the Troops tab.
 

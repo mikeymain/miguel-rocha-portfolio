@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.38 — 2026-12-02
+
+- Farm list: one **Def** sort button replaces Inf def / Cav def. It uses cavalry defence when most of the list's troops are cavalry, otherwise infantry.
+
 ## Rank Tracker 5.1.26 — 2026-12-02
 
 - Header keeps only the Playtime chip. Hovering it shows how long after the server start you joined.
