@@ -13,10 +13,10 @@ Eight standalone browser extensions for Travian: forecasting, statistics history
 | <a id="oasis-finder"></a>[Oasis Finder](extensions/OasisCalc/) | Oasis scoring, units needed, and farm-list defence sorting | 70.36 |
 | <a id="travalarm"></a>[TravAlarm](extensions/travAlarm/) | Incoming attack alerts, game timers and custom reminders | 3.80 |
 | <a id="travian-qol"></a>[Travian QoL](extensions/TravianQoL/) | Farm-list selection, reports and interface utilities | 1.7.17 |
-| <a id="rank-tracker"></a>[Rank Tracker](extensions/TravianRankTracker/) | Rankings, statistics history and comparison graphs | 5.1.23 |
+| <a id="rank-tracker"></a>[Rank Tracker](extensions/TravianRankTracker/) | Rankings, statistics history and comparison graphs · [Chrome Web Store](https://chromewebstore.google.com/detail/travian-rank-tracker/hajaioodahlkmolammplpnpbjakllmkm) | 5.1.23 |
 | <a id="next-settlement-calc"></a>[Next Settlement Calc](extensions/NextSettlementCalc/) | Culture-point forecasts and celebration planning | 2.6.25 |
 | <a id="npc-automerchant"></a>[Travian NPC Calculator](extensions/automerchant/) | Maximum troop counts and resource splits for the NPC Merchant | 3.2.25 |
-| <a id="night-mode"></a>[Travian Dark Mode](extensions/travian_night_mode/) | Dark theme, button colours, and optional night-time village and field assets | 2.7.4 |
+| <a id="night-mode"></a>[Travian Dark Mode](extensions/travian_night_mode/) | Dark theme, button colours, and optional night-time village and field assets · [Chrome Web Store](https://chromewebstore.google.com/detail/travian-dark-mod/fbbampmdhfbpcimhbpehedldmphabpjn) | 2.7.4 |
 | <a id="world-watch"></a>[World Watch](extensions/WorldWatch/) | World snapshots, spawn and settlement heat maps, oasis richness map, alliances, 15c finder and Top 10 raider history | 1.13.0 |
 
 ## Install in Brave, Chrome, or Edge
