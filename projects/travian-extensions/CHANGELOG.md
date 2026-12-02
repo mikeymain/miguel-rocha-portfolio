@@ -1,5 +1,9 @@
 # Changelog
 
+## Rank Tracker 5.1.26 — 2026-12-02
+
+- Header keeps only the Playtime chip. Hovering it shows how long after the server start you joined.
+
 ## Oasis Finder 70.37 — 2026-12-02
 
 - Farm list: the Inf def / Cav def sort buttons no longer spill over the first row, and oases without saved animals show **No scan** so the label fits.
