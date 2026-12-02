@@ -10,6 +10,8 @@
 // randomised waits and pause while the tab is hidden.
 (function () {
 	const STORE_KEY = 'travianQoL.oasisKills';
+	// Bag fill history (farmlist-raid-fill): tile reports carry bounty/capacity.
+	const FILL_KEY = 'travianQoL.raidFill';
 	const START_MS = [4000, 9000];
 	const GAP_MS = [2000, 6000];
 	const SWEEP_TICK_MS = [60000, 120000];
@@ -95,6 +97,21 @@
 		}
 	}
 
+	/** Adds the tile's raids with a known carry to the bag fill history. */
+	async function recordFills(id, reports) {
+		const fill = window.TravianQoLRaidFill;
+		const known = reports.filter((r) => r.carry);
+		if (!fill || !known.length) return;
+		const all = (await chrome.storage.local.get(FILL_KEY))?.[FILL_KEY] || {};
+		const prev = all[id] || [];
+		let list = prev;
+		for (const r of known) {
+			list = fill.addRaid(list, { key: r.id, fill: Math.min(1, r.carry.bounty / r.carry.cap) }, r.at);
+		}
+		if (list === prev) return;
+		await chrome.storage.local.set({ [FILL_KEY]: { ...all, [id]: [...list].sort((a, b) => a.t - b.t) } });
+	}
+
 	async function runJob(job) {
 		if (job.kind === 'report') {
 			const kills = await fetchKills(job.href);
@@ -110,6 +127,7 @@
 		const newest = reports.reduce((m, r) => Math.max(m, r.at), entry.raidAt || 0);
 		update(job.id, { raidAt: newest });
 		save();
+		await recordFills(job.id, reports);
 		for (const r of reports) {
 			if (now - r.at >= k().WINDOW_MS || entry.seen.includes(r.id)) continue;
 			enqueue({ kind: 'report', id: job.id, reportId: r.id, href: r.href, at: r.at }, r.id);

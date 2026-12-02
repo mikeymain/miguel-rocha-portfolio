@@ -1,5 +1,11 @@
 # Changelog
 
+## Travian QoL 1.8.3 — 2026-12-02
+
+- Bag fill keeps every raid, not just the last 5. Oasis raids read from the map tile also count, using the carry the tile shows.
+- Every oasis report read is kept with its kills, not just the last hour.
+- New **Oasis history** settings tab: animals killed in total and per species, and per oasis with its raids.
+
 ## Next Settlement Calc 2.6.29 — 2026-12-02
 
 - The ETA history Y axis fits every value, so the curve is no longer cut off at the top.

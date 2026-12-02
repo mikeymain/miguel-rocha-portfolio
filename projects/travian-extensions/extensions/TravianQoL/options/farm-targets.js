@@ -115,7 +115,7 @@
 		if (key === 'fill') {
 			td.textContent = row.fill == null ? '–' : `${Math.round(row.fill * 100)}%`;
 			if (row.fill != null && row.fill < LOW_FILL) td.classList.add('is-low');
-			td.title = row.fills.map((f) => `${Math.round(f * 100)}%`).join(' · ');
+			td.title = `Last: ${row.fills.slice(-10).map((f) => `${Math.round(f * 100)}%`).join(' · ')}`;
 		} else if (key === 'dist') td.textContent = row.dist == null ? '–' : row.dist.toFixed(1);
 		else if (key === 'seenAt') td.textContent = ago(now - row.seenAt);
 		else if (key === 'kills') td.textContent = row.oasis ? fmt(row.kills ?? 0) : '–';
