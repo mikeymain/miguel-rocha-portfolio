@@ -2572,11 +2572,6 @@ function applyButtonColor() {
 // INITIALIZATION
 // ════════════════════════════════════════════════════════════════
 
-// Storage reads are async, so waiting for them lets the first paint happen
-// unthemed (flash after refresh). Apply the default synchronously at
-// document_start; the stored value corrects it afterwards if it differs.
-if (NIGHT_MODE_CONFIG.defaultEnabled) setNightMode(true);
-
 chrome.storage.local
 	.get({
 		[NIGHT_MODE_CONFIG.storageKey]: NIGHT_MODE_CONFIG.defaultEnabled,
@@ -2589,7 +2584,6 @@ chrome.storage.local
 			nightAssetsEnabled ??= result[NIGHT_MODE_CONFIG.nightAssetsKey] !== false;
 			currentButtonColor = validButtonColor(result[NIGHT_MODE_CONFIG.buttonColorKey]);
 			setNightMode(typeof enabled === "boolean" ? enabled : NIGHT_MODE_CONFIG.defaultEnabled);
-			if (themeObserver) applyGameTheme(document.body);
 		},
 		// Only a failed read falls back to the default; an error thrown while
 		// applying the theme is no longer masked by a second attempt.
