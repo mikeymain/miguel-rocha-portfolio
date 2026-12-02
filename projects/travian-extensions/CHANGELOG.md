@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.42 — 2026-12-02
+
+- Oasis database: the radius filter is now a **Range** with a minimum and a maximum distance (for example 5 – 15 fields). Both values are saved.
+
 ## Oasis Finder 70.41 — 2026-12-02
 
 - Farm list: animal icons and counts are removed from oasis rows. Hovering an oasis shows one value, its total defence (cavalry or infantry, matching the list's troops). The bonus and scan-time tooltips are gone, and tooltips no longer stack.
