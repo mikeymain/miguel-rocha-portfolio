@@ -11,7 +11,6 @@
   const browser = globalThis.browser ?? chrome; // eslint-disable-line no-undef
   const BONUS_KEY = "ob_" + location.hostname;
   const DB_KEY = "db_" + location.hostname;
-  const RES_NAMES = { 1: "Lumber", 2: "Clay", 3: "Iron", 4: "Crop" };
   const BIDI = /[\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g;
 
   let bonuses = null; // { "x|y": "4:50" }
@@ -61,10 +60,8 @@
     if (!bonus) {
       badge.classList.add("_vpfl-unknown");
       badge.textContent = "?";
-      badge.title = "Oasis bonus not known yet — view this oasis on the map with Oasis Finder running.";
       return badge;
     }
-    const names = [];
     const res = new Set();
     for (const part of bonus.split(",")) {
       const [r, pct] = part.split(":");
@@ -73,12 +70,10 @@
       const value = document.createElement("span");
       value.textContent = `${pct}%`;
       badge.append(icon, value);
-      names.push(`+${pct}% ${RES_NAMES[r]}`);
       res.add(r);
     }
     // Any clay or iron (incl. 25+25 with crop) → green, lumber → yellow, crop only → red.
     badge.dataset.tier = res.has("2") || res.has("3") ? "best" : res.has("1") ? "wood" : "crop";
-    badge.title = `Oasis bonus: ${names.join(", ")}`;
     return badge;
   }
 
@@ -93,23 +88,23 @@
     return row;
   }
 
-  function animalTitle(animals, scannedAt) {
-    const lines = animals.map(({ id, count }) => {
-      const s = ANIMAL_STATS[id];
-      return `${s.name} ×${count} · Inf ${s.defI * count} · Cav ${s.defC * count}`;
-    });
-    lines.push(`Total · Inf ${oasisDefense(animals, 0)} · Cav ${oasisDefense(animals, 1)}`);
-    if (Number.isFinite(scannedAt)) lines.push("Observed " + new Date(scannedAt).toLocaleString());
-    return lines.join("\n");
+  // The game turns title attributes into its own tooltips and strips them, so
+  // the title is only written when the wanted text changes.
+  function setTip(el, text) {
+    if (el.dataset.tip === text) return;
+    el.dataset.tip = text;
+    el.title = text;
   }
 
-  function showAnimals(cell, scan, isOasis, defenceMode) {
+  function showAnimals(cell, scan, isOasis, defenceMode, listMode) {
     let label = cell.querySelector("._vpfl-animals");
     if (!isOasis) { label?.remove(); cell.querySelector("._vpfl-row")?.remove(); return; }
     const animals = scan?.animals;
     const valid = Array.isArray(animals) && animals.length && animals.every(a =>
       a && Number.isInteger(a.id) && ANIMAL_STATS[a.id] && Number.isSafeInteger(a.count) && a.count > 0);
-    const title = valid ? animalTitle(animals, scan.scannedAt) : "Animal counts from saved Oasis Finder scans";
+    const cavalry = listMode === "cavalry";
+    const def = valid ? oasisDefense(animals, cavalry ? 1 : 0) : OASIS_BASE_DEF;
+    setTip(rowOf(cell), `${cavalry ? "Cav" : "Inf"} def ${def}`);
     if (!label) {
       label = document.createElement("small");
       label.className = "_vpfl-animals";
@@ -117,29 +112,21 @@
     }
     const minutes = valid && Number.isFinite(scan.scannedAt) ? Math.max(0, Math.floor((Date.now() - scan.scannedAt) / 60000)) : null;
     // Short "· 16h" form keeps badge + animals + age inside the target column on one line.
-    const age = minutes === null || minutes < 1 ? "" : minutes < 60 ? ` · ${minutes}m` :
-      minutes < 1440 ? ` · ${Math.floor(minutes / 60)}h` : ` · ${Math.floor(minutes / 1440)}d`;
+    const age = minutes === null || minutes < 1 ? "" : minutes < 60 ? `${minutes}m` :
+      minutes < 1440 ? `${Math.floor(minutes / 60)}h` : `${Math.floor(minutes / 1440)}d`;
     const state = JSON.stringify([animals, !!scan?.observationIncomplete, defenceMode, age]);
     if (label.dataset.state !== state) {
       label.dataset.state = state;
       label.replaceChildren();
       if (valid) {
         delete label.dataset.noData;
-        for (const { id, count } of animals) {
-          const item = document.createElement("span");
-          const icon = document.createElement("i");
-          const name = ANIMAL_STATS[id].name;
-          icon.className = "unit u" + id;
-          icon.setAttribute("role", "img");
-          icon.setAttribute("aria-label", name);
-          item.append(icon, "×" + count);
-          label.appendChild(item);
-        }
         label.dataset.infantry = oasisDefense(animals, 0);
         label.dataset.cavalry = oasisDefense(animals, 1);
-        if (defenceMode) label.append("Def " + label.dataset[defenceMode]);
-        if (age) label.append(age);
-        if (scan.observationIncomplete) label.append(" (last known)");
+        const parts = [];
+        if (defenceMode) parts.push("Def " + label.dataset[defenceMode]);
+        if (age) parts.push(age);
+        if (scan.observationIncomplete) parts.push("last known");
+        label.textContent = parts.join(" · ");
       } else {
         label.dataset.noData = "1";
         label.dataset.infantry = OASIS_BASE_DEF;
@@ -148,7 +135,6 @@
         if (defenceMode) label.append(" · Def " + OASIS_BASE_DEF);
       }
     }
-    if (label.title !== title) label.title = title;
   }
 
   // Idempotent: a row whose badge already matches is left untouched, so the
@@ -158,7 +144,7 @@
     const modes = new Map();
     for (const row of document.querySelectorAll("table.slots tr.slot")) {
       const table = row.closest("table.slots");
-      if (!modes.has(table)) modes.set(table, defenceSort ? listDefence(table) : "");
+      if (!modes.has(table)) modes.set(table, listDefence(table));
       const cell = row.querySelector("td.target");
       const key = cell && readKey(cell);
       if (!key) continue;
@@ -174,7 +160,8 @@
       }
       const state = isOasis ? `${key}=${bonus}` : "";
       const existing = cell.querySelector("._vpfl-bonus");
-      showAnimals(cell, scans.get(key), isOasis, modes.get(table));
+      const listMode = modes.get(table);
+      showAnimals(cell, scans.get(key), isOasis, defenceSort ? listMode : "", listMode);
       if ((existing?.dataset.state || "") === state) continue;
       existing?.remove();
       if (!isOasis) continue;
@@ -247,8 +234,8 @@
       header.appendChild(btn);
     }
     const title = "Sort by defence against " + mode;
-    if (btn.title !== title) {
-      btn.title = title;
+    if (btn.dataset.tip !== title) {
+      setTip(btn, title);
       btn.setAttribute("aria-label", title);
     }
     const captionText = "Def" + (defenceSort ? (direction === 1 ? " ↑" : " ↓") : "");

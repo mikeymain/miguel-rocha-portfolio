@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.41 — 2026-12-02
+
+- Farm list: animal icons and counts are removed from oasis rows. Hovering an oasis shows one value, its total defence (cavalry or infantry, matching the list's troops). The bonus and scan-time tooltips are gone, and tooltips no longer stack.
+
 ## Travian QoL 1.8.6 — 2026-12-02
 
 - Fix: hovering the farm list no longer shows stacked duplicate tooltips from the bag fill `%` toggle.
