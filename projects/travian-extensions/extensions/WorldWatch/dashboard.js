@@ -331,6 +331,14 @@
 	function mapInstance() {
 		if (map) return map;
 		map = WWMap.createMap($("map-canvas"), $("map-tip"));
+		map.onTileClick(async (tile, background) => {
+			const url = `https://${$("host").value}/map?x=${tile.x}&y=${tile.y}`;
+			try {
+				await api.tabs.create({ url, active: !background });
+			} catch (err) {
+				setMsg(`Could not open tile: ${err.message}`, true);
+			}
+		});
 		map.onChange(({ cx, cy, zoom }) => {
 			const pct = zoom * 100;
 			$("map-zoom").textContent = `${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%`;
