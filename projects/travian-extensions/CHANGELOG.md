@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.1 — 2026-12-02
+
+- The starting guide's "N left" troop count sits next to the present count, no longer over the training timer.
+
 ## Travian Dark Mode 2.7.6 — 2026-12-02
 
 - The theme applies as the page starts loading, so a refresh no longer shows the light theme, a white flash, or colours fading in. Icon-button backgrounds appear with the page.
