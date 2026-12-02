@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.27 — 2026-12-02
+
+- ETA history starts after the first off-scale samples, so the curve fills the chart width.
+
 ## Next Settlement Calc 2.6.26 — 2026-12-02
 
 - ETA history: early outlier ETAs no longer draw a flat line along the top edge. The curve enters from above the chart instead.
