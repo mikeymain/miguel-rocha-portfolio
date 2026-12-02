@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.30 — 2026-12-02
+
+- The first village's ETA history starts at the latest moment total CP was at or below 500.
+
 ## Travian QoL 1.8.4 — 2026-12-02
 
 - Settings tabs fit the popup again. Inactive tabs show only their icon; hover one for its name.
