@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.6 — 2026-12-02
+
+- The theme applies as the page starts loading, so a refresh no longer shows the light theme, a white flash, or colours fading in. Icon-button backgrounds appear with the page.
+
 ## Travian QoL 1.8.0 — 2026-12-01
 
 - One **Server** choice is shared by Build order, Farm targets and Loot Calculator. It follows the open Travian tab, and only game-world hosts are listed.
