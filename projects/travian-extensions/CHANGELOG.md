@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.17 — 2026-12-03
+
+- Build order: the Server label is removed and the server and village pickers line up with the Build order title.
+
 ## Travian QoL 1.8.16 — 2026-12-03
 
 - Build order: the Manage villages section is removed.
