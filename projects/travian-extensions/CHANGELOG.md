@@ -1,5 +1,9 @@
 # Changelog
 
+## World Watch 1.13.4 — 2026-12-03
+
+- Gold suspects: the radius defaults to 7.
+
 ## World Watch 1.13.3 — 2026-12-03
 
 - Top 10: a Gain column shows each player's value gained since the previous capture. After a weekly reset the full value counts; players not listed in the previous capture show —.
