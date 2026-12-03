@@ -1,5 +1,9 @@
 # Changelog
 
+## World Watch 1.13.3 — 2026-12-03
+
+- Top 10: a Gain column shows each player's value gained since the previous capture. After a weekly reset the full value counts; players not listed in the previous capture show —.
+
 ## Travian QoL 1.8.17 — 2026-12-03
 
 - Build order: the Server label is removed and the server and village pickers line up with the Build order title.

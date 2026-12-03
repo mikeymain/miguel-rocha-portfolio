@@ -54,7 +54,7 @@ Compare each quadrant's best score alongside its observed tile count. Hover or f
 
 Open **Statistics → Player(s) → Top 10** in the game. Each visit saves the four weekly lists (Robbers, PvE, PvP, Defenders) for that world. World Watch reads only the page you opened and sends no requests. Identical visits are not saved twice. Europe 1 is excluded.
 
-Open **Dashboard → Top 10** and pick a list. The table shows each listed player's last and best rank, this week's and last week's points, the tracked total (sum of weekly peaks), weeks listed, and their villages from the selected `map.sql` snapshot. The chart plots points over time and breaks each line at the weekly reset. The map marks the villages of the ten players with the highest tracked totals. Watch the world in the popup so village locations are available. Visit the page regularly; the history only grows when you open it.
+Open **Dashboard → Top 10** and pick a list. The table shows each listed player's last and best rank, this week's points, the gain since the previous capture (the full value after a weekly reset; — when the player was not listed in the previous capture), last week's points, the tracked total (sum of weekly peaks), weeks listed, and their villages from the selected `map.sql` snapshot. The chart plots points over time and breaks each line at the weekly reset. The map marks the villages of the ten players with the highest tracked totals. Watch the world in the popup so village locations are available. Visit the page regularly; the history only grows when you open it.
 
 ## Live mode
 
