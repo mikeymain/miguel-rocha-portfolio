@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.50 — 2026-12-03
+
+- Hero: the HP safety reserve is now 9% (was 7%). The **Safe** risk band is back to 0–7%.
+
 ## Oasis Finder 70.49 — 2026-12-03
 
 - Farm list: the oasis tooltip shows the defence as its heading, with one animal per line below.
