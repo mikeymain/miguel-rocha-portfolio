@@ -35,21 +35,6 @@ Every table exports to CSV. Nature and Natar villages are ignored. Positive y is
 
 **Mapping and comparing 15c tiles:** Pan at 100% zoom to collect nearby oasis bonuses. In World Watch, the **Map** tab shows teal diamonds for saved 15c tiles, including worlds without a snapshot. Hover a marker for the best observed bonuses and coverage. Crop potential can include occupied oases. **Free when seen** counts only oases that were unoccupied at their last observation. Both totals are limited to three oases and reflect the 48 surrounding tiles in the finder’s 7 × 7 scoring area. Verify ownership and settlement availability in-game.
 
-## Heat map
-
-Open **Dashboard → Heat map** and choose a world. Open its game map at 100% zoom and pan through the areas you want to compare. Each completed map response contributes a batch. The dashboard joins the latest observed terrain to the selected population snapshot. A blank area has no displayed observations. Grey cells have observations but no eligible observed valleys.
-
-| Layer | How the 100 points are assigned |
-| --- | --- |
-| Spawn areas | Each roughly 10×10 cell earns up to 25 points for two candidate 15c tiles, 10 for ten observed candidate valleys including 15c, and 25 for a combined 300% of free oasis resource bonuses. Proximity to the quadrant's median spawn radius earns up to 20, falling to zero at a 30-field difference. Competition earns up to 20, falling to zero at ten distinct players plus alliances in the cell. The ring uses the newest 40 accounts per quadrant. |
-| First settlement | Each candidate earns 35 terrain points for a confirmed 15c or 10 for another confirmed valley. Up to 30 points come from the best three observed free oases in the wrapped 7×7 area (crop at full value, other resources at half, 150% for full points). Distance to the target earns 20 at the target and zero at 30 fields. Competition earns up to 15, falling to zero at six distinct players plus alliances in the surrounding 48 fields. A cell displays its highest-scoring candidate. |
-
-The weights are planning heuristics. Missing inputs earn zero for that component. The target defaults to your selected village when available. Enter an expected spawn coordinate to compare travel distances instead. Set **Grey-zone radius** to your world's confirmed circular exclusion radius around 0|0. Zero leaves this optional filter off. Known occupied and excluded sites stay in the coordinate records and receive no settlement score. Layouts hidden by settled villages require an earlier observation. Snapshot competition covers the player villages in World Watch's dump parser. Check ownership in-game before settling.
-
-Compare each quadrant's best score alongside its observed tile count. Hover or focus a cell to inspect its points, then select it to filter the table. Filter by layer, quadrant, minimum area score or record type. **CSV** exports all matching coordinate records, including the evidence behind each score and available timestamps. Older captures retain their known crop bonuses. Revisit an area to collect other resources, ownership and observation times.
-
-![Heat map example using synthetic observations](../../docs/images/world-watch-heat.png)
-
 ## Top 10 history
 
 Open **Statistics → Player(s) → Top 10** in the game. Each visit saves the four weekly lists (Robbers, PvE, PvP, Defenders) for that world. World Watch reads only the page you opened and sends no requests. Identical visits are not saved twice. Europe 1 is excluded.

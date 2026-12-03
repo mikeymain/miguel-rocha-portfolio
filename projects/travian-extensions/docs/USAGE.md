@@ -239,10 +239,6 @@ Refreshes when you open the popup or click **Refresh**; there are no background 
 8. **Top 10** keeps the weekly Robbers, PvE, PvP and Defenders lists. Open **Statistics → Player(s) → Top 10** in the game to save the current lists; each visit adds to the history. Pick a list to see each player's ranks, weekly points, gain since the previous capture and tracked total, a chart of points over time, and a map of the listed players' villages from the selected snapshot. Collection is disabled on Europe 1. See the [World Watch guide](../extensions/WorldWatch/README.md#top-10-history).
 9. **CSV** downloads the visible table.
 
-**Heat map** uses the same map capture. Compare **Spawn areas** across all four quadrants or switch to **First settlement** and enter a target coordinate. Hover an area for its score breakdown. Select it to inspect or export individual valleys, 15c tiles and oases. The world comparison shows how many coordinates have been observed in each quad. For the weights, coverage limits and grey-zone setting, see the [World Watch guide](../extensions/WorldWatch/README.md#heat-map).
-
-<a href="images/world-watch-heat.png"><img src="images/world-watch-heat.png" alt="World Watch heat map and coordinate evidence using synthetic terrain" width="520" /></a>
-
 Snapshot times are when the extension first saw new content, not when Travian generated the dump. Removing a world deletes its snapshots.
 
 ## Data and permissions
