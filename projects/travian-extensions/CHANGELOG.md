@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.14 — 2026-12-03
+
+- Settings: every server list (Loot Calculator, Farm targets, Oasis history, Build order) has a remove button. A removed server is hidden from all lists; its saved data is kept, and it returns when a Travian tab on that server is open.
+
 ## Travian QoL 1.8.12 — 2026-12-03
 
 - Starting guide: thinner frame and softer glow on the highlighted building card.
