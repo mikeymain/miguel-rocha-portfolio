@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.19 — 2026-12-03
+
+- Build order: the server and village pickers sit on the same line as the Build order title.
+
 ## TravAlarm 3.89 — 2026-12-03
 
 - Editing a Farm List timer now updates the repeat interval as well as its next deadline.
