@@ -182,6 +182,10 @@
 - The 7-cranny guide steps raise every cranny to level 1, then 3, then 6, then 7.
 - The starting guide shows each step's task **Reward**; **Net res/CP** is now **Res/CP**.
 
+## TravAlarm 3.88 — 2026-12-03
+
+- The next-unit countdown on training cards sits on its own line below the name, like the party card: **next unit 0:10**.
+
 ## TravAlarm 3.87 — 2026-12-03
 
 - Training cards show a countdown to the next finished unit while more than one unit remains, for example **5 units remain · next 0:10**. Open the training building once to load its unit batches.
