@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.11 — 2026-12-03
+
+- Starting guide: the building card frame sits just outside the card, so it no longer covers the building name.
+
 ## Travian QoL 1.8.10 — 2026-12-03
 
 - Starting guide: the gold frame on the highlighted building card now runs around the whole card, not only its top half.
