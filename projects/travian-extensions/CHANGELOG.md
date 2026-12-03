@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 3.89 — 2026-12-03
+
+- Editing a Farm List timer now updates the repeat interval as well as its next deadline.
+
 ## Travian QoL 1.8.18 — 2026-12-03
 
 - Build order: the server, remove and village controls share one height, and the village box is narrower.
