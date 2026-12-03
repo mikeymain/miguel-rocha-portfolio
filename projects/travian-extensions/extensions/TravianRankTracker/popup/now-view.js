@@ -590,7 +590,7 @@ function renderGeneral(data, deltaCells, history) {
 
 	add("Population", "rankPop", "valPop");
 	add("Prod / Hour", "rankProd", "valProd", grossProdOf, incomeParts(raidRate, raidingRate));
-	add("Total Prod", "rankProdSoFar", "valProdSoFar");
+	add("Prod so Far", "rankProdSoFar", "valProdSoFar");
 	add("CP / Day", "rankCp", "cpProd");
 	add("Total CP", "rankCpSoFar", "valCpSoFar");
 	add("Offensive Strength", "rankOff", "pointsOff");
