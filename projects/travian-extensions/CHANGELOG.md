@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.47 — 2026-12-03
+
+- Hero: the **Safe** risk band now covers 0–9% estimated HP loss (was 0–7%); **Cautious** is 9–12%.
+
 ## Oasis Finder 70.46 — 2026-12-02
 
 - Fix: farm list village rows are vertically aligned again. The two-line oasis layout no longer applies to village rows.
