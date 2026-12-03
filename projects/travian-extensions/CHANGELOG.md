@@ -1,5 +1,9 @@
 # Changelog
 
+## World Watch 1.13.7 — 2026-12-03
+
+- Gold suspects: click a player name to open their profile in a new tab.
+
 ## World Watch 1.13.6 — 2026-12-03
 
 - Dashboard: the Heat map tab is removed. The Map tab's oasis heat layer is unchanged.
