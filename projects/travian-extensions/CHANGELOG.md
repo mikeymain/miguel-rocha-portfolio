@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.15 — 2026-12-03
+
+- Settings: Loot Calculator, Farm targets, Oasis history and Build order now list the same servers: every server QoL has saved data for, plus the one open in Travian.
+
 ## Travian QoL 1.8.14 — 2026-12-03
 
 - Settings: every server list (Loot Calculator, Farm targets, Oasis history, Build order) has a remove button. A removed server is hidden from all lists; its saved data is kept, and it returns when a Travian tab on that server is open.
