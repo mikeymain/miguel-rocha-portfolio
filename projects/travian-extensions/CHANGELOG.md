@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.49 — 2026-12-03
+
+- Farm list: the oasis tooltip shows the defence as its heading, with one animal per line below.
+
 ## Oasis Finder 70.48 — 2026-12-03
 
 - Farm list: the per-animal hover tooltips are removed. Hovering an oasis row shows one tooltip listing its animals and the whole oasis's defence.
