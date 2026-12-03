@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.16 — 2026-12-03
+
+- Build order: the Manage villages section is removed.
+
 ## Travian QoL 1.8.15 — 2026-12-03
 
 - Settings: Loot Calculator, Farm targets, Oasis history and Build order now list the same servers: every server QoL has saved data for, plus the one open in Travian.
