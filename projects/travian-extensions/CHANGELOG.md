@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.12 — 2026-12-03
+
+- Starting guide: thinner frame and softer glow on the highlighted building card.
+
 ## Travian QoL 1.8.11 — 2026-12-03
 
 - Starting guide: the building card frame sits just outside the card, so it no longer covers the building name.
