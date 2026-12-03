@@ -182,6 +182,10 @@
 - The 7-cranny guide steps raise every cranny to level 1, then 3, then 6, then 7.
 - The starting guide shows each step's task **Reward**; **Net res/CP** is now **Res/CP**.
 
+## TravAlarm 3.87 — 2026-12-03
+
+- Training cards show a countdown to the next finished unit while more than one unit remains, for example **5 units remain · next 0:10**. Open the training building once to load its unit batches.
+
 ## TravAlarm 3.86 — 2026-12-03
 
 - Opening a village's Town Hall records each running and queued party. The party card then shows the number of parties left and a countdown to the end of the first one, for example **2 parties · next 1:13:20**.
