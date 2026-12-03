@@ -115,8 +115,6 @@ The popup opens on **Build order** the first time. Reopening it restores the las
 
 The **Server** picker in Build order, Farm targets and Loot Calculator follows the open Travian tab, and a choice made in one tab carries to the others. Only game-world hosts are listed; lobby and website hosts are hidden.
 
-Open **Manage villages** and click the **×** beside a village to clear its saved Build order snapshot. Reopen its resources view in Travian to add it again with its saved checklist progress and planner settings.
-
 The **Build order** tab also holds a [starting guide for 4 party farming](starting-guide-4p.md) that ticks steps from the field and building levels the game shows.
 
 <a href="images/qol-settings.png"><img src="images/qol-settings.png" alt="Travian QoL feature controls" width="520" /></a>
