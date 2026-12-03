@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.48 — 2026-12-03
+
+- Farm list: the per-animal hover tooltips are removed. Hovering an oasis row shows one tooltip listing its animals and the whole oasis's defence.
+
 ## Oasis Finder 70.47 — 2026-12-03
 
 - Hero: the **Safe** risk band now covers 0–9% estimated HP loss (was 0–7%); **Cautious** is 9–12%.
