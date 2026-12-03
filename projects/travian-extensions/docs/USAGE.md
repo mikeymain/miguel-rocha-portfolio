@@ -113,7 +113,9 @@ In Loot Calculator, badge position **X 0, Y 0** uses the default placement. Adju
 
 The popup opens on **Build order** the first time. Reopening it restores the last tab you selected by mouse or keyboard.
 
-The **Server** picker in Build order, Farm targets and Loot Calculator follows the open Travian tab, and a choice made in one tab carries to the others. Only game-world hosts are listed; lobby and website hosts are hidden.
+The **Server** picker in Build order, Farm targets, Oasis history and Loot Calculator follows the open Travian tab, and a choice made in one tab carries to the others. Every picker lists the same servers: each one QoL has saved data for. Only game-world hosts are listed; lobby and website hosts are hidden.
+
+Click the **×** beside a Server picker to remove that server from every list. Its saved data is kept, and it returns when a Travian tab on that server is open.
 
 The **Build order** tab also holds a [starting guide for 4 party farming](starting-guide-4p.md) that ticks steps from the field and building levels the game shows.
 
