@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.10 — 2026-12-03
+
+- Starting guide: the gold frame on the highlighted building card now runs around the whole card, not only its top half.
+
 ## Oasis Finder 70.50 — 2026-12-03
 
 - Hero: the HP safety reserve is now 9% (was 7%). The **Safe** risk band is back to 0–7%.
