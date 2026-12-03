@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.18 — 2026-12-03
+
+- Build order: the server, remove and village controls share one height, and the village box is narrower.
+
 ## Oasis Finder 70.51 — 2026-12-03
 
 - Hero Best score: a risk band now includes every target up to its maximum HP loss, ranked by score. Lower-loss targets no longer drop below higher-loss ones in a higher band.
