@@ -65,6 +65,8 @@
 		croppers: [
 			{ key: "point", label: "Coordinates" },
 			{ key: "layout", label: "Lumber–Clay–Iron–Crop" },
+			{ key: "distance", label: "Distance" },
+			{ key: "status", label: "Status" },
 			{ key: "potential", label: "Crop potential" },
 			{ key: "free", label: "Free when seen" },
 			{ key: "coverage", label: "Nearby tiles checked" },
@@ -150,7 +152,7 @@
 		const v = state.own && state.own.villages[Number($("own").value)];
 		if (!v) return;
 		const text = `${v.x}|${v.y}`;
-		for (const id of ["point", "map-goto", "near-point", "heat-target"]) {
+		for (const id of ["point", "map-goto", "near-point", "heat-target", "crop-from"]) {
 			const input = $(id);
 			if (force || !input.value.trim() || input.value === input.dataset.auto) {
 				input.value = text;
@@ -205,14 +207,27 @@
 			return WWTop10View.view(Array.isArray(data[key]) ? data[key] : [], $("top10-list").value, snap, host, cur && fmtTime(cur.t));
 		}
 		if (view === "croppers") {
-			const host = $("host").value;
-			const rows = (await scoredCroppers(host)).map((tile) => ({
+			const host = $("host").value, cur = metaById($("cur").value);
+			const fromText = $("crop-from").value.trim(), from = A.parsePoint(fromText);
+			if (fromText && !from) return { rows: [], summary: "From must be x|y within ±200" };
+			const [all, snap, data] = await Promise.all([scoredCroppers(host), cur ? loadSnap(cur.id) : null,
+				api.storage.local.get(`wwOasis:${host}`)]);
+			const observations = data[`wwOasis:${host}`] || {};
+			const settled = new Set(Object.keys(observations).filter((id) => typeof observations[id] === "number" && observations[id] < 0));
+			if (snap) for (let i = 0; i < snap.x.length; i++) settled.add(`${snap.x[i]}|${snap.y[i]}`);
+			const tiles = WWCroppers.rankTiles(all, {
+				sort: $("crop-sort").value, from, maxDistance: Number($("crop-radius").value) || 0,
+				minPotential: Number($("crop-min").value), minFree: Number($("crop-min-free").value),
+				complete: $("crop-complete").checked, hideSettled: $("crop-hide-settled").checked, settled,
+			});
+			const rows = tiles.map((tile) => ({
 				point: `${tile.x}|${tile.y}`, layout: "1-1-1-15", seen: fmtTime(tile.seenAt),
+				distance: tile.distance == null ? "—" : tile.distance.toFixed(1), status: tile.settled ? "Settled" : "Free",
 				potential: bonus(tile.potential, tile.seen), free: bonus(tile.free, tile.seen), coverage: `${tile.seen}/${tile.total}`,
 				oases: tile.best.map(({ x, y, crop, occupied }) => `${x}|${y} +${crop}% (${occupied ? "occupied" : "free"})`).join(", ") || "—",
 				href: `https://${host}/map?x=${tile.x}&y=${tile.y}`,
 			}));
-			return { rows, summary: `${rows.length} confirmed 15c ${rows.length === 1 ? "tile" : "tiles"}`, mapHref: host ? `https://${host}/map` : "" };
+			return { rows, summary: `${rows.length} of ${all.length} confirmed 15c ${all.length === 1 ? "tile" : "tiles"}`, mapHref: host ? `https://${host}/map` : "" };
 		}
 		if (view === "growth") {
 			return { rows: A.growth(state.metas).map((r) => ({ ...r, time: fmtTime(r.t) })).reverse(), summary: `Snapshots: ${state.metas.length}` };
@@ -498,6 +513,7 @@
 		render();
 	});
 	$("heat-type").addEventListener("change", render);
+	for (const id of ["crop-sort", "crop-from", "crop-radius", "crop-min", "crop-min-free", "crop-complete", "crop-hide-settled"]) $(id).addEventListener("change", render);
 	$("heat-grid").addEventListener("change", render);
 	$("heat-clear").addEventListener("click", () => {
 		delete $("heat-grid").dataset.cell;

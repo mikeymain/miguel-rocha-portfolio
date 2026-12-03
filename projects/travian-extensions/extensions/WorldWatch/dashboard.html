@@ -66,6 +66,13 @@
 		</section>
 		<section id="controls-croppers" class="row" aria-label="15c Finder" hidden>
 			<a id="cropper-map" target="_blank" rel="noopener" hidden>Open game map</a>
+			<label>Sort <select id="crop-sort"><option value="potential">Crop potential</option><option value="free">Free when seen</option><option value="distance">Distance</option><option value="coverage">Nearby tiles checked</option><option value="newest">Newest</option></select></label>
+			<label>From <input id="crop-from" size="9" placeholder="x|y" autocomplete="off" /></label>
+			<label>Max distance <input id="crop-radius" type="number" min="0" max="300" placeholder="Any" /></label>
+			<label>Min potential <select id="crop-min"><option value="0">Any</option><option>25</option><option>50</option><option>75</option><option>100</option><option>125</option><option>150</option></select></label>
+			<label>Min free <select id="crop-min-free"><option value="0">Any</option><option>25</option><option>50</option><option>75</option><option>100</option><option>125</option><option>150</option></select></label>
+			<label><input id="crop-complete" type="checkbox" /> Fully checked</label>
+			<label><input id="crop-hide-settled" type="checkbox" checked /> Hide settled</label>
 			<span class="summary">Pan the game map at 100% to collect 15c tiles and nearby oases. Rankings use the best three observed crop bonuses in a 7 × 7 area. Opening a 15c tile also saves it.</span>
 		</section>
 		<section id="controls-map" class="row" hidden>
