@@ -174,7 +174,46 @@
 			if (!slot || !gid || !Number.isFinite(level)) continue;
 			out.push({ el: a, slot, gid, level: level + (a.classList.contains('underConstruction') ? 1 : 0) });
 		}
-		return out;
+		return rankClockwise(out);
+	}
+
+	const CLUSTER_LINK = 0.28; // complete-linkage distance, as a share of the field container width
+	const centre = (rect) => ({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+	// Clockwise from 12 o'clock, 0..2π.
+	const angleOf = (p, o) => (Math.atan2(p.x - o.x, o.y - p.y) + 2 * Math.PI) % (2 * Math.PI);
+	const mean = (pts) => ({ x: pts.reduce((s, p) => s + p.x, 0) / pts.length, y: pts.reduce((s, p) => s + p.y, 0) / pts.length });
+
+	/** Groups nearby fields (complete linkage) into clusters. */
+	function clusterFields(items, limit) {
+		let groups = items.map((item) => [item]);
+		for (;;) {
+			let best = null;
+			for (let i = 0; i < groups.length; i++) {
+				for (let j = i + 1; j < groups.length; j++) {
+					const far = Math.max(...groups[i].flatMap((a) => groups[j].map((b) => Math.hypot(a.p.x - b.p.x, a.p.y - b.p.y))));
+					if (far <= limit && (!best || far < best.far)) best = { i, j, far };
+				}
+			}
+			if (!best) return groups;
+			groups = groups.filter((_, k) => k !== best.i && k !== best.j).concat([groups[best.i].concat(groups[best.j])]);
+		}
+	}
+
+	/** Adds `rank`: clusters clockwise around the village, fields clockwise inside each cluster. */
+	function rankClockwise(fields) {
+		const box = document.getElementById('resourceFieldContainer')?.getBoundingClientRect();
+		if (!box?.width || fields.length < 2) return fields;
+		const items = fields.map((field) => ({ field, p: centre(field.el.getBoundingClientRect()) }));
+		const middle = centre(box);
+		let rank = 0;
+		const clusters = clusterFields(items, box.width * CLUSTER_LINK)
+			.map((group) => ({ group, c: mean(group.map((item) => item.p)) }))
+			.sort((a, b) => angleOf(a.c, middle) - angleOf(b.c, middle));
+		for (const { group, c } of clusters) {
+			group.sort((a, b) => angleOf(a.p, c) - angleOf(b.p, c));
+			for (const item of group) item.field.rank = rank++;
+		}
+		return fields;
 	}
 
 	function injectStyle() {

@@ -96,8 +96,8 @@
 			if (gain <= 0) continue;
 			const cost = sum(costAt(f.gid, level + 1));
 			const payback = cost / gain;
-			if (!best || payback < best.payback || (payback === best.payback && f.slot < best.slot)) {
-				best = { kind: 'field', slot: f.slot, gid: f.gid, res: FIELDS[f.gid].res, name: FIELDS[f.gid].name, from: level, to: level + 1, cost, payback };
+			if (!best || payback < best.payback || (payback === best.payback && (f.rank ?? f.slot) < best.rank)) {
+				best = { kind: 'field', slot: f.slot, rank: f.rank ?? f.slot, gid: f.gid, res: FIELDS[f.gid].res, name: FIELDS[f.gid].name, from: level, to: level + 1, cost, payback };
 			}
 		}
 		return best;
