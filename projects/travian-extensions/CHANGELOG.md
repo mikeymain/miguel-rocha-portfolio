@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.21 — 2026-12-04
+
+- Resource bar tooltips: when trade routes make net production positive, the label reads Full in with the time to full (and Empty in when negative). The game's red styling stays.
+
 ## Travian QoL 1.8.20 — 2026-12-04
 
 - Resource bar tooltips: the Full in / Empty in countdown and its clock time include trade routes, using the net production shown in the resources page table.
