@@ -22,6 +22,9 @@
 	// Per-host { villageId: [starting guide step ids ticked by hand] }.
 	const GUIDE_PREFIX = 'travianQoL.buildGuide.';
 	const LAYOUT_KEY = 'travianQoL.buildGuideLayout';
+	// Per-host { villageId: setup } and per-host Plus flag, written by the settings tab.
+	const SETUP_PREFIX = 'travianQoL.buildOasis.';
+	const GOLD_PREFIX = 'travianQoL.buildGold.';
 	const VILLAGE_ENTRY = ':is(.villageList, #sidebarBoxVillageList, #sidebarBoxVillagelist) .listEntry:not(.group)';
 	const SLOT_SELECTOR = '#villageContent .buildingSlot:not(.top)';
 	const SLOT_HINT_ID = 'tqol-bo-slot-hint';
@@ -100,6 +103,9 @@
 	let storedFields = null;
 	let storedSlots = null;
 	let storedLayout = {};
+	let storedBuildings = null;
+	let setupRaw = null;
+	let goldFlag;
 	let referenceLayout = {};
 	let guideReady = false;
 	let cpRequest = null;
@@ -345,6 +351,7 @@
 	}
 
 	function renderVillage(buildings, slots) {
+		if (!guideOn()) return markTargets(plannedBuildingEl(buildings));
 		const target = guideOn() && storedFields ? guideTarget(storedFields, slots) : null;
 		if (target?.item.k === 'visit') {
 			return markTargets(buildings.find((b) => b.gid === target.item.g)?.el);
@@ -504,19 +511,44 @@
 		const building = new Set(fields.filter((f) => f.el.classList.contains('underConstruction')).map((f) => f.slot));
 		let next = null;
 		let village = null;
+		const villageCentre = () => document.querySelector('#resourceFieldContainer svg.villageCenter > path')
+			|| document.querySelector('#resourceFieldContainer a:is(.village, .villageCenter, [href="/village"], [href^="/dorf2.php"])');
 		if (useGuide) {
 			// Show the guide's next field even while the previous step is building.
 			const candidates = target?.item.n === 'all' ? fields.filter((f) => !building.has(f.slot)) : fields;
 			next = target?.item.k === 'f' ? window.TravianQoLGuide4P.pickField(target.step, target.item, candidates) : null;
-			if (target?.item.k === 'b' || target?.item.k === 'visit') {
-				village = document.querySelector('#resourceFieldContainer svg.villageCenter > path')
-					|| document.querySelector('#resourceFieldContainer a:is(.village, .villageCenter, [href="/village"], [href^="/dorf2.php"])');
-			}
+			if (target?.item.k === 'b' || target?.item.k === 'visit') village = villageCentre();
 		} else {
-			const steps = window.TravianQoLBuildOrder.plan(fields, bonuses, PLAN_DEPTH, undefined, forceMax);
-			next = steps.find((s) => s.kind === 'field' && !building.has(s.slot));
+			const step = nextPlanned(fields, building);
+			// A building or Hero's Mansion step is built in the village centre.
+			if (step?.kind === 'field') next = step;
+			else if (step) village = villageCentre();
 		}
 		markTargets(fields.find((f) => f.slot === next?.slot)?.el || village);
+	}
+
+	/**
+	 * First planned step that still needs starting: fields with an upgrade
+	 * queued are skipped. Plans buildings and oases once the village centre
+	 * has been seen; until then, fields only.
+	 */
+	function nextPlanned(fields, queued) {
+		const planner = window.TravianQoLBuildOrder;
+		const setup = planner.normalizeSetup(setupRaw, goldFlag);
+		const steps = storedBuildings
+			? planner.plan(fields, planner.ownBonus(setup), PLAN_DEPTH, planner.planExtra(storedBuildings, setup), forceMax)
+			: planner.plan(fields, bonuses, PLAN_DEPTH, undefined, forceMax);
+		return steps.find((s) => s.kind !== 'field' || !queued.has(s.slot)) || null;
+	}
+
+	/** Village-centre slot for the next planned building step, or null. */
+	function plannedBuildingEl(buildings) {
+		if (!storedFields) return null;
+		const queued = new Set(storedFields.filter((f) => f.building).map((f) => f.slot));
+		const step = nextPlanned(storedFields, queued);
+		if (!step || step.kind === 'field') return null;
+		const gid = step.kind === 'oasis' ? window.TravianQoLBuildOrder.MANSION.gid : step.gid;
+		return pickBuildingSlot({ k: 'b', g: gid, n: 1, to: step.to }, buildings)?.el || null;
 	}
 
 	function observeBuildChanges(container, update) {
@@ -540,12 +572,13 @@
 
 	/** Loads the guide state and village snapshot. */
 	function guideKeys() {
-		return [GUIDE_PREFIX + location.host, fieldsKey(), LAYOUT_KEY];
+		return [GUIDE_PREFIX + location.host, fieldsKey(), LAYOUT_KEY, SETUP_PREFIX + location.host, GOLD_PREFIX + location.host];
 	}
 
 	function applyGuideSnapshot(snap) {
 		storedFields = snap?.fields || null;
 		storedSlots = snap?.slots || null;
+		storedBuildings = snap?.buildings || null;
 		storedLayout = snap?.layout || {};
 		farmProgress = { ...(snap?.farmResearch && { farmResearch: true }), ...(snap?.farmTraining && { farmTraining: true }),
 			...(snap?.farmTrainer && { farmTrainer: snap.farmTrainer }) };
@@ -558,6 +591,8 @@
 			guideManual = new Set(res?.[guideKey]?.[villageId()] || []);
 			applyGuideSnapshot(res?.[snapKey]?.[villageId()]);
 			referenceLayout = res?.[LAYOUT_KEY] || {};
+			setupRaw = res?.[SETUP_PREFIX + location.host]?.[villageId()] || null;
+			goldFlag = res?.[GOLD_PREFIX + location.host];
 			guideReady = true;
 			done();
 		};
@@ -570,9 +605,11 @@
 		const guideKey = GUIDE_PREFIX + location.host;
 		const snapKey = fieldsKey();
 		return (changes, area) => {
-			if (area !== 'local' || !(changes[guideKey] || changes[snapKey] || changes[LAYOUT_KEY])) return;
+			if (area !== 'local' || !(changes[guideKey] || changes[snapKey] || changes[LAYOUT_KEY] || changes[SETUP_PREFIX + location.host] || changes[GOLD_PREFIX + location.host])) return;
 			if (changes[guideKey]) guideManual = new Set(changes[guideKey].newValue?.[villageId()] || []);
 			if (changes[LAYOUT_KEY]) referenceLayout = changes[LAYOUT_KEY].newValue || {};
+			if (changes[SETUP_PREFIX + location.host]) setupRaw = changes[SETUP_PREFIX + location.host].newValue?.[villageId()] || null;
+			if (changes[GOLD_PREFIX + location.host]) goldFlag = changes[GOLD_PREFIX + location.host].newValue;
 			if (changes[snapKey]) {
 				applyGuideSnapshot(changes[snapKey].newValue?.[villageId()]);
 			}

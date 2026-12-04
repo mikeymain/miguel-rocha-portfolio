@@ -182,6 +182,59 @@
 		return out;
 	}
 
+	// Oasis types selectable per village: bonus % per [lumber, clay, iron, crop].
+	const OASES = {
+		'': { label: 'None', bonus: [0, 0, 0, 0] },
+		l25: { label: 'Lumber 25%', bonus: [25, 0, 0, 0] },
+		c25: { label: 'Clay 25%', bonus: [0, 25, 0, 0] },
+		i25: { label: 'Iron 25%', bonus: [0, 0, 25, 0] },
+		f25: { label: 'Crop 25%', bonus: [0, 0, 0, 25] },
+		f50: { label: 'Crop 50%', bonus: [0, 0, 0, 50] },
+		lf: { label: 'Lumber 25% + Crop 25%', bonus: [25, 0, 0, 25] },
+		cf: { label: 'Clay 25% + Crop 25%', bonus: [0, 25, 0, 25] },
+		if: { label: 'Iron 25% + Crop 25%', bonus: [0, 0, 25, 25] },
+	};
+	const OASIS_SLOTS = 3;
+	const GOLD_PCT = 25;
+
+	/**
+	 * Village setup saved by the settings tab: { oases: [{type, owned}] x3, gold,
+	 * buildings: {gid: level} | null }. `hostGold` is the account-wide Plus flag
+	 * (undefined if never saved). Older saves stored oases as plain type strings.
+	 */
+	function normalizeSetup(raw, hostGold) {
+		const s = raw || {};
+		const oases = Array.from({ length: OASIS_SLOTS }, (_, i) => {
+			const o = s.oases?.[i];
+			const type = typeof o === 'string' ? o : o?.type;
+			return { type: type in OASES ? type : '', owned: typeof o === 'string' ? true : o?.owned !== false };
+		});
+		const gold = hostGold === undefined ? !!s.gold : !!hostGold;
+		return { oases, gold, buildings: s.buildings && typeof s.buildings === 'object' ? s.buildings : null };
+	}
+
+	/** Building levels by gid: levels read in game, boosts overridden by the setup. */
+	function buildingLevels(game, setup) {
+		const levels = { ...(game || {}) };
+		for (const gid of Object.keys(BOOSTS)) levels[gid] = Number((setup.buildings || game || {})[gid]) || 0;
+		return levels;
+	}
+
+	/** Bonus % that is not from boost buildings: owned oases and gold. */
+	function ownBonus(setup) {
+		return [0, 1, 2, 3].map((r) => (setup.gold ? GOLD_PCT : 0)
+			+ sum(setup.oases.filter((o) => o.owned).map((o) => OASES[o.type].bonus[r])));
+	}
+
+	/** `extra` argument of plan() for a village. */
+	function planExtra(game, setup) {
+		return {
+			buildings: buildingLevels(game, setup),
+			plannedOases: setup.oases.filter((o) => !o.owned && o.type).map((o) => OASES[o.type].bonus),
+			ownedOases: setup.oases.filter((o) => o.owned && o.type).length,
+		};
+	}
+
 	// Names of the prerequisite buildings in BOOSTS[].needs.
 	const NEED_NAMES = { 8: 'Grain Mill', 15: 'Main Building' };
 
@@ -245,5 +298,5 @@
 			.sort((a, b) => b.gain - a.gain);
 	}
 
-	root.TravianQoLBuildOrder = { plan, boostSchedule, nearbyOases, rankOases, costAt, popAt, gainOf, maxLevelFor, boostPct, FIELDS, BOOSTS, MANSION, MANSION_FOR_OASIS };
+	root.TravianQoLBuildOrder = { plan, boostSchedule, nearbyOases, rankOases, costAt, popAt, gainOf, maxLevelFor, boostPct, OASES, GOLD_PCT, OASIS_SLOTS, normalizeSetup, buildingLevels, ownBonus, planExtra, FIELDS, BOOSTS, MANSION, MANSION_FOR_OASIS };
 })(typeof window !== 'undefined' ? window : globalThis);

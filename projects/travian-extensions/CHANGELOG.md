@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.25 — 2026-12-04
+
+- Build order highlight now plans boost buildings and oases like the settings tab. When the Grain Mill (or another boost building) is the next step, the village centre glows on the resources page and the building slot glows in the village, instead of the next field.
+
 ## Travian QoL 1.8.24 — 2026-12-04
 
 - Build order highlights no longer run infinite glow animations. They repainted every frame and made other tabs (YouTube) buffer.
