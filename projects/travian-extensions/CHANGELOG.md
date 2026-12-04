@@ -24,6 +24,10 @@
 
 - Hero Best score: a risk band now includes every target up to its maximum HP loss, ranked by score. Lower-loss targets no longer drop below higher-loss ones in a higher band.
 
+## World Watch 1.13.8 — 2026-12-04
+
+- Nearby: Active only checkbox shows active villages. It and Inactive only are mutually exclusive.
+
 ## World Watch 1.13.7 — 2026-12-03
 
 - Gold suspects: click a player name to open their profile in a new tab.
