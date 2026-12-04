@@ -36,12 +36,7 @@
 }
 #resourceFieldContainer a.resourceField[data-tqol-bo="1"] .labelLayer,
 #resourceFieldContainer a:not(.resourceField)[data-tqol-bo="1"] {
-	box-shadow: 0 0 0 2px #ffd75e, 0 0 10px 4px rgba(255, 200, 40, .85);
-	animation: tqol-bo-glow 1.4s ease-in-out infinite alternate;
-}
-@keyframes tqol-bo-glow {
-	from { box-shadow: 0 0 0 2px #ffd75e, 0 0 6px 2px rgba(255, 200, 40, .6); }
-	to   { box-shadow: 0 0 0 2px #ffd75e, 0 0 16px 7px rgba(255, 200, 40, 1); }
+	box-shadow: 0 0 0 2px #ffd75e, 0 0 12px 5px rgba(255, 200, 40, .9);
 }
 #resourceFieldContainer svg.villageCenter:has(> path[data-tqol-bo="1"]) {
 	overflow: visible;
@@ -54,7 +49,6 @@
 }
 #resourceFieldContainer svg.villageCenter > path[data-tqol-bo="1"] {
 	filter: drop-shadow(0 0 4px #ffd75e) drop-shadow(0 0 8px rgba(255, 200, 40, .85));
-	animation: tqol-bo-pulse 1.4s ease-in-out infinite alternate;
 }
 #villageContent .buildingSlot[data-tqol-bo="1"] {
 	filter: drop-shadow(0 0 2px #412700) drop-shadow(0 0 4px #ffe176) drop-shadow(0 0 9px #ffb400);
@@ -90,15 +84,6 @@
 	background: #ffe8a2;
 	color: #412700;
 	font-weight: bold;
-}
-@keyframes tqol-bo-pulse {
-	from { filter: drop-shadow(0 0 3px #ffd75e) drop-shadow(0 0 5px rgba(255, 200, 40, .6)); }
-	to   { filter: drop-shadow(0 0 5px #ffd75e) drop-shadow(0 0 12px rgba(255, 200, 40, 1)); }
-}
-@media (prefers-reduced-motion: reduce) {
-	#resourceFieldContainer a.resourceField[data-tqol-bo="1"] .labelLayer,
-	#resourceFieldContainer a:not(.resourceField)[data-tqol-bo="1"],
-	#resourceFieldContainer svg.villageCenter > path[data-tqol-bo="1"] { animation: none; }
 }
 `;
 

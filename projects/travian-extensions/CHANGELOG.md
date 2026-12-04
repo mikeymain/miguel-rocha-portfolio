@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.24 — 2026-12-04
+
+- Build order highlights no longer run infinite glow animations. They repainted every frame and made other tabs (YouTube) buffer.
+
 ## Travian QoL 1.8.21 — 2026-12-04
 
 - Resource bar tooltips: when trade routes make net production positive, the label reads Full in with the time to full (and Empty in when negative). The game's red styling stays.
