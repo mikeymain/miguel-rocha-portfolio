@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.20 — 2026-12-04
+
+- Resource bar tooltips: the Full in / Empty in countdown and its clock time include trade routes, using the net production shown in the resources page table.
+
 ## Travian QoL 1.8.19 — 2026-12-03
 
 - Build order: the server and village pickers sit on the same line as the Build order title.
