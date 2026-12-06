@@ -2,7 +2,7 @@
 
 [Portfolio](../../README.md) · [Usage guide](docs/USAGE.md) · [Releases](https://github.com/mikeymain/miguel-rocha-portfolio/releases)
 
-Eight standalone browser extensions for Travian: forecasting, statistics history, event alerts and configurable interface tools.
+Nine standalone browser extensions for Travian: forecasting, statistics history, event alerts and configurable interface tools.
 
 **JavaScript · Manifest V3 · Chrome APIs · Service workers · Extension storage**
 
@@ -13,6 +13,7 @@ Eight standalone browser extensions for Travian: forecasting, statistics history
 | <a id="oasis-finder"></a>[Oasis Finder](extensions/OasisCalc/) | Oasis scoring, units needed, and farm-list defence sorting | 70.36 |
 | <a id="travalarm"></a>[TravAlarm](extensions/travAlarm/) | Incoming attack alerts, game timers and custom reminders | 3.89 |
 | <a id="travian-qol"></a>[Travian QoL](extensions/TravianQoL/) | Farm-list selection, reports and interface utilities | 1.7.17 |
+| <a id="inactive-opener"></a>[InactiveSearch Map Opener](extensions/inactiveOpenerV3/) | Collects InactiveSearch results, adds unlisted villages to its farmlist, and opens map tabs | 5.1.7 |
 | <a id="rank-tracker"></a>[Rank Tracker](extensions/TravianRankTracker/) | Rankings, statistics history and comparison graphs · [Chrome Web Store](https://chromewebstore.google.com/detail/travian-rank-tracker/hajaioodahlkmolammplpnpbjakllmkm) | 5.1.23 |
 | <a id="next-settlement-calc"></a>[Next Settlement Calc](extensions/NextSettlementCalc/) | Culture-point forecasts and celebration planning | 2.6.25 |
 | <a id="npc-automerchant"></a>[Travian NPC Calculator](extensions/automerchant/) | Maximum troop counts and resource splits for the NPC Merchant | 3.2.25 |

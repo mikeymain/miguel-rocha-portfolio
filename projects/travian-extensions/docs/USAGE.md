@@ -20,7 +20,7 @@ No build step is required. Game features requiring a paid Travian option still r
 3. Click **Load Temporary Add-on** and choose the extension's `manifest.json`.
 4. Refresh Travian. Repeat for each extension. Firefox removes temporary add-ons when it exits, so load them again after restarting.
 
-**Domains:** Oasis Finder, TravAlarm, and Travian NPC Calculator target `*.travian.com`. Rank Tracker also supports `.org`, `.net`, `.us`, and `.de`. Next Settlement Calc, QoL, and Night Mode support multiple regional domains; see their manifests. World Watch reads `map.sql` from `.com`, `.org`, `.net`, `.us`, and `.de` worlds.
+**Domains:** Oasis Finder, TravAlarm, and Travian NPC Calculator target `*.travian.com`. InactiveSearch Map Opener runs on `*.inactivesearch.com` and `*.inactivesearch.it`. Rank Tracker also supports `.org`, `.net`, `.us`, and `.de`. Next Settlement Calc, QoL, and Night Mode support multiple regional domains; see their manifests. World Watch reads `map.sql` from `.com`, `.org`, `.net`, `.us`, and `.de` worlds.
 
 ### Updating and keeping your settings
 
@@ -104,6 +104,10 @@ Open a training building to show the remaining unit count after its alarm name, 
 Timers depend on available game data. Browser shutdown, computer sleep, expired sessions, and muted audio can affect alerts.
 
 TravAlarm refreshes game data only while its Travian tab is visible (a second monitor works) and the computer has had input in the last 10 minutes. Hidden tabs, an idle computer or a locked screen pause requests; new attacks are picked up when you return.
+
+## InactiveSearch Map Opener
+
+On InactiveSearch, sign in and open an inactive search result page. **Start All Pages** collects villages from every results page, adds villages not already on the InactiveSearch farmlist, then opens their Travian map pages. Successful farmlist batches are separated by a 500 ms pause. **Open in background** controls where the map tabs open; **Stop** cancels the run. **Sort by Population** reorders only the visible results page.
 
 ## Travian QoL
 
@@ -245,7 +249,7 @@ Snapshot times are when the extension first saw new content, not when Travian ge
 
 Preferences, timers, histories, and caches use extension storage. Some helpers use page local/session storage for context and transfer state. QoL feature toggles use browser sync storage when available.
 
-Statistics tools use your existing game session. World Watch downloads public snapshots without cookies and stores them in the extension's IndexedDB. It reads your village list and terrain from the game tab, and its optional scanner navigates that tab using your existing session. Some tools open tabs, show notifications, or prepare resource transfers. Inspect each manifest for permissions. Oasis Finder answers read-only requests for its stored oasis coordinates and scan results from one other extension, identified by ID under `externally_connectable` in its manifest. That ID belongs to an unpublished companion extension (FarmList Pro); websites and other extensions cannot connect. Delete the `externally_connectable` block to turn this off. TravAlarm reads the public game world calendar at `lobby.legends.travian.com` to get the world start date for the oasis respawn countdown. Styles can load Google Fonts and a Travian-hosted button asset. No project-operated account or analytics service is included.
+Statistics tools use your existing game session. World Watch downloads public snapshots without cookies and stores them in the extension's IndexedDB. It reads your village list and terrain from the game tab, and its optional scanner navigates that tab using your existing session. InactiveSearch Map Opener uses your signed-in InactiveSearch session to add unlisted search results to its farmlist, then opens Travian map tabs. Some tools open tabs, show notifications, or prepare resource transfers. Inspect each manifest for permissions. Oasis Finder answers read-only requests for its stored oasis coordinates and scan results from one other extension, identified by ID under `externally_connectable` in its manifest. That ID belongs to an unpublished companion extension (Farm List Pro); websites and other extensions cannot connect. Delete the `externally_connectable` block to turn this off. TravAlarm reads the public game world calendar at `lobby.legends.travian.com` to get the world start date for the oasis respawn countdown. Styles can load Google Fonts and a Travian-hosted button asset. No project-operated account or analytics service is included.
 
 ## Troubleshooting
 
