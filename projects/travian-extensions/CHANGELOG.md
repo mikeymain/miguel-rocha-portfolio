@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.8 — 2026-12-08
+
+- Custom round-button colour no longer flashes the game's native green on load. The button disc stays hidden until the saved colour is applied.
+
 ## Travian QoL 1.8.25 — 2026-12-04
 
 - Build order highlight now plans boost buildings and oases like the settings tab. When the Grain Mill (or another boost building) is the next step, the village centre glows on the resources page and the building slot glows in the village, instead of the next field.
