@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.56 — 2026-12-08
+
+- **add 1 unit** applies only to the hero list. Troops tab **Send** fills exactly the troops it calculated, plus the hero when ticked.
+
 ## Best Oasis Finder 70.55 — 2026-12-08
 
 - Hero results count animals that spawn between the scan and the hero arriving, like the troops tab already did. Hero HP loss and kills use the expected arrival defence, and the row shows the expected spawn (for example **+3 rat**).

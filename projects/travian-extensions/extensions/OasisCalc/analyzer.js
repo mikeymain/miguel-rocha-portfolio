@@ -907,7 +907,7 @@ function renderTroopTabPreview(
   container.querySelectorAll("._vprally-go").forEach((a) => {
     a.addEventListener("click", () => {
       stashRallyPayload(a.href, {
-        troops: getEscortTroops({ [a.dataset.slot]: a.dataset.count }),
+        troops: { [a.dataset.slot]: a.dataset.count },
         hero: !!hero,
         ts: Date.now(),
       });
@@ -1073,7 +1073,7 @@ function renderTroopTab() {
   container.querySelectorAll("._vprally-go").forEach((a) => {
     a.addEventListener("click", () => {
       const payload = {
-        troops: getEscortTroops(troops),
+        troops,
         ts: Date.now(),
       };
       if (isHeroEnabled) {
