@@ -119,7 +119,7 @@
 	}
 
 	function select(options, value, onChange, label) {
-		const node = el('select', `${CTRL}width:auto;max-width:180px;`);
+		const node = el('select', `${CTRL}width:auto;min-width:84px;max-width:180px;`);
 		node.setAttribute('aria-label', label);
 		for (const [v, text] of options) node.append(el('option', '', { value: String(v), textContent: text }));
 		node.value = String(value);
@@ -198,7 +198,7 @@
 	function mixControls(box) {
 		state.mix.forEach((row, index) => {
 			const line = el('div', `${ROW}width:100%;`);
-			const sel = el('select', `${CTRL}width:auto;max-width:180px;`);
+			const sel = el('select', `${CTRL}width:auto;min-width:84px;max-width:180px;`);
 			sel.setAttribute('aria-label', 'Unit');
 			allUnitOptionGroups().forEach((g) => sel.append(g));
 			sel.value = row.key;
@@ -247,6 +247,7 @@
 		setText(readout.line, out ? out.line : '—');
 		setText(readout.left, out ? out.left : '');
 		readout.fill.disabled = !out;
+		readout.fill.style.opacity = out ? '' : '0.5';
 		readout.mode.disabled = state.type === 'ratio';
 		readout.mode.parentNode.style.visibility = state.type === 'ratio' ? 'hidden' : '';
 	}
@@ -287,7 +288,7 @@
 		top.append(modeLabel);
 		const line = el('b');
 		const left = el('span', 'opacity:.8;');
-		const button = el('button', `${CTRL}margin-left:auto;padding:0 18px;font-weight:bold;cursor:pointer;`, { type: 'button', textContent: 'Fill' });
+		const button = el('button', `${CTRL}margin-left:auto;padding:0 22px;font-weight:bold;cursor:pointer;color:#3a2c00;background:linear-gradient(#fbe78a,#e3b93a);border:1px solid #a8862a;border-radius:4px;`, { type: 'button', textContent: 'Fill' });
 		button.addEventListener('click', fill);
 		const bottom = el('div', ROW);
 		bottom.append(line, left, button);

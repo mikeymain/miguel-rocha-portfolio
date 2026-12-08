@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.32 — 2026-12-08
+
+- NPC split: **Fill** is a gold button that dims while there is nothing to fill, and the selects are wide enough to show their values.
+
 ## Travian QoL 1.8.31 — 2026-12-08
 
 - NPC split panel now sits below the NPC table at full width. It was being placed inside the table, which squeezed it into a narrow column.
