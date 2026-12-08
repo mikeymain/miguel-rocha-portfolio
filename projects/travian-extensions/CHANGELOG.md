@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.54 — 2026-12-08
+
+- **Send** fills the unit amount fields on the rally point: the suggested troop count, the **add 1 unit** escort and the hero. It never sends; you check and confirm.
+
 ## Best Oasis Finder 70.53 — 2026-12-08
 
 - **add 1 unit** now changes the hero results: the unit's attack (with its smithy level) is added to the hero's, the oasis defends against the combined infantry/cavalry mix, and the trip uses the slower of hero and unit. The attack shown in the hero card includes the unit, and toggling it updates the list at once.

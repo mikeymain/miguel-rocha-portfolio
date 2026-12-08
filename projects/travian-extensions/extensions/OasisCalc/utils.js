@@ -166,9 +166,19 @@ function getActiveVillage() {
   return getVillages().find((v) => v.x === cx && v.y === cy) || null;
 }
 
-// Per-session sessionStorage key for rally-point troop prefill
-function rallyKey() {
-  return "_tp" + location.hostname.replace(/\./g, "").slice(0, 4);
+// Storage key for the troop counts a Send link hands to the rally point. Keyed
+// by target so a second Send in another tab does not overwrite the first; the
+// rally page (rally-fill.js) builds the same key and removes it once read.
+function rallyKey(targetMapId) {
+  return "_tp" + location.hostname.replace(/\./g, "").slice(0, 4) + "_" + targetMapId;
+}
+
+// Saves { troops: { slot: count }, hero, ts } for the rally page the link opens.
+// Extension storage, because a page's sessionStorage is not shared with the new tab.
+function stashRallyPayload(href, payload) {
+  const targetMapId = new URL(href, location.origin).searchParams.get("targetMapId");
+  if (!targetMapId) return;
+  browser.storage.local.set({ [rallyKey(targetMapId)]: payload }).catch(() => {});
 }
 
 // CSS class for a hero HP-loss percentage

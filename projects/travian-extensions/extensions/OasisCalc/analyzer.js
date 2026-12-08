@@ -582,16 +582,12 @@ function renderHeroTab() {
 
   container.innerHTML = html;
 
-  const rk = rallyKey();
   container.querySelectorAll("._vprally-go").forEach((a) => {
     a.addEventListener("click", () => {
       const payload = { hero: true, ts: Date.now() };
       const troops = getEscortTroops();
       if (Object.keys(troops).length) payload.troops = troops;
-      sessionStorage.setItem(
-        rk,
-        JSON.stringify(payload),
-      );
+      stashRallyPayload(a.href, payload);
     });
   });
 }
@@ -859,7 +855,6 @@ function renderTroopTabPreview(
 
   let html = _countLineHTML(animalsInRadiusTroop, topList.length);
 
-  const rk = rallyKey();
   const halfMap = (MAP_SIZE - 1) / 2;
   const villageDid = getSelectedVillageDid();
 
@@ -900,14 +895,11 @@ function renderTroopTabPreview(
 
   container.querySelectorAll("._vprally-go").forEach((a) => {
     a.addEventListener("click", () => {
-      sessionStorage.setItem(
-        rk,
-        JSON.stringify({
-          troops: getEscortTroops({ [a.dataset.slot]: a.dataset.count }),
-          hero: !!hero,
-          ts: Date.now(),
-        }),
-      );
+      stashRallyPayload(a.href, {
+        troops: getEscortTroops({ [a.dataset.slot]: a.dataset.count }),
+        hero: !!hero,
+        ts: Date.now(),
+      });
     });
   });
 }
@@ -1060,7 +1052,6 @@ function renderTroopTab() {
 
   container.innerHTML = html;
 
-  const rk = rallyKey();
   const troops = {};
   troopUnits.forEach(({ unit, count }) => {
     const slot = ((parseInt(unit.id.substring(1)) - 1) % 10) + 1;
@@ -1077,7 +1068,7 @@ function renderTroopTab() {
       if (isHeroEnabled) {
         payload.hero = true;
       }
-      sessionStorage.setItem(rk, JSON.stringify(payload));
+      stashRallyPayload(a.href, payload);
     });
   });
 }
