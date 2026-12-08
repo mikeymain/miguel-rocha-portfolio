@@ -33,7 +33,7 @@
 	};
 	const BOOST_MAX = 5;
 	const BOOST_PCT = 5;
-	const MANSION = { gid: 37, name: "Hero's Mansion", cost: [700, 670, 700, 240], k: 1.33, cu: 2 };
+	const MANSION = { gid: 37, name: "Hero's Mansion", cost: [80, 120, 70, 90], k: 1.33, cu: 2 };
 	const MANSION_FOR_OASIS = [10, 15, 20];
 	const NON_CAPITAL_MAX = 10;
 	const CAPITAL_MAX = PRODUCTION.length - 1;

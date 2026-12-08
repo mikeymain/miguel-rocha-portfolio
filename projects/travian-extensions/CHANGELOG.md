@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.28 — 2026-12-08
+
+- Build order: Hero's Mansion now uses the Travian 4 cost (80 / 120 / 70 / 90 at level 1) instead of the Travian 3 one, so oasis-slot steps are costed correctly.
+
 ## Travian QoL 1.8.27 — 2026-12-08
 
 - Trade routes: deactivated departures no longer count toward net production, the "Full in" / "Empty in" countdowns or the production page's time to fill. Open the route group on the marketplace once to refresh the stored totals.
