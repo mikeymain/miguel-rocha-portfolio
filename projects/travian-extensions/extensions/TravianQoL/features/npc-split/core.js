@@ -74,6 +74,13 @@
 		return { count, fill: base.map((b, i) => b + extra[i]), leftover };
 	}
 
+	// Whole pool by a ratio (decimals allowed), within capacity. null if the ratio is empty or invalid.
+	function ratioSplit({ pool, ratio, capacity = null } = {}) {
+		if (!Number.isInteger(pool) || pool < 0 || !isCost(ratio) || sum(ratio) <= 0) return null;
+		const room = isCapacity(capacity) ? capacity : [Infinity, Infinity, Infinity, Infinity];
+		return distribute(pool, ratio, room);
+	}
+
 	const mixCost = (items) => (items || []).reduce(
 		(acc, { cost, count }) => acc.map((v, i) => v + (cost?.[i] || 0) * (count || 0)),
 		zeros()
@@ -83,7 +90,7 @@
 	const buildingCost = ({ cost, k, cap = Infinity }, level) =>
 		cost.map((c) => Math.min(cap, round5(c * k ** (level - 1))));
 
-	const api = { split, mixCost, buildingCost, round5 };
+	const api = { split, ratioSplit, mixCost, buildingCost, round5 };
 	root.TravianQoLNpcSplit = api;
 	if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -1,5 +1,10 @@
 # Changelog
 
+## Travian QoL 1.8.30 — 2026-12-08
+
+- NPC split: **Custom** is now **Ratio**. Type a ratio per resource (decimals allowed) and **Fill** splits the whole stock by it, within warehouse and granary capacity.
+- NPC split panel layout: controls sit in tidy rows at a fixed height, Leftover sits on the right and hides in Ratio mode, tribe names are capitalised.
+
 ## Travian QoL 1.8.29 — 2026-12-08
 
 - Trade routes: the production hover tooltip now shows even when no route is active or stored, with a trade-route change of 0.

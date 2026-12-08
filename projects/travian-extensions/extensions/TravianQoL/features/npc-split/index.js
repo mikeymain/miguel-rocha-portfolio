@@ -1,6 +1,6 @@
 // NPC split.
 // In the NPC merchant dialog, a small panel picks a target (unit, building
-// level, custom cost or a mix of units) and fills the four "desired" boxes so
+// level, a resource ratio or a mix of units) and fills the four "desired" boxes so
 // the warehouse total buys as many whole targets as possible. Math lives in
 // core.js, cost tables in data.js.
 //
@@ -14,7 +14,7 @@
 	const SCAN_DELAY_MS = 150;
 	const FALLBACK_MAX_LEVEL = 20;
 	const RES_NAMES = ['Wood', 'Clay', 'Iron', 'Crop'];
-	const TYPES = [['unit', 'Unit'], ['building', 'Building'], ['custom', 'Custom'], ['mix', 'Mix']];
+	const TYPES = [['unit', 'Unit'], ['building', 'Building'], ['ratio', 'Ratio'], ['mix', 'Mix']];
 	const LEFTOVER = [['ratio', 'Ratio'], ['keep', 'Keep'], ['wood', 'Wood'], ['clay', 'Clay'], ['iron', 'Iron'], ['crop', 'Crop']];
 
 	const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -24,7 +24,7 @@
 	let observer = null;
 	let timer = null;
 	let lastTribe = null; // memory only
-	const state = { type: 'unit', tribe: null, unit: 0, building: 0, level: 1, custom: [0, 0, 0, 0], mix: [], leftover: 'ratio' };
+	const state = { type: 'unit', tribe: null, unit: 0, building: 0, level: 1, ratio: [0, 0, 0, 0], mix: [], leftover: 'ratio' };
 
 	const toInt = (v) => {
 		const n = Math.floor(Number(v));
@@ -64,6 +64,7 @@
 
 	// --- model ---
 
+	const title = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 	const tribeNames = () => Object.keys(data().UNITS);
 	const unitsOf = (tribe) => data().UNITS[tribe] || [];
 
@@ -86,21 +87,29 @@
 			const b = D.BUILDINGS[state.building];
 			return b ? { cost: core().buildingCost(b, state.level), name: `${b.name} ${state.level}` } : null;
 		}
-		if (state.type === 'custom') return { cost: state.custom.slice(), name: 'set' };
 		const items = mixItems().filter((i) => i.count > 0);
 		return items.length ? { cost: core().mixCost(items), name: 'mix' } : null;
 	}
 
+	// -> { line, left, fill } for the readout and Fill, or null.
 	function compute() {
-		const t = target();
-		if (!t || !t.cost.some((c) => c > 0)) return null;
 		const current = currentStock();
 		const pool = current.reduce((a, b) => a + b, 0);
-		const result = core().split({ pool, cost: t.cost, mode: state.leftover, current, capacity: capacity() });
-		return result ? { t, result } : null;
+		if (state.type === 'ratio') {
+			const fill = core().ratioSplit({ pool, ratio: state.ratio, capacity: capacity() });
+			return fill ? { line: `Ratio ${state.ratio.join(':')}`, left: '', fill } : null;
+		}
+		const t = target();
+		if (!t || !t.cost.some((c) => c > 0)) return null;
+		const r = core().split({ pool, cost: t.cost, mode: state.leftover, current, capacity: capacity() });
+		return r ? { line: `${r.count} × ${t.name}`, left: `Leftover: ${r.leftover.toLocaleString()}`, fill: r.fill } : null;
 	}
 
 	// --- DOM helpers ---
+
+	// Inline styles reset what game CSS sets on inputs (block display, full width, floats).
+	const CTRL = 'display:inline-block;float:none;box-sizing:border-box;height:26px;margin:0;padding:0 6px;font-size:12px;line-height:24px;vertical-align:middle;';
+	const ROW = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;float:none;';
 
 	function el(tag, css, props) {
 		const node = document.createElement(tag);
@@ -110,7 +119,7 @@
 	}
 
 	function select(options, value, onChange, label) {
-		const node = el('select', 'margin:0 4px 2px 0;max-width:140px;');
+		const node = el('select', `${CTRL}width:auto;max-width:180px;`);
 		node.setAttribute('aria-label', label);
 		for (const [v, text] of options) node.append(el('option', '', { value: String(v), textContent: text }));
 		node.value = String(value);
@@ -119,7 +128,7 @@
 	}
 
 	function numberInput(value, min, max, onChange, label) {
-		const node = el('input', 'width:64px;margin:0 4px 2px 0;', { type: 'number', value: String(value) });
+		const node = el('input', `${CTRL}width:72px;`, { type: 'number', value: String(value) });
 		node.min = String(min);
 		if (max != null) node.max = String(max);
 		node.setAttribute('aria-label', label);
@@ -134,7 +143,7 @@
 	function allUnitOptionGroups() {
 		return tribeNames().map((tribe) => {
 			const group = el('optgroup');
-			group.label = tribe;
+			group.label = title(tribe);
 			unitsOf(tribe).forEach((u, i) => group.append(el('option', '', { value: `${tribe}|${i}`, textContent: u.name })));
 			return group;
 		});
@@ -144,7 +153,7 @@
 
 	function unitControls(box) {
 		const unitSel = select(unitOptions(state.tribe), state.unit, (v) => { state.unit = Number(v); refresh(); }, 'Unit');
-		const tribeSel = select(tribeNames().map((t) => [t, t]), state.tribe, (v) => {
+		const tribeSel = select(tribeNames().map((t) => [t, title(t)]), state.tribe, (v) => {
 			state.tribe = lastTribe = v;
 			state.unit = 0;
 			renderControls(box);
@@ -171,20 +180,25 @@
 		box.append(sel, level);
 	}
 
-	function customControls(box) {
-		state.custom.forEach((value, i) => {
-			box.append(numberInput(value, 0, null, (node) => {
-				state.custom[i] = Math.max(0, toInt(node.value));
+	function ratioControls(box) {
+		state.ratio.forEach((value, i) => {
+			const node = numberInput(value, 0, null, (input) => {
+				const n = Number(input.value);
+				state.ratio[i] = Number.isFinite(n) && n > 0 ? n : 0;
 				refresh();
-				return state.custom[i];
-			}, RES_NAMES[i]));
+				return state.ratio[i];
+			}, RES_NAMES[i]);
+			node.step = 'any';
+			const cell = el('span', 'display:inline-flex;align-items:center;gap:4px;');
+			cell.append(el('i', '', { className: `r${i + 1}` }), node);
+			box.append(cell);
 		});
 	}
 
 	function mixControls(box) {
 		state.mix.forEach((row, index) => {
-			const line = el('div');
-			const sel = el('select', 'margin:0 4px 2px 0;max-width:140px;');
+			const line = el('div', `${ROW}width:100%;`);
+			const sel = el('select', `${CTRL}width:auto;max-width:180px;`);
 			sel.setAttribute('aria-label', 'Unit');
 			allUnitOptionGroups().forEach((g) => sel.append(g));
 			sel.value = row.key;
@@ -194,7 +208,7 @@
 				refresh();
 				return row.count;
 			}, 'Count');
-			const remove = el('button', 'margin:0 4px 2px 0;', { type: 'button', textContent: '−' });
+			const remove = el('button', `${CTRL}width:26px;padding:0;cursor:pointer;`, { type: 'button', textContent: '−' });
 			remove.setAttribute('aria-label', 'Remove');
 			remove.addEventListener('click', () => {
 				state.mix.splice(index, 1);
@@ -204,7 +218,7 @@
 			line.append(sel, count, remove);
 			box.append(line);
 		});
-		const add = el('button', 'margin:0 4px 2px 0;', { type: 'button', textContent: '+' });
+		const add = el('button', `${CTRL}width:26px;padding:0;cursor:pointer;`, { type: 'button', textContent: '+' });
 		add.setAttribute('aria-label', 'Add');
 		add.addEventListener('click', () => {
 			state.mix.push({ key: `${state.tribe}|0`, count: 1 });
@@ -214,7 +228,7 @@
 		box.append(add);
 	}
 
-	const CONTROLS = { unit: unitControls, building: buildingControls, custom: customControls, mix: mixControls };
+	const CONTROLS = { unit: unitControls, building: buildingControls, ratio: ratioControls, mix: mixControls };
 
 	function renderControls(box) {
 		box.textContent = '';
@@ -230,9 +244,11 @@
 	function refresh() {
 		if (!readout) return;
 		const out = compute();
-		setText(readout.line, out ? `${out.result.count} × ${out.t.name}` : '—');
-		setText(readout.left, out ? `Leftover: ${out.result.leftover.toLocaleString()}` : '');
+		setText(readout.line, out ? out.line : '—');
+		setText(readout.left, out ? out.left : '');
 		readout.fill.disabled = !out;
+		readout.mode.disabled = state.type === 'ratio';
+		readout.mode.parentNode.style.visibility = state.type === 'ratio' ? 'hidden' : '';
 	}
 
 	function writeInput(input, value) {
@@ -245,18 +261,18 @@
 		const out = compute();
 		const inputs = [0, 1, 2, 3].map((i) => document.querySelector(`#npc input[name="desired${i}"]`));
 		if (!out || inputs.some((x) => !x)) return;
-		inputs.forEach((input, i) => writeInput(input, out.result.fill[i]));
+		inputs.forEach((input, i) => writeInput(input, out.fill[i]));
 		refresh();
 	}
 
 	// --- panel ---
 
 	function buildPanel() {
-		const root = el('div', 'margin:8px 0;padding:6px 8px;text-align:left;font-size:12px;');
+		const root = el('div', 'display:flex;flex-direction:column;gap:8px;box-sizing:border-box;width:100%;clear:both;float:none;margin:8px 0 0;padding:8px 10px;border:1px solid rgba(128,128,128,.45);border-radius:4px;text-align:left;font-size:12px;');
 		// Enter in a panel field must not submit the game's NPC form.
 		root.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
-		const top = el('div');
-		const box = el('div');
+		const top = el('div', ROW);
+		const box = el('div', ROW);
 		top.append(
 			select(TYPES, state.type, (v) => {
 				state.type = v;
@@ -264,16 +280,19 @@
 				renderControls(box);
 				refresh();
 			}, 'Type'),
-			select(LEFTOVER, state.leftover, (v) => { state.leftover = v; refresh(); }, 'Leftover'),
 		);
+		const mode = select(LEFTOVER, state.leftover, (v) => { state.leftover = v; refresh(); }, 'Leftover');
+		const modeLabel = el('label', 'display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;', { textContent: 'Leftover' });
+		modeLabel.append(mode);
+		top.append(modeLabel);
 		const line = el('b');
-		const left = el('span', 'margin-left:8px;');
-		const button = el('button', 'margin-left:8px;', { type: 'button', textContent: 'Fill' });
+		const left = el('span', 'opacity:.8;');
+		const button = el('button', `${CTRL}margin-left:auto;padding:0 18px;font-weight:bold;cursor:pointer;`, { type: 'button', textContent: 'Fill' });
 		button.addEventListener('click', fill);
-		const bottom = el('div', 'margin-top:2px;');
+		const bottom = el('div', ROW);
 		bottom.append(line, left, button);
 		root.append(top, box, bottom);
-		readout = { line, left, fill: button };
+		readout = { line, left, fill: button, mode };
 		renderControls(box);
 		return root;
 	}
