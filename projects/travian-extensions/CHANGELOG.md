@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.39 — 2026-12-08
+
+- Auction house: the panel stays under the auction list when you switch tabs, with no transparent gap above it. Auctions the game closes a moment early now count in the price stats.
+
 ## Best Oasis Finder 70.54 — 2026-12-08
 
 - **Send** fills the unit amount fields on the rally point: the suggested troop count, the **add 1 unit** escort and the hero. It never sends; you check and confirm.
