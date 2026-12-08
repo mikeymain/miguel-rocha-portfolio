@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.27 — 2026-12-08
+
+- Trade routes: deactivated departures no longer count toward net production, the "Full in" / "Empty in" countdowns or the production page's time to fill. Open the route group on the marketplace once to refresh the stored totals.
+
 ## Travian QoL 1.8.26 — 2026-12-08
 
 - New **NPC split** panel in the NPC merchant dialog. Pick a unit of any tribe, a building and level, a custom cost or a mix of units, then **Fill** sets the four boxes so your stock buys the most whole ones. Leftover goes by the target's ratio, your current stock ratio or into one resource, and boxes stay within warehouse and granary capacity. The trade is still confirmed by hand.
