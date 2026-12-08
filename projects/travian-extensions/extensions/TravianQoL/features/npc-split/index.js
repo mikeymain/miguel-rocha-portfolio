@@ -14,7 +14,6 @@
 	const SCAN_DELAY_MS = 150;
 	const FALLBACK_MAX_LEVEL = 20;
 	const RES_NAMES = ['Wood', 'Clay', 'Iron', 'Crop'];
-	const TYPES = [['unit', 'Unit'], ['building', 'Building'], ['ratio', 'Ratio'], ['mix', 'Mix']];
 	const LEFTOVER = [['ratio', 'Ratio'], ['keep', 'Keep'], ['wood', 'Wood'], ['clay', 'Clay'], ['iron', 'Iron'], ['crop', 'Crop']];
 
 	const nativeValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
@@ -110,6 +109,9 @@
 	// Inline styles reset what game CSS sets on inputs (block display, full width, floats).
 	const CTRL = 'display:inline-block;float:none;box-sizing:border-box;height:26px;margin:0;padding:0 6px;font-size:12px;line-height:24px;vertical-align:middle;';
 	const ROW = 'display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;float:none;';
+	// Dark fields that match the dialog; !important beats game and dark-mode rules.
+	const FIELD = 'background:#1f2227 !important;color:#e8e8e8 !important;border:1px solid #5a5f68 !important;border-radius:3px;';
+	const PICK = `${CTRL}${FIELD}width:auto;min-width:84px;max-width:220px;`;
 
 	function el(tag, css, props) {
 		const node = document.createElement(tag);
@@ -118,17 +120,19 @@
 		return node;
 	}
 
+	const option = (value, text) => el('option', FIELD, { value, textContent: text });
+
 	function select(options, value, onChange, label) {
-		const node = el('select', `${CTRL}width:auto;min-width:84px;max-width:180px;`);
+		const node = el('select', PICK);
 		node.setAttribute('aria-label', label);
-		for (const [v, text] of options) node.append(el('option', '', { value: String(v), textContent: text }));
+		for (const [v, text] of options) node.append(option(String(v), text));
 		node.value = String(value);
 		node.addEventListener('change', () => onChange(node.value));
 		return node;
 	}
 
 	function numberInput(value, min, max, onChange, label) {
-		const node = el('input', `${CTRL}width:72px;`, { type: 'number', value: String(value) });
+		const node = el('input', `${CTRL}${FIELD}width:72px;`, { type: 'number', value: String(value) });
 		node.min = String(min);
 		if (max != null) node.max = String(max);
 		node.setAttribute('aria-label', label);
@@ -138,46 +142,55 @@
 		return node;
 	}
 
-	const unitOptions = (tribe) => unitsOf(tribe).map((u, i) => [i, u.name]);
-
 	function allUnitOptionGroups() {
 		return tribeNames().map((tribe) => {
 			const group = el('optgroup');
 			group.label = title(tribe);
-			unitsOf(tribe).forEach((u, i) => group.append(el('option', '', { value: `${tribe}|${i}`, textContent: u.name })));
+			unitsOf(tribe).forEach((u, i) => group.append(option(`${tribe}|${i}`, u.name)));
 			return group;
 		});
 	}
 
 	// --- controls per type ---
 
-	function unitControls(box) {
-		const unitSel = select(unitOptions(state.tribe), state.unit, (v) => { state.unit = Number(v); refresh(); }, 'Unit');
-		const tribeSel = select(tribeNames().map((t) => [t, title(t)]), state.tribe, (v) => {
-			state.tribe = lastTribe = v;
-			state.unit = 0;
+	const maxLevel = () => data().BUILDINGS[state.building]?.maxLevel || FALLBACK_MAX_LEVEL;
+	const targetValue = () => (state.type === 'unit' || state.type === 'building'
+		? `${state.type}:${state.type === 'unit' ? state.unit : state.building}`
+		: state.type);
+
+	// One picker: own tribe's units, then buildings, Ratio and Mix.
+	function targetSelect(box) {
+		const node = el('select', `${PICK}min-width:170px;`);
+		node.setAttribute('aria-label', 'Target');
+		const units = el('optgroup', FIELD);
+		units.label = title(state.tribe);
+		unitsOf(state.tribe).forEach((u, i) => units.append(option(`unit:${i}`, u.name)));
+		const buildings = el('optgroup', FIELD);
+		buildings.label = 'Buildings';
+		data().BUILDINGS.forEach((b, i) => buildings.append(option(`building:${i}`, b.name)));
+		node.append(units, buildings, option('ratio', 'Ratio'), option('mix', 'Mix'));
+		node.value = targetValue();
+		node.addEventListener('change', () => {
+			const [type, index] = node.value.split(':');
+			state.type = type;
+			if (type === 'unit') state.unit = Number(index);
+			if (type === 'building') {
+				state.building = Number(index);
+				state.level = Math.min(state.level, maxLevel());
+			}
+			if (type === 'mix' && !state.mix.length) state.mix.push({ key: `${state.tribe}|0`, count: 1 });
 			renderControls(box);
 			refresh();
-		}, 'Tribe');
-		box.append(tribeSel, unitSel);
+		});
+		return node;
 	}
 
 	function buildingControls(box) {
-		const list = data().BUILDINGS;
-		const maxOf = () => list[state.building]?.maxLevel || FALLBACK_MAX_LEVEL;
-		const level = numberInput(state.level, 1, maxOf(), (node) => {
-			state.level = Math.min(maxOf(), Math.max(1, toInt(node.value) || 1));
+		box.append(numberInput(state.level, 1, maxLevel(), (node) => {
+			state.level = Math.min(maxLevel(), Math.max(1, toInt(node.value) || 1));
 			refresh();
 			return state.level;
-		}, 'Level');
-		const sel = select(list.map((b, i) => [i, b.name]), state.building, (v) => {
-			state.building = Number(v);
-			state.level = Math.min(state.level, maxOf());
-			level.value = String(state.level);
-			level.max = String(maxOf());
-			refresh();
-		}, 'Building');
-		box.append(sel, level);
+		}, 'Level'));
 	}
 
 	function ratioControls(box) {
@@ -198,7 +211,7 @@
 	function mixControls(box) {
 		state.mix.forEach((row, index) => {
 			const line = el('div', `${ROW}width:100%;`);
-			const sel = el('select', `${CTRL}width:auto;min-width:84px;max-width:180px;`);
+			const sel = el('select', PICK);
 			sel.setAttribute('aria-label', 'Unit');
 			allUnitOptionGroups().forEach((g) => sel.append(g));
 			sel.value = row.key;
@@ -208,7 +221,7 @@
 				refresh();
 				return row.count;
 			}, 'Count');
-			const remove = el('button', `${CTRL}width:26px;padding:0;cursor:pointer;`, { type: 'button', textContent: '−' });
+			const remove = el('button', `${CTRL}${FIELD}width:26px;padding:0;cursor:pointer;`, { type: 'button', textContent: '−' });
 			remove.setAttribute('aria-label', 'Remove');
 			remove.addEventListener('click', () => {
 				state.mix.splice(index, 1);
@@ -218,7 +231,7 @@
 			line.append(sel, count, remove);
 			box.append(line);
 		});
-		const add = el('button', `${CTRL}width:26px;padding:0;cursor:pointer;`, { type: 'button', textContent: '+' });
+		const add = el('button', `${CTRL}${FIELD}width:26px;padding:0;cursor:pointer;`, { type: 'button', textContent: '+' });
 		add.setAttribute('aria-label', 'Add');
 		add.addEventListener('click', () => {
 			state.mix.push({ key: `${state.tribe}|0`, count: 1 });
@@ -228,11 +241,12 @@
 		box.append(add);
 	}
 
-	const CONTROLS = { unit: unitControls, building: buildingControls, ratio: ratioControls, mix: mixControls };
+	const CONTROLS = { unit: () => {}, building: buildingControls, ratio: ratioControls, mix: mixControls };
 
 	function renderControls(box) {
 		box.textContent = '';
 		CONTROLS[state.type](box);
+		box.style.display = box.childNodes.length ? 'flex' : 'none';
 	}
 
 	// --- readout / fill ---
@@ -274,21 +288,14 @@
 		root.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
 		const top = el('div', ROW);
 		const box = el('div', ROW);
-		top.append(
-			select(TYPES, state.type, (v) => {
-				state.type = v;
-				if (v === 'mix' && !state.mix.length) state.mix.push({ key: `${state.tribe}|0`, count: 1 });
-				renderControls(box);
-				refresh();
-			}, 'Type'),
-		);
+		top.append(targetSelect(box));
 		const mode = select(LEFTOVER, state.leftover, (v) => { state.leftover = v; refresh(); }, 'Leftover');
 		const modeLabel = el('label', 'display:inline-flex;align-items:center;gap:6px;margin:0 0 0 auto;', { textContent: 'Leftover' });
 		modeLabel.append(mode);
 		top.append(modeLabel);
 		const line = el('b');
 		const left = el('span', 'opacity:.8;');
-		const button = el('button', `${CTRL}margin-left:auto;padding:0 22px;font-weight:bold;cursor:pointer;color:#3a2c00;background:linear-gradient(#fbe78a,#e3b93a);border:1px solid #a8862a;border-radius:4px;`, { type: 'button', textContent: 'Fill' });
+		const button = el('button', `${CTRL}margin-left:auto;padding:0 22px;font-weight:bold;cursor:pointer;color:#2b1f00 !important;background:linear-gradient(#fbe78a,#e3b93a) !important;border:1px solid #a8862a !important;border-radius:4px;`, { type: 'button', textContent: 'Fill' });
 		button.addEventListener('click', fill);
 		const bottom = el('div', ROW);
 		bottom.append(line, left, button);

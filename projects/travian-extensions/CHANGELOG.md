@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.33 — 2026-12-08
+
+- NPC split: one **Target** picker replaces the Type, Tribe and Unit selects. It lists your tribe's units, then buildings, **Ratio** and **Mix**; a building adds a level box. Fields are dark to match the dialog and the **Fill** text stays readable.
+
 ## Travian QoL 1.8.32 — 2026-12-08
 
 - NPC split: **Fill** is a gold button that dims while there is nothing to fill, and the selects are wide enough to show their values.
