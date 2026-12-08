@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.38 — 2026-12-08
+
+- Auction house: the low/high chip only judges auctions ending within 30 minutes (earlier bids are always below final prices). **My bids** shows the end time.
+
 ## Travian QoL 1.8.37 — 2026-12-08
 
 - New **Auction house** feature (Hero group). While you browse the hero auctions it records final prices, supply and your bids per server, then shows per-unit prices and a low/fair/high chip on each row, plus **Prices**, **Activity** (best hours to buy and sell) and **My bids** tabs under the list. Read-only: no requests, no clicks.
