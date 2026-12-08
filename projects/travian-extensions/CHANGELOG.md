@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.37 — 2026-12-08
+
+- New **Auction house** feature (Hero group). While you browse the hero auctions it records final prices, supply and your bids per server, then shows per-unit prices and a low/fair/high chip on each row, plus **Prices**, **Activity** (best hours to buy and sell) and **My bids** tabs under the list. Read-only: no requests, no clicks.
+
 ## Best Oasis Finder 70.52 — 2026-12-08
 
 - The map panel appears as soon as the map loads. It no longer waits up to 1.2 s; only the background server-type check is still delayed.
