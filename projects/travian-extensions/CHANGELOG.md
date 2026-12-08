@@ -1,6 +1,6 @@
 # Changelog
 
-## Travian QoL 1.8.28 — 2026-12-08
+## Travian QoL 1.8.29 — 2026-12-08
 
 - Trade routes: the production hover tooltip now shows even when no route is active or stored, with a trade-route change of 0.
 
