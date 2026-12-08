@@ -2,6 +2,10 @@
 
 ## Travian QoL 1.8.28 — 2026-12-08
 
+- Trade routes: the production hover tooltip now shows even when no route is active or stored, with a trade-route change of 0.
+
+## Travian QoL 1.8.28 — 2026-12-08
+
 - Build order: Hero's Mansion now uses the Travian 4 cost (80 / 120 / 70 / 90 at level 1) instead of the Travian 3 one, so oasis-slot steps are costed correctly.
 
 ## Travian QoL 1.8.27 — 2026-12-08
