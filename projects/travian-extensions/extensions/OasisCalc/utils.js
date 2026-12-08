@@ -131,8 +131,10 @@ function applyServerTroopData() {
     domType === "3-tribe" ? TROOP_DATA_ORIGINAL : TROOP_DATA_REBALANCED;
   updateServerTypeBadge();
 
-  // Async refinement from /statistics/general tribe distribution table
-  detectServerTypeFromStats().then((statsType) => {
+  // Async refinement from /statistics/general tribe distribution table. The
+  // fetch waits a jittered moment so it does not fire the instant the map loads;
+  // the panel itself is drawn without waiting.
+  sleep(800).then(detectServerTypeFromStats).then((statsType) => {
     if (!statsType || statsType === detectedServerType) return;
     detectedServerType = statsType;
     TROOP_DATA =

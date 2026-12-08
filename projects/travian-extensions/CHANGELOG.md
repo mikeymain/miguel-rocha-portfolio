@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.52 — 2026-12-08
+
+- The map panel appears as soon as the map loads. It no longer waits up to 1.2 s; only the background server-type check is still delayed.
+
 ## Travian QoL 1.8.36 — 2026-12-08
 
 - NPC split detects your tribe from the most common troop icons on the page and remembers it per server, so the NPC screen (which shows no troops) no longer falls back to Romans.
