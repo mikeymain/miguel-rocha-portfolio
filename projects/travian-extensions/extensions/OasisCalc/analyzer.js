@@ -111,7 +111,16 @@ function calculateMetrics(oasis, s) {
   // The escort unit fights beside the hero: its attack adds to the total and
   // its type shifts the infantry/cavalry split the animals defend against.
   const attack = teamAttack(s.escort ?? [], { off: s.heroOff, mounted: heroIsMounted() });
-  const finalDef = oasisDefense(oasis.animals, attack.cavShare);
+
+  // The hero marches at the pace of the slowest member, including the escort.
+  const timeHours = teamMarchHours(s.escort ?? [], { speed: s.speed, mounted: heroIsMounted() }, dist, s.tsLvl);
+
+  // Fight the animals expected at arrival: those scanned plus what spawns
+  // between the scan and the hero arriving (same forecast as the troops tab).
+  // Rewards stay on the scanned animals, so the estimate does not count loot
+  // that may not be there.
+  const arrival = arrivalAnimals(oasis, timeHours * 60, attack.cavShare);
+  const finalDef = oasisDefense(arrival.animals, attack.cavShare);
   const heroOff = Math.max(1, attack.total);
   const isHeroStronger = heroOff > finalDef;
   const ratio = isHeroStronger ? finalDef / heroOff : heroOff / finalDef;
@@ -129,9 +138,6 @@ function calculateMetrics(oasis, s) {
 
   let hpLoss = isHeroStronger ? (100 * L) / (1 + L) : 100 * (1 - L / (1 + L));
   hpLoss = Math.max(0, Math.min(100, hpLoss - s.dmgRed));
-
-  // The hero marches at the pace of the slowest member, including the escort.
-  const timeHours = teamMarchHours(s.escort ?? [], { speed: s.speed, mounted: heroIsMounted() }, dist, s.tsLvl);
 
   const oneWayMinutes = Math.max(1, Math.round(timeHours * 60));
 
@@ -158,6 +164,8 @@ function calculateMetrics(oasis, s) {
     xp: realizedXP,
     hp: hpLoss.toFixed(0),
     time: (timeHours * 60).toFixed(1),
+    spawnReserve: arrival.reserve,
+    spawnSpecies: arrival.species,
     resPerHp: resPerHp,
     rawScore: rawScore,
     score: 0,
@@ -559,9 +567,12 @@ function renderHeroTab() {
     const scoreClass = getScoreClass(o.rawScore);
     const targetMapId = (-o.y + halfMap) * MAP_SIZE + (o.x + halfMap) + 1;
     const didParam = villageDid ? `&newdid=${villageDid}` : "";
+    const spawn = o.spawnReserve
+      ? `<span title="Expected to spawn before the hero arrives">+${escapeHTML(String(o.spawnReserve))} ${escapeHTML(ANIMAL_STATS[o.spawnSpecies].name.toLowerCase())}</span>`
+      : "";
     const meta = _metaHTML(
       o,
-      `<span class="${hpCls}">−${escapeHTML(o.hp)}% hp</span>`,
+      `<span class="${hpCls}">−${escapeHTML(o.hp)}% hp</span>${spawn}`,
     );
     const stats =
       `<span>score <b class="_vpresult-xp">${escapeHTML(String(o.rawScore.toFixed(0)))}</b></span>` +

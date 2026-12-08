@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.55 — 2026-12-08
+
+- Hero results count animals that spawn between the scan and the hero arriving, like the troops tab already did. Hero HP loss and kills use the expected arrival defence, and the row shows the expected spawn (for example **+3 rat**).
+
 ## Travian QoL 1.8.39 — 2026-12-08
 
 - Auction house: the panel stays under the auction list when you switch tabs, with no transparent gap above it. Auctions the game closes a moment early now count in the price stats.
