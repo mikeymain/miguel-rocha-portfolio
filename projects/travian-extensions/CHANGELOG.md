@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.36 — 2026-12-08
+
+- NPC split detects your tribe from the most common troop icons on the page and remembers it per server, so the NPC screen (which shows no troops) no longer falls back to Romans.
+
 ## Travian QoL 1.8.35 — 2026-12-08
 
 - NPC split: the Buildings list uses the same tribe detection as the units, so it shows only your tribe's wall and special building (for example Palisade and Trapper for Gauls). Spartan wall and Asclepeion are not listed yet.

@@ -6,7 +6,8 @@
 //
 // Compliance note: writes input values with the native setter and dispatches
 // input/change so the game refreshes its own Sum/Rest. No clicks on game
-// controls, no submit, no network calls, no storage. The panel carries no
+// controls, no submit, no network calls. chrome.storage keeps only the last seen
+// tribe per server (unseen by the page). The panel carries no
 // extension class, id or attribute; it is tracked in this closure and removed
 // on destroy or when the dialog closes. Lock buttons added by other scripts
 // next to the inputs are never touched.
@@ -22,7 +23,6 @@
 	let readout = null;
 	let observer = null;
 	let timer = null;
-	let lastTribe = null; // memory only
 	const state = { type: 'unit', tribe: null, unit: 0, building: 0, level: 1, ratio: [0, 0, 0, 0], mix: [], leftover: 'ratio' };
 
 	const toInt = (v) => {
@@ -46,19 +46,44 @@
 		return w && g ? [w, w, w, g] : undefined;
 	}
 
+	// Majority of uN unit classes on any element (same rule as loot-calc and automerchant).
 	function tribeFromPage() {
 		const D = data();
-		const bases = D.TRIBE_BASE || {};
 		const names = Array.isArray(D.TRIBES) ? D.TRIBES : Object.keys(D.UNITS);
-		for (const img of document.querySelectorAll('img.unit')) {
-			const id = Number(img.className.match(/\bu(\d+)\b/)?.[1]);
+		const bases = D.TRIBE_BASE || {};
+		const counts = new Map();
+		for (const node of document.querySelectorAll('[class^="u"], [class*=" u"]')) {
+			const id = Number((node.getAttribute('class') || '').match(/\bu(\d{1,2})\b/)?.[1]);
 			if (!id) continue;
-			for (let i = 0; i < names.length; i++) {
-				const base = Array.isArray(bases) ? bases[i] : bases[names[i]];
-				if (Number.isFinite(base) && id >= base && id < base + 10 && D.UNITS[names[i]]) return names[i];
-			}
+			const tribe = names.find((t) => Number.isFinite(bases[t]) && id >= bases[t] && id < bases[t] + 10);
+			if (tribe && D.UNITS[tribe]) counts.set(tribe, (counts.get(tribe) || 0) + 1);
 		}
-		return null;
+		let best = null;
+		for (const [tribe, n] of counts) if (!best || n > counts.get(best)) best = tribe;
+		return best;
+	}
+
+	// Last tribe seen on this server, for pages without unit icons (the NPC screen).
+	const TRIBE_KEY = `travianQoL.npcSplit.tribe.${location.host}`;
+	let savedTribe = null;
+	const storage = () => (typeof chrome !== 'undefined' && chrome.storage?.local) || null;
+	const resolveTribe = () => tribeFromPage() || savedTribe || tribeNames()[0];
+
+	function loadTribe() {
+		const local = storage();
+		if (!local) return;
+		local.get(TRIBE_KEY, (result) => {
+			savedTribe = result?.[TRIBE_KEY] || null;
+			const seen = tribeFromPage();
+			if (seen && seen !== savedTribe) {
+				local.set({ [TRIBE_KEY]: seen });
+				savedTribe = seen;
+			}
+			if (panel && state.tribe !== resolveTribe()) {
+				removePanel();
+				sync();
+			}
+		});
 	}
 
 	// --- model ---
@@ -327,8 +352,7 @@
 		if (panel?.isConnected && panel.previousElementSibling === npc) return refresh();
 		removePanel();
 		if (!data() || !core() || !npc.querySelector('input[name="desired0"]')) return;
-		if (!state.tribe || !data().UNITS[state.tribe]) state.tribe = lastTribe || tribeFromPage() || tribeNames()[0];
-		lastTribe = lastTribe || state.tribe;
+		state.tribe = resolveTribe();
 		panel = buildPanel();
 		npc.after(panel);
 		refresh();
@@ -348,6 +372,7 @@
 		label: 'NPC split',
 		description: 'In the NPC merchant dialog, fills the desired boxes so your stock buys whole units, buildings or a mix.',
 		init() {
+			loadTribe();
 			sync();
 			observer = new MutationObserver(schedule);
 			observer.observe(document.body, { childList: true, subtree: true, characterData: true });
@@ -358,7 +383,6 @@
 			clearTimeout(timer);
 			timer = null;
 			removePanel();
-			lastTribe = null;
 			state.tribe = null;
 			state.mix = [];
 		},
