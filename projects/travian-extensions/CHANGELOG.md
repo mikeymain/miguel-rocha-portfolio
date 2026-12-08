@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.35 — 2026-12-08
+
+- NPC split: the Buildings list uses the same tribe detection as the units, so it shows only your tribe's wall and special building (for example Palisade and Trapper for Gauls). Spartan wall and Asclepeion are not listed yet.
+
 ## inactive Opener 5.1.8 — 2026-12-08
 
 - Map tabs open faster: 0.35–0.8 s between tabs (was 0.7–1.6 s), and result pages load with a shorter pause.

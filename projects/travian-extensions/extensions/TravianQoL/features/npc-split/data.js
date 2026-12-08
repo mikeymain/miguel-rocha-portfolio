@@ -99,7 +99,7 @@
 	// Level cost = round5(cost * k ^ (level - 1)); WW level cost is capped at `cap` per resource.
 	// gid = kirilloid building id + 1 (matches the game's gid). Armory (gid 12) is gone in T4.
 	// kirilloid src/model/base/buildings.ts, t3/buildings.ts, t3.5/buildings.ts, t4/buildings.ts,
-	// t4.fs/buildings.ts. Hero's Mansion uses the kirilloid t4 cost (build-order still has the T3 value).
+	// t4.fs/buildings.ts. Hero's Mansion uses the kirilloid t4 cost (same as build-order).
 	const BUILDINGS = [
 		{ gid: 22, name: 'Academy', cost: [220, 160, 90, 40], k: 1.28, maxLevel: 20 },
 		{ gid: 9, name: 'Bakery', cost: [1200, 1480, 870, 1600], k: 1.8, maxLevel: 5 },
@@ -147,6 +147,17 @@
 		{ gid: 21, name: 'Workshop', cost: [460, 510, 600, 320], k: 1.28, maxLevel: 20 },
 	];
 
-	root.TravianQoLNpcData = { TRIBES, TRIBE_BASE, UNITS, BUILDINGS };
+	// Tribe-only buildings (wall + special). Gids not listed here are open to every tribe.
+	// Spartan wall and Asclepeion are not in BUILDINGS yet.
+	const TRIBE_BUILDINGS = {
+		romans: [31, 41], // City Wall, Horse Drinking Trough
+		teutons: [32, 35], // Earth Wall, Brewery
+		gauls: [33, 36], // Palisade, Trapper
+		egyptians: [42, 45], // Stone Wall, Waterworks
+		huns: [43, 44], // Makeshift Wall, Command Center
+		spartans: [],
+	};
+
+	root.TravianQoLNpcData = { TRIBES, TRIBE_BASE, UNITS, BUILDINGS, TRIBE_BUILDINGS };
 	if (typeof module !== 'undefined' && module.exports) module.exports = root.TravianQoLNpcData;
 })(typeof window !== 'undefined' ? window : globalThis);

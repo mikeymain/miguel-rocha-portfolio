@@ -158,6 +158,14 @@
 		? `${state.type}:${state.type === 'unit' ? state.unit : state.building}`
 		: state.type);
 
+	// Same tribe as the unit list: hide other tribes' walls and special buildings.
+	function buildingAllowed(tribe) {
+		const map = data().TRIBE_BUILDINGS || {};
+		const tribeOnly = new Set(Object.values(map).flat());
+		const own = new Set(map[tribe] || []);
+		return (gid) => !tribeOnly.has(gid) || own.has(gid);
+	}
+
 	// One picker: own tribe's units, then buildings, Ratio and Mix.
 	function targetSelect(box) {
 		const node = el('select', `${PICK}min-width:170px;`);
@@ -167,7 +175,8 @@
 		unitsOf(state.tribe).forEach((u, i) => units.append(option(`unit:${i}`, u.name)));
 		const buildings = el('optgroup', FIELD);
 		buildings.label = 'Buildings';
-		data().BUILDINGS.forEach((b, i) => buildings.append(option(`building:${i}`, b.name)));
+		const own = buildingAllowed(state.tribe);
+		data().BUILDINGS.forEach((b, i) => { if (own(b.gid)) buildings.append(option(`building:${i}`, b.name)); });
 		node.append(units, buildings, option('ratio', 'Ratio'), option('mix', 'Mix'));
 		node.value = targetValue();
 		node.addEventListener('change', () => {
