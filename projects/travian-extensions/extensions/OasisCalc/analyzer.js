@@ -108,8 +108,11 @@ function calculateMetrics(oasis, s) {
   const dy = torusDelta(oasis.y, s.cy);
   const dist = Math.sqrt(dx * dx + dy * dy);
 
-  const finalDef = oasisDefense(oasis.animals, heroIsMounted() ? 1 : 0);
-  const heroOff = Math.max(1, s.heroOff);
+  // The escort unit fights beside the hero: its attack adds to the total and
+  // its type shifts the infantry/cavalry split the animals defend against.
+  const attack = teamAttack(s.escort ?? [], { off: s.heroOff, mounted: heroIsMounted() });
+  const finalDef = oasisDefense(oasis.animals, attack.cavShare);
+  const heroOff = Math.max(1, attack.total);
   const isHeroStronger = heroOff > finalDef;
   const ratio = isHeroStronger ? finalDef / heroOff : heroOff / finalDef;
   const L = Math.pow(ratio, 1.5);
@@ -127,9 +130,8 @@ function calculateMetrics(oasis, s) {
   let hpLoss = isHeroStronger ? (100 * L) / (1 + L) : 100 * (1 - L / (1 + L));
   hpLoss = Math.max(0, Math.min(100, hpLoss - s.dmgRed));
 
-  let timeHours = 0;
-  if (dist <= 20) timeHours = dist / s.speed;
-  else timeHours = 20 / s.speed + (dist - 20) / (s.speed * (1 + 0.1 * s.tsLvl));
+  // The hero marches at the pace of the slowest member, including the escort.
+  const timeHours = teamMarchHours(s.escort ?? [], { speed: s.speed, mounted: heroIsMounted() }, dist, s.tsLvl);
 
   const oneWayMinutes = Math.max(1, Math.round(timeHours * 60));
 
@@ -242,11 +244,23 @@ function raidOutcome(animals, troopUnits, hero, rewardAnimals = animals) {
   };
 }
 
+// Huns tribe bonus: a mounted hero leading an all-cavalry army gives the hero
+// and every unit +3 fields/hour, scaled by server speed. A hero alone or any
+// infantry in the army gets nothing.
+const HUNS_TRIBE_ID = 7;
+const HUNS_MOUNTED_SPEED_BONUS = 3;
+let _ownTribeId = null;
+function hunsSpeedBonus(units, hero) {
+  if (!hero?.mounted || units.length === 0 || !units.every((u) => u.cav)) return 0;
+  _ownTribeId ??= detectTribe();
+  return _ownTribeId === HUNS_TRIBE_ID ? HUNS_MOUNTED_SPEED_BONUS * _serverSpeed : 0;
+}
+
 function teamMarchHours(troopUnits, hero, dist, tsLvl) {
-  const speeds = troopUnits
-    .filter(({ count }) => count > 0)
-    .map(({ unit }) => unit.spd * _serverSpeed);
-  if (hero) speeds.push(hero.speed);
+  const units = troopUnits.filter(({ count }) => count > 0).map(({ unit }) => unit);
+  const bonus = hunsSpeedBonus(units, hero);
+  const speeds = units.map((unit) => unit.spd * _serverSpeed + bonus);
+  if (hero) speeds.push(hero.speed + bonus);
   return marchHours(dist, speeds.length > 0 ? Math.min(...speeds) : 1, tsLvl);
 }
 
@@ -478,6 +492,7 @@ function renderHeroTab() {
       HERO_HP_BUFFER,
     tsLvl: parseInt(document.getElementById("_vpts-lvl").value) || 0,
     speed: parseInt(document.getElementById("_vpspeed").value) || 7,
+    escort: escortTeam(),
     riskLevel: parseInt(document.getElementById("_vprisk")?.value) || 3,
   };
 
@@ -581,12 +596,32 @@ function renderHeroTab() {
   });
 }
 
-function getEscortTroops(troops = {}) {
-  if (!document.getElementById("_vpescort-enabled")?.checked) return troops;
-  const tribe = TROOP_DATA[detectTribe()];
+// The unit "add 1 unit" sends with the hero, or null when the toggle is off.
+function getEscortUnit() {
+  if (!document.getElementById("_vpescort-enabled")?.checked) return null;
+  const tribeId = detectTribe();
   const choice = document.getElementById("_vpescort-unit")?.value;
   const defaultIds = { 1: "u5", 2: "u11", 3: "u24", 6: "u55", 7: "u64", 8: "u75" };
-  const unit = tribe?.units.find((u) => u.id === (choice && choice !== "default" ? choice : defaultIds[detectTribe()]));
+  const id = choice && choice !== "default" ? choice : defaultIds[tribeId];
+  return TROOP_DATA[tribeId]?.units.find((u) => u.id === id) ?? null;
+}
+
+// The escort as a one-unit team, with its smithy level, or [] when off.
+function escortTeam() {
+  const unit = getEscortUnit();
+  if (!unit) return [];
+  const smithyLvl = parseInt(document.getElementById(`_vpsmithy-${unit.id}`)?.value) || 0;
+  return [{ unit, count: 1, smithyLvl }];
+}
+
+// Attack of the escort unit including its smithy upgrade, 0 when off.
+function escortAttack() {
+  const [member] = escortTeam();
+  return member ? Math.round(troopAttack(member.unit, member.smithyLvl)) : 0;
+}
+
+function getEscortTroops(troops = {}) {
+  const unit = getEscortUnit();
   if (unit) {
     const slot = ((parseInt(unit.id.substring(1)) - 1) % 10) + 1;
     troops[slot] = (parseInt(troops[slot]) || 0) + 1;

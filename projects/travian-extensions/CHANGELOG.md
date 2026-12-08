@@ -1,5 +1,10 @@
 # Changelog
 
+## Best Oasis Finder 70.53 — 2026-12-08
+
+- **add 1 unit** now changes the hero results: the unit's attack (with its smithy level) is added to the hero's, the oasis defends against the combined infantry/cavalry mix, and the trip uses the slower of hero and unit. The attack shown in the hero card includes the unit, and toggling it updates the list at once.
+- Huns: a mounted hero with an all-cavalry army gets +3 fields/hour (scaled by server speed) for the hero and every unit, in both the hero and troop calculations.
+
 ## Travian QoL 1.8.38 — 2026-12-08
 
 - Auction house: the low/high chip only judges auctions ending within 30 minutes (earlier bids are always below final prices). **My bids** shows the end time.
