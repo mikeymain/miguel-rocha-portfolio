@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.34 — 2026-12-08
+
+- Raid order follows sort: Start no longer stops sending raids. The extension only learns the Start request when it carries the clicked list's slots, drops the old saved value, and goes back to the game's own Start if a replay fails.
+
 ## Travian QoL 1.8.33 — 2026-12-08
 
 - NPC split: one **Target** picker replaces the Type, Tribe and Unit selects. It lists your tribe's units, then buildings, **Ratio** and **Mix**; a building adds a level box. Fields are dark to match the dialog and the **Fill** text stays readable.
