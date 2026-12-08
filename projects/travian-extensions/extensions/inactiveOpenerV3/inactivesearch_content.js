@@ -337,7 +337,7 @@ async function collectAndOpen(openInBackground) {
 		if (visited.has(nextUrl)) break;
 		visited.add(nextUrl);
 
-		await new Promise((r) => setTimeout(r, jitter(400)));
+		await new Promise((r) => setTimeout(r, jitter(200)));
 		if (runId !== myRun) return;
 
 		try {

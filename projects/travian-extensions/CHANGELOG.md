@@ -1,5 +1,9 @@
 # Changelog
 
+## inactive Opener 5.1.8 — 2026-12-08
+
+- Map tabs open faster: 0.35–0.8 s between tabs (was 0.7–1.6 s), and result pages load with a shorter pause.
+
 ## Travian QoL 1.8.34 — 2026-12-08
 
 - Raid order follows sort: Start no longer stops sending raids. The extension only learns the Start request when it carries the clicked list's slots, drops the old saved value, and goes back to the game's own Start if a replay fails.
