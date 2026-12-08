@@ -1,5 +1,9 @@
 # Changelog
 
+## World Watch 1.14.0 — 2026-12-08
+
+- Map: Top 10 Robbers and Top 10 PvE layers ring every village of the players on the latest captured weekly list and label their largest village. The legend lists rank, points and location; the tooltip shows the weekly rank.
+
 ## Travian Dark Mode 2.7.8 — 2026-12-08
 
 - Custom round-button colour no longer flashes the game's native green on load. The button disc stays hidden until the saved colour is applied.
