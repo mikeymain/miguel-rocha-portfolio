@@ -119,25 +119,12 @@ function calculateMetrics(oasis, s) {
   // between the scan and the hero arriving (same forecast as the troops tab).
   // Rewards stay on the scanned animals, so the estimate does not count loot
   // that may not be there.
+  // Worst case drives score, sorting and the HP filter; "now" is the same raid
+  // against only the animals seen at the scan, shown as the other end of a range.
   const arrival = arrivalAnimals(oasis, timeHours * 60, attack.cavShare);
-  const finalDef = oasisDefense(arrival.animals, attack.cavShare);
-  const heroOff = Math.max(1, attack.total);
-  const isHeroStronger = heroOff > finalDef;
-  const ratio = isHeroStronger ? finalDef / heroOff : heroOff / finalDef;
-  const L = Math.pow(ratio, 1.5);
-  const NKP = isHeroStronger ? 1 / (1 + L) : L / (1 + L);
-
-  let realizedRes = 0,
-    realizedXP = 0;
-  oasis.animals.forEach((u) => {
-    const stats = ANIMAL_STATS[u.id];
-    const killed = Math.round(u.count * NKP);
-    realizedRes += stats.res * killed;
-    realizedXP += stats.xp * killed;
-  });
-
-  let hpLoss = isHeroStronger ? (100 * L) / (1 + L) : 100 * (1 - L / (1 + L));
-  hpLoss = Math.max(0, Math.min(100, hpLoss - s.dmgRed));
+  const worst = heroFight(arrival.animals, oasis.animals, attack, s.dmgRed);
+  const now = arrival.reserve ? heroFight(oasis.animals, oasis.animals, attack, s.dmgRed) : worst;
+  const { res: realizedRes, xp: realizedXP, hpLoss } = worst;
 
   const oneWayMinutes = Math.max(1, Math.round(timeHours * 60));
 
@@ -148,7 +135,7 @@ function calculateMetrics(oasis, s) {
   const rpm = realizedRes / roundTripMinutes;
 
   // Resources per HP point spent
-  const resPerHp = hpLoss > 1 ? Math.round(realizedRes / hpLoss) : realizedRes;
+  const resPerHp = resPerHpOf(worst);
 
   // Risk-adjusted RPM scoring
   const { hp: riskHp } = getRiskThresholds(s.riskLevel);
@@ -167,9 +154,39 @@ function calculateMetrics(oasis, s) {
     spawnReserve: arrival.reserve,
     spawnSpecies: arrival.species,
     resPerHp: resPerHp,
+    now: { res: now.res, xp: now.xp, hp: now.hpLoss.toFixed(0), resPerHp: resPerHpOf(now) },
     rawScore: rawScore,
     score: 0,
   };
+}
+
+// One hero raid: the hero (and escort) fight `fightAnimals`; loot and XP come
+// from the share of `rewardAnimals` killed, so expected spawns raise the defence
+// without adding loot that may not be there.
+function heroFight(fightAnimals, rewardAnimals, attack, dmgRed) {
+  const def = oasisDefense(fightAnimals, attack.cavShare);
+  const off = Math.max(1, attack.total);
+  const isHeroStronger = off > def;
+  const L = Math.pow(isHeroStronger ? def / off : off / def, 1.5);
+  const killFrac = isHeroStronger ? 1 / (1 + L) : L / (1 + L);
+  let res = 0, xp = 0;
+  rewardAnimals.forEach(({ id, count }) => {
+    const killed = Math.round(count * killFrac);
+    res += ANIMAL_STATS[id].res * killed;
+    xp += ANIMAL_STATS[id].xp * killed;
+  });
+  const rawLoss = isHeroStronger ? (100 * L) / (1 + L) : 100 * (1 - L / (1 + L));
+  return { res, xp, hpLoss: Math.max(0, Math.min(100, rawLoss - dmgRed)) };
+}
+
+function resPerHpOf({ res, hpLoss }) {
+  return hpLoss > 1 ? Math.round(res / hpLoss) : res;
+}
+
+// "a" when both ends match, else "low–high"; `fmt` formats each number.
+function rangeText(a, b, fmt = String) {
+  const lo = Math.min(a, b), hi = Math.max(a, b);
+  return lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`;
 }
 
 const _serverSpeed = (() => {
@@ -570,17 +587,19 @@ function renderHeroTab() {
     const spawn = o.spawnReserve
       ? `<span title="Expected to spawn before the hero arrives">+${escapeHTML(String(o.spawnReserve))} ${escapeHTML(ANIMAL_STATS[o.spawnSpecies].name.toLowerCase())}</span>`
       : "";
+    // Ranges run between the animals seen now and the worst case with spawns.
+    const rangeTitle = o.spawnReserve ? ' title="Now – with expected spawns"' : "";
     const meta = _metaHTML(
       o,
-      `<span class="${hpCls}">−${escapeHTML(o.hp)}% hp</span>${spawn}`,
+      `<span class="${hpCls}"${rangeTitle}>−${escapeHTML(rangeText(Number(o.now.hp), Number(o.hp)))}% hp</span>${spawn}`,
     );
     const stats =
       `<span>score <b class="_vpresult-xp">${escapeHTML(String(o.rawScore.toFixed(0)))}</b></span>` +
-      `<span>xp <b class="_vpresult-xp">${escapeHTML(String(o.xp))}</b></span>` +
-      `<span>res/hp <b style="color:#cfd3d8">${escapeHTML(String(o.resPerHp))}</b></span>`;
+      `<span${rangeTitle}>xp <b class="_vpresult-xp">${escapeHTML(rangeText(o.now.xp, o.xp))}</b></span>` +
+      `<span${rangeTitle}>res/hp <b style="color:#cfd3d8">${escapeHTML(rangeText(o.now.resPerHp, o.resPerHp))}</b></span>`;
     html += _resultRowHTML({
       scoreClass,
-      value: `+${escapeHTML(o.res.toLocaleString())}`,
+      value: `+${escapeHTML(rangeText(o.now.res, o.res, (n) => n.toLocaleString()))}`,
       unit: "res",
       meta,
       score: escapeHTML(String(o.xp)),

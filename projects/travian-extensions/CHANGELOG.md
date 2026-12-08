@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.57 — 2026-12-08
+
+- Hero rows show a range for res, XP, HP and res/hp when animals are expected to spawn before arrival: the animals seen now at one end, the worst case with spawns at the other. Score, sorting and the HP limit use the worst case.
+
 ## Best Oasis Finder 70.56 — 2026-12-08
 
 - **add 1 unit** applies only to the hero list. Troops tab **Send** fills exactly the troops it calculated, plus the hero when ticked.
