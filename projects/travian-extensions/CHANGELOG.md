@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.31 — 2026-12-08
+
+- NPC split panel now sits below the NPC table at full width. It was being placed inside the table, which squeezed it into a narrow column.
+
 ## Travian QoL 1.8.30 — 2026-12-08
 
 - NPC split: **Custom** is now **Ratio**. Type a ratio per resource (decimals allowed) and **Fill** splits the whole stock by it, within warehouse and granary capacity.

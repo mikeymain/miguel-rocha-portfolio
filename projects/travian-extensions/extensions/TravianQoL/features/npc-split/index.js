@@ -306,15 +306,14 @@
 	function sync() {
 		const npc = document.getElementById('npc');
 		if (!npc) return removePanel();
-		if (panel?.isConnected && npc.contains(panel)) return refresh();
+		// #npc is the dialog's <table>: the panel sits right after it, never inside.
+		if (panel?.isConnected && panel.previousElementSibling === npc) return refresh();
 		removePanel();
 		if (!data() || !core() || !npc.querySelector('input[name="desired0"]')) return;
 		if (!state.tribe || !data().UNITS[state.tribe]) state.tribe = lastTribe || tribeFromPage() || tribeNames()[0];
 		lastTribe = lastTribe || state.tribe;
 		panel = buildPanel();
-		const table = npc.querySelector('table');
-		if (table) table.after(panel);
-		else npc.append(panel);
+		npc.after(panel);
 		refresh();
 	}
 
