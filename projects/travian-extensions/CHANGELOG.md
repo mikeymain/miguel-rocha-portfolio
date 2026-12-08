@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.26 — 2026-12-08
+
+- New **NPC split** panel in the NPC merchant dialog. Pick a unit of any tribe, a building and level, a custom cost or a mix of units, then **Fill** sets the four boxes so your stock buys the most whole ones. Leftover goes by the target's ratio, your current stock ratio or into one resource, and boxes stay within warehouse and granary capacity. The trade is still confirmed by hand.
+
 ## World Watch 1.14.0 — 2026-12-08
 
 - Map: Top 10 Robbers and Top 10 PvE layers ring every village of the players on the latest captured weekly list and label their largest village. The legend lists rank, points and location; the tooltip shows the weekly rank.
