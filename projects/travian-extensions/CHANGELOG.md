@@ -12,6 +12,10 @@
 
 - Hero results count animals that spawn between the scan and the hero arriving, like the troops tab already did. Hero HP loss and kills use the expected arrival defence, and the row shows the expected spawn (for example **+3 rat**).
 
+## Travian QoL 1.8.41 — 2026-12-09
+
+- Auction **Prices** tab lists every item seen (sold, listed now or in the grouped view), with - for values that have no sales yet. Row chips show - until sales of that amount exist.
+
 ## Travian QoL 1.8.40 — 2026-12-08
 
 - Auction rows and the **Prices** tab use sales of the same item and amount: the average price for that stack size and its price per unit, so x5 and x10 stacks are tracked separately. The price chip compares the whole-stack price with those sales.
