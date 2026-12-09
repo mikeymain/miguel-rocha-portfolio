@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.68 — 2026-12-09
+
+- Units needed and the single-unit troop list are capped at the village's own total of the unit, home and away. **Fetch Troops** reads it from the villages troop overview (Travian Plus). **Max troops** still lowers the cap.
+
 ## Best Oasis Finder 70.67 — 2026-12-09
 
 - Troops: the slider is now a loss weight (Safe ×3, Balanced ×2, Aggressive ×1.5, Reckless ×1) instead of a loss limit. Raids are sized for the most weighted net per troop sent, so lighter weights send smaller raids.

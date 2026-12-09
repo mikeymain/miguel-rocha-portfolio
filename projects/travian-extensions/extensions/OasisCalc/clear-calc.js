@@ -39,7 +39,7 @@
     const unit = selectedTroopUnit(tribe);
     if (!unit) return null;
     const smithyLvl = parseInt(document.getElementById(`_vpsmithy-${unit.id}`)?.value) || 0;
-    const maxCount = parseInt(document.getElementById("_vpmax-troops")?.value) || 0;
+    const maxCount = troopSendCap(unit);
     const plan = calculateOptimalTroopCount(oasis, unit, smithyLvl, cx, cy, tsLvl, hero, riskLevel, maxHp, maxCount);
     const metrics = plan.count == null ? null : calculateTroopMetrics(
       oasis, [{ unit, count: plan.count, smithyLvl }], cx, cy, tsLvl, hero, plan.arrival,
@@ -58,7 +58,8 @@
       const el = document.getElementById(id);
       return el?.type === "checkbox" ? el.checked : el?.value;
     });
-    const state = JSON.stringify([coords, animals, settings, [...disabledUnits]]);
+    const cap = tribe && unitId ? troopSendCap(selectedTroopUnit(tribe)) : 0;
+    const state = JSON.stringify([coords, animals, settings, [...disabledUnits], cap]);
     const existing = dialog.querySelector("._vpclear");
     if (existing?.dataset.state === state) return;
     existing?.remove();

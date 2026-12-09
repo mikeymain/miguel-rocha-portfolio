@@ -148,13 +148,13 @@ function prefillTroopsFromStorage(villageName) {
   const tribeId = detectTribe();
   if (!tribeId || !TROOP_DATA[tribeId]) return;
 
-  browser.storage.local.get([TROOPS_KEY, SMITHY_KEY]).then((data) => {
+  browser.storage.local.get([TROOPS_KEY, SMITHY_KEY, TOTALS_KEY]).then((data) => {
+    villageTroopTotals = data[TOTALS_KEY] || {};
     const villTroops = (data[TROOPS_KEY] || {})[villageName];
     if (villTroops) {
       TROOP_DATA[tribeId].units.forEach((unit) => {
         const uX = parseInt(unit.id.substring(1));
-        const storageKey = `${Math.ceil(uX / 10)}-${((uX - 1) % 10) + 1}`;
-        const count = villTroops[storageKey] || 0;
+        const count = villTroops[troopStorageKey(uX)] || 0;
         const input = document.getElementById(`_vptroop-${unit.id}`);
         if (!input) return;
         input.value = count;

@@ -19,6 +19,8 @@ const SCAN_DATA_KEY = "sc_" + _host;
 const SETTINGS_KEY = "cf_" + _host;
 const TROOPS_KEY = "tp_" + _host;
 const SMITHY_KEY = "sm_" + _host;
+// Own troops per village (home and away), keyed by village id.
+const TOTALS_KEY = "tt_" + _host;
 // Version 2 stores observed coordinates, not inferred viewport blocks.
 const COVERAGE_KEY = "cv2_" + _host;
 const HERO_SYNC_KEY = "hs_" + _host;
@@ -538,3 +540,10 @@ let resolvedOases = new Set();
 // Unit ids the user has toggled off in the Troops tab — excluded from all
 // troop calculations and the preview unit pool. Persisted in settings.
 let disabledUnits = new Set();
+// Village id → { "tribe-slot": count } of all own troops, home and away.
+let villageTroopTotals = {};
+
+// Storage key for a global unit number (u24 → "3-4"), as Fetch Troops saves it.
+function troopStorageKey(uX) {
+	return `${Math.ceil(uX / 10)}-${((uX - 1) % 10) + 1}`;
+}

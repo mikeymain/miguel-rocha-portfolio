@@ -842,6 +842,16 @@ function profitPlan(oasis, arrival, teamAt, maxStep, hero, risk, maxHp) {
   return best.net > 0 ? best : null;
 }
 
+// Most units of one type to send: the active village's total of that unit
+// (home and away, from Fetch Troops) or the Max troops setting, whichever is
+// lower. 0 means no cap.
+function troopSendCap(unit) {
+  const manual = parseInt(document.getElementById("_vpmax-troops")?.value) || 0;
+  const did = getActiveVillage()?.did;
+  const total = (did && villageTroopTotals[did]?.[troopStorageKey(parseInt(unit.id.substring(1), 10))]) || 0;
+  return total > 0 && manual > 0 ? Math.min(total, manual) : total || manual;
+}
+
 // Rally form slots (troop[t1]..troop[t10]) for a team.
 function rallyTroops(team) {
   const troops = {};
@@ -986,8 +996,7 @@ function renderTroopTabPreview(
   const maxHp =
     (parseInt(document.getElementById("_vpmax-hp").value) || 100) -
     HERO_HP_BUFFER;
-  const maxTroopsCap =
-    parseInt(document.getElementById("_vpmax-troops")?.value) || 0;
+  const maxTroopsCap = troopSendCap(previewUnit);
   const scanMode = document.getElementById("_vpmode")?.value || "GRID";
 
   const source = getSourceMap(scanMode);
