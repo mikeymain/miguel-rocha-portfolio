@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.58 — 2026-12-09
+
+- Fix: **Send** prefill did nothing because Travian redirects the rally point link to `/building?id=16`. The rally page is now recognised by its troop fields, waits for them to render, and uses the latest Send (within 2 minutes) when the redirect drops the target.
+
 ## Best Oasis Finder 70.57 — 2026-12-08
 
 - Hero rows show a range for res, XP, HP and res/hp when animals are expected to spawn before arrival: the animals seen now at one end, the worst case with spawns at the other. Score, sorting and the HP limit use the worst case.

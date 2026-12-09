@@ -178,7 +178,11 @@ function rallyKey(targetMapId) {
 function stashRallyPayload(href, payload) {
   const targetMapId = new URL(href, location.origin).searchParams.get("targetMapId");
   if (!targetMapId) return;
-  browser.storage.local.set({ [rallyKey(targetMapId)]: payload }).catch(() => {});
+  // Travian redirects the Send URL (/build.php?gid=16…) to /building?id=16 and
+  // may drop targetMapId, so the latest payload is also kept under "last".
+  browser.storage.local
+    .set({ [rallyKey(targetMapId)]: payload, [rallyKey("last")]: { ...payload, targetMapId } })
+    .catch(() => {});
 }
 
 // CSS class for a hero HP-loss percentage
