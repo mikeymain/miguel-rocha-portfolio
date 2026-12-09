@@ -1,5 +1,25 @@
 # Changelog
 
+## Travian QoL 1.8.44 — 2026-12-09
+
+- Counter-attack arrival and oasis history dates show day/month.
+
+## Next Settlement Calc 2.6.32 — 2026-12-09
+
+- ETA history and target dates show day before month.
+
+## travAlarm 3.90 — 2026-12-09
+
+- Beginner protection end date shows day before month.
+
+## Travian Rank Tracker 5.1.28 — 2026-12-09
+
+- Weekly data timestamp shows day/month.
+
+## WorldWatch 1.14.1 — 2026-12-09
+
+- Top 10 capture and last-seen times show day/month.
+
 ## Travian QoL 1.8.43 — 2026-12-09
 
 - **Village name preview** finds the rally point village field by its X/Y neighbours or its "Village" label, so it works on pages where the field has a different name.
