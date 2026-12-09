@@ -705,11 +705,11 @@ function arrivalAnimals(oasis, tripMinutes, cavShare) {
 }
 
 const MAX_TEAM_SCALE = 1 << 20;
-// Extra sizes tried after the loss share fits, for losses that round up.
+// Extra sizes tried after the expected losses fit, for losses that round up.
 const ROUNDING_STEPS = 200;
 
-// Smallest multiple of the team that wins the raid with at most the risk
-// level's share of troops lost (and the hero within maxHp). Animals may survive.
+// Smallest multiple of the team that wins the raid with at least one unit
+// surviving (and the hero within maxHp). Animals may survive.
 function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale = MAX_TEAM_SCALE) {
   const team = troopUnits.filter(({ count }) => count > 0);
   const attack = teamAttack(team, null);
@@ -721,7 +721,6 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
   const limit = Math.min(MAX_TEAM_SCALE, maxScale);
   const infDefense = oasisDefense(arrival.animals, 0);
   const cavDefense = oasisDefense(arrival.animals, 1);
-  const lossCap = risk.lossCap;
   const outcomeAt = (scale) => {
     const troopAttack = attack.total * scale;
     const total = troopAttack + (hero?.off || 0);
@@ -729,16 +728,15 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
     return raidExchange(total, infDefense + (cavDefense - infDefense) * cavShare);
   };
   const heroOk = (lossFrac) => !hero || maxHp == null || heroRaidLoss(hero, lossFrac) <= maxHp;
-  // Units that may be lost at a size: the risk share, but always one of each
-  // unit type sent, since any loss costs at least one unit (unitsLost).
-  const allowedAt = (scale) => Math.max(team.length, lossCap * scale * teamSize);
+  // Units that may be lost at a size: all but one, which brings the loot home.
+  const allowedAt = (scale) => scale * teamSize - 1;
   // Expected losses only fall as the team grows, so the first size that fits is
   // found by doubling then bisecting; whole-unit rounding is checked afterwards.
   const fits = (scale) => {
     const { won, lossFrac } = outcomeAt(scale);
     return won && lossFrac * scale * teamSize <= allowedAt(scale) && heroOk(lossFrac);
   };
-  const none = { scale: null, arrival, reserve: arrival.reserve, lossCap };
+  const none = { scale: null, arrival, reserve: arrival.reserve };
   let lo = 1, hi = 1;
   while (!fits(hi)) {
     if (hi >= limit) return none;
@@ -758,7 +756,7 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
     team.forEach(({ count }) => (lostCount += unitsLost(count * scale, lossFrac)));
     return { lostCount, lossRate: lostCount / (scale * teamSize), lossFrac };
   };
-  const plan = (scale, r) => ({ scale, arrival, reserve: arrival.reserve, lossCap, lossRate: r.lossRate, lostCount: r.lostCount });
+  const plan = (scale, r) => ({ scale, arrival, reserve: arrival.reserve, lossRate: r.lossRate, lostCount: r.lostCount });
   // At least one unit must survive to bring the loot home.
   const roundedFits = (scale, r) => r.lostCount <= allowedAt(scale) && r.lostCount < scale * teamSize;
   // Losses that round down can let a slightly smaller raid fit; stop once the
@@ -777,13 +775,9 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
   return none;
 }
 
-// Most profitable raid: the size with the highest net resources (observed loot
-// minus troops lost) against the animals expected at arrival, within the risk
-// level's loss limit and the hero HP cap. teamAt(step) gives the team at a size
-// step (1..maxStep); kills rise and losses fall as the team grows, so net is
-// non-decreasing and the smallest step reaching the best net is found by search.
-// Returns null when no size wins within the limits at a profit.
-// One raid size: null unless it wins within the loss limit and hero HP cap.
+// One raid size: null unless it wins with a survivor and within the hero HP
+// cap. `net` is loot minus troops lost; `score` weights the losses by the risk
+// level's lossWeight.
 function raidPlanAt(oasis, arrival, team, step, hero, risk, maxHp) {
   team = team.filter(({ count }) => count > 0);
   if (!team.length) return null;
@@ -791,33 +785,39 @@ function raidPlanAt(oasis, arrival, team, step, hero, risk, maxHp) {
   if (!out?.won) return null;
   if (hero && maxHp != null && out.heroHpLoss > maxHp) return null;
   const size = team.reduce((sum, { count }) => sum + count, 0);
-  if (out.lostCount >= size || out.lostCount > Math.max(team.length, risk.lossCap * size)) return null;
-  return { step, team, size, net: out.res - out.lostRes, lostCount: out.lostCount, lossRate: out.lostCount / size };
+  if (out.lostCount >= size) return null;
+  return { step, team, size, net: out.res - out.lostRes, score: out.res - risk.lossWeight * out.lostRes, lostCount: out.lostCount, lossRate: out.lostCount / size };
 }
 
 // Size growth per step when scanning for the best net per troop.
 const EFFICIENCY_GROWTH = 1.05;
-const EFFICIENCY_SPAN = 64;
+const EFFICIENCY_SPAN = 256;
 
-// No troop budget: net keeps rising with size, so pick the size with the most
-// net resources per troop sent, starting from the smallest raid within the
-// loss limit. Null when no size makes a profit.
-function efficientPlan(oasis, arrival, teamAt, minStep, hero, risk, maxHp) {
+// The size with the most weighted net (score) per troop sent, from minStep up
+// to maxStep (default: EFFICIENCY_SPAN times minStep). A higher loss weight
+// favours larger raids that lose fewer troops. Null when no size makes a profit.
+function efficientPlan(oasis, arrival, teamAt, minStep, hero, risk, maxHp, maxStep) {
   let best = null;
+  const top = Math.min(MAX_TEAM_SCALE, maxStep ?? minStep * EFFICIENCY_SPAN);
   const consider = (step) => {
+    if (step < minStep || step > top) return;
     const r = raidPlanAt(oasis, arrival, teamAt(step), step, hero, risk, maxHp);
-    if (r && r.net > 0 && (!best || r.net / r.size > best.net / best.size)) best = r;
+    if (r && r.net > 0 && r.score > 0 && (!best || r.score / r.size > best.score / best.size)) best = r;
   };
-  const top = Math.min(MAX_TEAM_SCALE, minStep * EFFICIENCY_SPAN);
   for (let step = minStep; step <= top; step = Math.max(step + 1, Math.floor(step * EFFICIENCY_GROWTH))) consider(step);
   if (!best) return null;
   // Refine around the coarse best.
   const around = best.step;
   const reach = Math.max(1, Math.ceil(around * (EFFICIENCY_GROWTH - 1)));
-  for (let step = Math.max(minStep, around - reach); step <= around + reach; step++) consider(step);
+  for (let step = around - reach; step <= around + reach; step++) consider(step);
   return best;
 }
 
+// Most profitable raid within a budget: the size with the highest net (loot
+// minus troops lost) against the animals expected at arrival, within the hero
+// HP cap. teamAt(step) gives the team at a size step (1..maxStep); kills rise
+// and losses fall as the team grows, so net is non-decreasing and the smallest
+// step reaching the best net is found by search. Null when nothing profits.
 function profitPlan(oasis, arrival, teamAt, maxStep, hero, risk, maxHp) {
   const evaluate = (step) => raidPlanAt(oasis, arrival, teamAt(step), step, hero, risk, maxHp);
   // Best reachable net: every observed animal killed, one unit of each type lost.
@@ -864,33 +864,36 @@ function teamArrival(oasis, team, hero, dist, tsLvl) {
 function calculateOptimalTroopCount(oasis, unit, smithyLvl, cx, cy, tsLvl, hero, riskLevel, maxHp, maxCount) {
   const risk = getRiskThresholds(riskLevel);
   const base = [{ unit, count: 1, smithyLvl }];
-  if (!oasis.animals?.length || !(teamAttack(base, null).total > 0)) return { count: null, reserve: 0, lossCap: risk.lossCap };
+  if (!oasis.animals?.length || !(teamAttack(base, null).total > 0)) return { count: null, reserve: 0, lossWeight: risk.lossWeight };
   const dist = Math.hypot(torusDelta(oasis.x, cx), torusDelta(oasis.y, cy));
   const arrival = teamArrival(oasis, base, hero, dist, tsLvl);
   const teamAt = (n) => [{ unit, count: n, smithyLvl }];
-  let best;
-  if (maxCount > 0) {
+  let best = null;
+  if (maxCount > 0 && risk.maxTotal) {
     best = profitPlan(oasis, arrival, teamAt, maxCount, hero, risk, maxHp);
   } else {
     const fit = teamSizing(oasis, base, hero, risk, dist, tsLvl, maxHp);
-    best = fit?.scale ? efficientPlan(oasis, arrival, teamAt, fit.scale, hero, risk, maxHp) : null;
+    if (fit?.scale && !(maxCount > 0 && fit.scale > maxCount))
+      best = efficientPlan(oasis, arrival, teamAt, fit.scale, hero, risk, maxHp, maxCount > 0 ? maxCount : undefined);
   }
   return {
     count: best?.step ?? null, scale: best?.step ?? null, net: best?.net,
     lossRate: best?.lossRate, lostCount: best?.lostCount,
-    arrival, reserve: arrival.reserve, lossCap: risk.lossCap,
+    arrival, reserve: arrival.reserve, lossWeight: risk.lossWeight,
   };
 }
 
-// Entered counts are the budget: the most profitable share of them, scaled
-// evenly across unit types.
+// Entered counts are the budget, scaled evenly across unit types: Safe sends the
+// share with the most total net, other levels the most weighted net per troop.
 function bestEnteredTeam(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp) {
   const team = troopUnits.filter(({ count }) => count > 0);
   if (!team.length || !oasis.animals?.length) return null;
   const total = team.reduce((sum, { count }) => sum + count, 0);
   const arrival = teamArrival(oasis, team, hero, dist, tsLvl);
-  const best = profitPlan(oasis, arrival,
-    (step) => team.map((u) => ({ ...u, count: Math.round((u.count * step) / total) })), total, hero, risk, maxHp);
+  const teamAt = (step) => team.map((u) => ({ ...u, count: Math.round((u.count * step) / total) }));
+  const best = risk.maxTotal
+    ? profitPlan(oasis, arrival, teamAt, total, hero, risk, maxHp)
+    : efficientPlan(oasis, arrival, teamAt, 1, hero, risk, maxHp, total);
   return best ? { ...best, arrival } : null;
 }
 
@@ -917,7 +920,7 @@ function troopHeroHpHTML(o) {
 
 function troopEstimateHTML(result) {
   const loss = (result.lossRate * 100).toFixed(1);
-  const cap = result.lossCap == null ? "" : " · Limit " + (result.lossCap * 100).toFixed(1) + "%";
+  const cap = result.lossWeight == null ? "" : " · Losses ×" + result.lossWeight;
   const forecast = result.forecast;
   const spawn = forecast.reserve
     ? " · +" + forecast.reserve + " " + ANIMAL_STATS[forecast.species].name.toLowerCase()
@@ -1000,7 +1003,7 @@ function renderTroopTabPreview(
       cx, cy, tsLvl, hero, plan.arrival,
     );
     if (!metrics || metrics.netRes <= 0) return;
-    list.push({ ...oasis, ...metrics, minCount: plan.count, lossCap: plan.lossCap });
+    list.push({ ...oasis, ...metrics, minCount: plan.count, lossWeight: plan.lossWeight });
   });
 
   list.sort((a, b) => {
@@ -1148,7 +1151,7 @@ function renderTroopTab() {
     if (!best) return;
     const m = calculateTroopMetrics(o, best.team, cx, cy, tsLvl, hero, best.arrival);
     if (!m || m.netRes <= 0) return;
-    list.push({ ...o, ...m, sendTeam: best.team, lossCap: risk.lossCap });
+    list.push({ ...o, ...m, sendTeam: best.team, lossWeight: risk.lossWeight });
   });
 
   list.sort((a, b) => {

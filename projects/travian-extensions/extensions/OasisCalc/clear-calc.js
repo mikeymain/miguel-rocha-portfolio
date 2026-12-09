@@ -99,7 +99,7 @@
       const added = plan.reserve ? ` · +${plan.reserve} ${ANIMAL_STATS[plan.arrival.species].name.toLowerCase()}` : "";
       const net = plan.metrics.netRes > 0 ? `+${plan.metrics.netRes.toLocaleString()} net res` : "Not profitable";
       details.textContent = `${plan.metrics.time} min · ${Math.round(plan.metrics.defense)} def${added} · ${net}`;
-      lost.title = `Troop loss limit ${(plan.lossCap * 100).toFixed(1)}%`;
+      lost.title = `Losses ×${plan.lossWeight}`;
     } else {
       details.textContent = "No clear within these limits.";
     }

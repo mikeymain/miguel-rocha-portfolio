@@ -504,16 +504,19 @@ const ANIMAL_SPAWN_MINUTES = { 31: 5, 32: 6, 33: 7, 34: 8, 35: 9, 36: 10, 37: 11
 const MAX_SCAN_FORECAST_MINUTES = 60;
 
 // Risk slider, levels 1-4. Hero: HP loss the score tolerates (`hp`) and the
-// band "Best score" favours. Troops: the share of sent troops that may be lost.
+// band "Best score" favours. Troops: how much each lost troop's cost counts
+// against net when picking the raid size with the most net per troop sent.
+// Safe with entered troops picks the most total net instead (`maxTotal`).
 const RISK_LEVELS = 4;
 const DEFAULT_RISK_LEVEL = 2;
 function getRiskThresholds(level, forTroops = true) {
 	const step = Number.isInteger(level) && level >= 1 && level <= RISK_LEVELS ? level - 1 : DEFAULT_RISK_LEVEL - 1;
-	const lossCap = [0.01, 0.025, 0.05, 0.1][step];
+	const lossWeight = [3, 2, 1.5, 1][step];
 	const name = ["Safe", "Balanced", "Aggressive", "Reckless"][step];
 	return {
-		label: forTroops ? `${name} · ≤${lossCap * 100}% lost` : name,
-		lossCap,
+		label: forTroops ? `${name} · losses ×${lossWeight}` : name,
+		lossWeight,
+		maxTotal: step === 0,
 		hp: [15, 30, 50, 70][step],
 		hpBand: [[0, 7], [7, 15], [15, 30], [30, Infinity]][step],
 	};

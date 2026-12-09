@@ -1,5 +1,10 @@
 # Changelog
 
+## Best Oasis Finder 70.67 — 2026-12-09
+
+- Troops: the slider is now a loss weight (Safe ×3, Balanced ×2, Aggressive ×1.5, Reckless ×1) instead of a loss limit. Raids are sized for the most weighted net per troop sent, so lighter weights send smaller raids.
+- With troops entered, Safe keeps sending the share with the most total net.
+
 ## Best Oasis Finder 70.66 — 2026-12-09
 
 - Troop loss limits are now Safe 1%, Balanced 2.5%, Aggressive 5%, Reckless 10%.

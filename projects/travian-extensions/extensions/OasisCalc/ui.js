@@ -434,7 +434,7 @@ function updateRiskLabel() {
   slider.setAttribute("aria-valuetext", forTroops ? risk.label : `${risk.label} · ${hpRange} HP loss`);
   slider.setAttribute("aria-label", forTroops ? "Troop loss tolerance" : "Hero risk tolerance");
   slider.title = forTroops
-    ? `Maximum estimated share of troops lost: ${risk.lossCap * 100}%.`
+    ? `Lost troops count ×${risk.lossWeight} against net.${risk.maxTotal ? " With troops entered: most total net." : ""}`
     : `Best score prioritizes targets with ${hpRange} estimated hero HP loss.`;
 }
 
