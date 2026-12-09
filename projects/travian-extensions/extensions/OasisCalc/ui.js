@@ -429,7 +429,7 @@ function updateRiskLabel() {
   slider.setAttribute("aria-valuetext", forTroops ? risk.label : `${risk.label} · ${hpRange} HP loss`);
   slider.setAttribute("aria-label", forTroops ? "Troop loss tolerance" : "Hero risk tolerance");
   slider.title = forTroops
-    ? "Maximum estimated share of troops lost. Safe is 2.5%; Max is 7–20% depending on the clear size."
+    ? `Maximum estimated share of troops lost: ${risk.lossCap * 100}%.`
     : `Best score prioritizes targets with ${hpRange} estimated hero HP loss.`;
 }
 
@@ -568,8 +568,8 @@ function createUI() {
                         </select>
                     </div>
                     <div class="_vprisk-slider">
-                        <input type="range" id="_vprisk" min="1" max="5" value="3" step="1" class="_vpslider" aria-label="Hero risk tolerance">
-                        <span id="_vprisk-label" class="_vprisk-label _vprisk-3">Balanced</span>
+                        <input type="range" id="_vprisk" min="1" max="4" value="2" step="1" class="_vpslider" aria-label="Hero risk tolerance">
+                        <span id="_vprisk-label" class="_vprisk-label _vprisk-2">Balanced</span>
                     </div>
                 </div>
             </div>

@@ -1,5 +1,12 @@
 # Changelog
 
+## Best Oasis Finder 70.59 — 2026-12-09
+
+- Risk slider has 4 steps: **Safe**, **Balanced**, **Aggressive**, **Reckless**.
+- Troops: the slider sets the largest share of troops lost (2.5%, 5%, 10%, 20%). The count is the smallest raid within that limit; some animals may survive (**n left**). Higher tolerance sends fewer troops, and including the hero lowers the count.
+- Troop score uses the hero list formula, with resources net of troops lost.
+- Troop rows show the same now-to-worst-case ranges as hero rows for net resources, units lost, hero HP, XP and res/loss.
+
 ## Travian QoL 1.8.47 — 2026-12-09
 
 - **Village name list** leaves out the village you are in.

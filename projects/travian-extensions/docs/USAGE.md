@@ -47,22 +47,12 @@ Select **Def** in the Target header to see the defence score and sort weakest fi
 3. In **Hero**, click **Fetch** and check health, Tournament Square level, and map bonus under **Adjust**. In **Troops**, fetch or enter counts and smithy levels; set hero inclusion, **Unit**, and troop cap.
 4. Use the slider beside **Sort** to set risk tolerance in **Hero** or loss tolerance in **Troops**. Choose **Best score**, **Net resources**, **Res / minute**, **Distance**, or **Res / HP**. Net resources includes modeled troop losses.
 
-**Hero risk tolerance.** With **Best score**, targets up to the selected maximum estimated HP loss rank first, ordered by score, so a higher band also includes lower-loss targets. The maximums are **Safe** 7%, **Cautious** 12%, **Balanced** 17%, **Aggressive** 30%, and **Reckless** no limit. Targets outside the band stay in the results if they meet the hero health limit.
+**Hero risk tolerance.** With **Best score**, targets up to the selected maximum estimated HP loss rank first, ordered by score, so a higher band also includes lower-loss targets. The maximums are **Safe** 7%, **Balanced** 15%, **Aggressive** 30%, and **Reckless** no limit. When spawns are expected before arrival, res, XP, HP and res/HP show a range from the animals seen now to the worst case. Targets outside the band stay in the results if they meet the hero health limit.
 5. Check observation age and current garrison before raiding. Coordinates open the map; **Send** opens a prefilled rally-point page. Sending the raid requires confirmation in the game.
 
-**Troop sizing.** With no counts entered, **Troops** and the map dialog's **Units needed** recommend a clear with the selected unit. The estimate uses effective infantry and cavalry defence, the existing +10 base-defence model, smithy level, one-way march time and any selected hero. It compares the possible continuation of each observed species using its 5-14 minute x1 guide timer, the time to arrival and up to an hour of scan age. The forecast uses the single continuation adding the most effective defence. The next spawn phase and batch size are unknown. Estimated net resources credit the observed animals and deduct troop replacement costs.
+**Troop sizing.** With no counts entered, **Troops** and the map dialog's **Units needed** recommend the smallest raid with the selected unit that stays within the loss limit; some animals may survive (**n left**). The estimate uses effective infantry and cavalry defence, smithy level, one-way march time and any selected hero. Like the hero list, it fights the animals expected at arrival: the observed animals plus the spawn of the single species adding the most defence, from its 5-14 minute x1 guide timer over up to an hour of scan age and the march. Loot credits only the observed animals and deducts troop replacement costs. When spawns are expected, net resources, units lost, hero HP, XP and res/loss show a range from the animals seen now to the worst case with spawns.
 
-**Troop loss tolerance.** Safe allows up to 2.5% estimated losses. Max allows roughly 7-20%, with the highest allowance for smaller clears. The slider changes the casualty allowance. The calculator tries the smallest loss-free clear up to 50 troops, then compares profitable loss thresholds. It prioritises net resources per troop, or total net resources within **Max troops** when set. If every eligible estimate is unprofitable, the smallest eligible clear stays visible along with its estimated loss. With counts entered, **Clears** or **×k** shows whether the entered team fits or how many copies are needed. The hero's HP limit remains in **Adjust**.
-
-| Risk | Reserve animals | Most of each unit type lost |
-| --- | --- | --- |
-| Safe | 1 per 5 min of scan age + travel, +1 | 2% |
-| Cautious | 1 per 5 min | 5% |
-| Balanced | 1 per 10 min | 10% |
-| Aggressive | 1 per 20 min | 20% |
-| Reckless | none | any, if the oasis clears |
-
-Reserve animals cover at most 60 minutes, never exceed the observed animal total, and follow the observed species mix. They are a planning allowance, not measured spawn rates.
+**Troop loss tolerance.** The slider sets the largest share of sent troops that may be lost: **Safe** 2.5%, **Balanced** 5%, **Aggressive** 10%, **Reckless** 20%. Higher tolerance sends fewer troops. **Max troops** drops targets that need more. With counts entered, **Fits** or **×k** shows whether the entered team stays within the limit or how many copies are needed. Troop rows use the hero list's score: resources per minute after troop losses, reduced by hero HP loss and weighted by hero XP. The hero's HP limit remains in **Adjust**.
 
 Unknown-age or incomplete readings are excluded. **Errors** shows scan problems, and **Clear DB** deletes the oasis cache. In **Detail** density, each target shows its garrison, score, hero XP and res/HP.
 

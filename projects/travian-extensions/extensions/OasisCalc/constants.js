@@ -503,19 +503,24 @@ const HERO_HP_BUFFER = 9;
 const ANIMAL_SPAWN_MINUTES = { 31: 5, 32: 6, 33: 7, 34: 8, 35: 9, 36: 10, 37: 11, 38: 12, 39: 13, 40: 14 };
 const MAX_SCAN_FORECAST_MINUTES = 60;
 
+// Risk slider, levels 1-4. Hero: HP loss the score tolerates (`hp`) and the
+// band "Best score" favours. Troops: the share of sent troops that may be lost.
+const RISK_LEVELS = 4;
+const DEFAULT_RISK_LEVEL = 2;
 function getRiskThresholds(level, forTroops = true) {
-	const labels = ["Safe", "Cautious", "Balanced", "Aggressive", "Reckless"];
-	if (forTroops) {
-		labels[0] = "Safe · ≤2.5%";
-		labels[4] = "Max · 7–20%";
-	}
-	const step = Number.isInteger(level) && level >= 1 && level <= 5 ? level - 1 : 2;
+	const step = Number.isInteger(level) && level >= 1 && level <= RISK_LEVELS ? level - 1 : DEFAULT_RISK_LEVEL - 1;
+	const lossCap = [0.025, 0.05, 0.1, 0.2][step];
+	const name = ["Safe", "Balanced", "Aggressive", "Reckless"][step];
 	return {
-		label: labels[step],
-		fraction: step / 4,
-		hp: [15, 25, 35, 50, 70][step],
-		hpBand: [[0, 7], [7, 12], [12, 17], [20, 30], [30, Infinity]][step],
+		label: forTroops ? `${name} · ≤${lossCap * 100}% lost` : name,
+		lossCap,
+		hp: [15, 30, 50, 70][step],
+		hpBand: [[0, 7], [7, 15], [15, 30], [30, Infinity]][step],
 	};
+}
+
+function currentRiskLevel() {
+	return parseInt(document.getElementById("_vprisk")?.value) || DEFAULT_RISK_LEVEL;
 }
 
 // Global state

@@ -33,7 +33,7 @@
     if (!tribe) return null;
     const { cx, cy } = getCoords();
     const tsLvl = parseInt(document.getElementById("_vpts-lvl")?.value) || 0;
-    const riskLevel = parseInt(document.getElementById("_vprisk")?.value) || 3;
+    const riskLevel = currentRiskLevel();
     const hero = getHeroForTroops();
     const maxHp = hero ? (parseInt(document.getElementById("_vpmax-hp")?.value) || 100) - HERO_HP_BUFFER : null;
     const unit = selectedTroopUnit(tribe);
