@@ -8,7 +8,7 @@ The rally point farm list shows saved animal counts with species icons beneath e
 
 In **Hero**, the slider beside **Sort** prioritizes targets by estimated HP loss when sorting by **Best score**. Targets up to the band's maximum loss rank first, ordered by score, so a higher band also includes lower-loss targets. The maximums are **Safe** 7%, **Balanced** 15%, **Aggressive** 30%, and **Reckless** no limit. In **Troops**, the same slider sets the largest share of troops lost: **Safe** 2.5%, **Balanced** 5%, **Aggressive** 10%, **Reckless** 20%.
 
-**Version 70.59 · JavaScript · Manifest V3**
+**Version 70.60 · JavaScript · Manifest V3**
 
 [Usage guide](../../docs/USAGE.md#oasis-finder) · [Installation](../../README.md#install-in-brave-chrome-or-edge) · [All extensions](../../README.md)
 

@@ -226,6 +226,12 @@ function teamAttack(troopUnits, hero) {
   return { total, cavShare: total > 0 ? cavAtk / total : 0 };
 }
 
+// Units of one type lost: rounded, but any fractional loss costs at least one.
+function unitsLost(count, lossFrac) {
+  const raw = count * lossFrac;
+  return raw > 0 ? Math.max(1, Math.round(raw)) : 0;
+}
+
 function raidExchange(totalAtk, def) {
   const won = totalAtk > def;
   const x = Math.pow(won ? def / totalAtk : totalAtk / def, 1.5);
@@ -252,7 +258,7 @@ function raidOutcome(animals, troopUnits, hero, rewardAnimals = animals) {
     res += ANIMAL_STATS[id].res * killed;
     xp += ANIMAL_STATS[id].xp * killed;
   });
-  const losses = troopUnits.map(({ count }) => Math.round(count * lossFrac));
+  const losses = troopUnits.map(({ count }) => unitsLost(count, lossFrac));
   let lostRes = 0;
   troopUnits.forEach(({ unit }, i) => (lostRes += losses[i] * TROOP_UNIT_COST(unit.cost)));
   const heroHpLoss = heroRaidLoss(hero, lossFrac);
@@ -743,7 +749,7 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
     const { won, lossFrac } = outcomeAt(scale);
     if (!won || !heroOk(lossFrac)) return null;
     let lostCount = 0;
-    team.forEach(({ count }) => (lostCount += Math.round(count * scale * lossFrac)));
+    team.forEach(({ count }) => (lostCount += unitsLost(count * scale, lossFrac)));
     return { lostCount, lossRate: lostCount / (scale * teamSize), lossFrac };
   };
   const plan = (scale, r) => ({ scale, arrival, reserve: arrival.reserve, lossCap, lossRate: r.lossRate, lostCount: r.lostCount });

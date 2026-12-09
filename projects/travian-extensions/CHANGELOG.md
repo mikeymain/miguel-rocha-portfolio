@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.60 — 2026-12-09
+
+- Troop losses: any fractional expected loss counts as at least 1 unit of that type (0.3 lost shows as 1).
+
 ## Best Oasis Finder 70.59 — 2026-12-09
 
 - Risk slider has 4 steps: **Safe**, **Balanced**, **Aggressive**, **Reckless**.
