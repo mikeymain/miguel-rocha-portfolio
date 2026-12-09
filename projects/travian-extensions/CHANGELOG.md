@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.46 — 2026-12-09
+
+- **Village name list** replaces the preview box: the rally point village field gets the browser's own dropdown with your village names and coordinates.
+
 ## Travian QoL 1.8.45 — 2026-12-09
 
 - **Village name preview** lists your villages with coordinates when you click the rally point village field. Typing filters the list; click a village to fill the field.
