@@ -775,15 +775,95 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
   return none;
 }
 
+// Most profitable raid: the size with the highest net resources (observed loot
+// minus troops lost) against the animals expected at arrival, within the risk
+// level's loss limit and the hero HP cap. teamAt(step) gives the team at a size
+// step (1..maxStep); kills rise and losses fall as the team grows, so net is
+// non-decreasing and the smallest step reaching the best net is found by search.
+// Returns null when no size wins within the limits at a profit.
+function profitPlan(oasis, arrival, teamAt, maxStep, hero, risk, maxHp) {
+  const evaluate = (step) => {
+    const team = teamAt(step).filter(({ count }) => count > 0);
+    if (!team.length) return null;
+    const out = raidOutcome(arrival.animals, team, hero, oasis.animals);
+    if (!out?.won) return null;
+    if (hero && maxHp != null && out.heroHpLoss > maxHp) return null;
+    const size = team.reduce((sum, { count }) => sum + count, 0);
+    if (out.lostCount >= size || out.lostCount > Math.max(team.length, risk.lossCap * size)) return null;
+    return { step, team, net: out.res - out.lostRes, lostCount: out.lostCount, lossRate: out.lostCount / size };
+  };
+  // Best reachable net: every observed animal killed, one unit of each type lost.
+  let lootAll = 0;
+  oasis.animals.forEach(({ id, count }) => (lootAll += ANIMAL_STATS[id].res * count));
+  const ceiling = (r) => lootAll - r.team.reduce((sum, { unit }) => sum + TROOP_UNIT_COST(unit.cost), 0);
+  let hi = 1, top = evaluate(1);
+  while (hi < maxStep && !(top && top.net >= ceiling(top))) {
+    hi = Math.min(maxStep, hi * 2);
+    top = evaluate(hi);
+  }
+  if (!top) return null;
+  const target = top.net;
+  let lo = 1;
+  while (lo < hi) {
+    const mid = Math.floor((lo + hi) / 2);
+    const r = evaluate(mid);
+    if (r && r.net >= target) hi = mid;
+    else lo = mid + 1;
+  }
+  const best = evaluate(hi) ?? top;
+  return best.net > 0 ? best : null;
+}
+
+// Rally form slots (troop[t1]..troop[t10]) for a team.
+function rallyTroops(team) {
+  const troops = {};
+  team.forEach(({ unit, count }) => {
+    if (count > 0) troops[((parseInt(unit.id.substring(1)) - 1) % 10) + 1] = count;
+  });
+  return troops;
+}
+
 function minimumScale(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp) {
   return teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp);
 }
 
+// Arrival forecast for a team: march time sets how many animals spawn first.
+function teamArrival(oasis, team, hero, dist, tsLvl) {
+  const trip = teamMarchHours(team, hero, dist, tsLvl) * 60;
+  return arrivalAnimals(oasis, trip, teamAttack(team, hero).cavShare);
+}
+
 function calculateOptimalTroopCount(oasis, unit, smithyLvl, cx, cy, tsLvl, hero, riskLevel, maxHp, maxCount) {
+  const risk = getRiskThresholds(riskLevel);
+  const base = [{ unit, count: 1, smithyLvl }];
+  if (!oasis.animals?.length || !(teamAttack(base, null).total > 0)) return { count: null, reserve: 0, lossCap: risk.lossCap };
   const dist = Math.hypot(torusDelta(oasis.x, cx), torusDelta(oasis.y, cy));
-  const fit = teamSizing(oasis, [{ unit, count: 1, smithyLvl }], hero, getRiskThresholds(riskLevel),
-    dist, tsLvl, maxHp, maxCount > 0 ? maxCount : MAX_TEAM_SCALE);
-  return { ...fit, count: fit?.scale ?? null, reserve: fit?.reserve ?? 0 };
+  // No troop budget: net keeps rising with size, so send the smallest raid
+  // within the loss limit instead.
+  if (!(maxCount > 0)) {
+    const fit = teamSizing(oasis, base, hero, risk, dist, tsLvl, maxHp);
+    return { ...fit, count: fit?.scale ?? null, reserve: fit?.reserve ?? 0, lossCap: risk.lossCap };
+  }
+  const arrival = teamArrival(oasis, base, hero, dist, tsLvl);
+  const best = profitPlan(oasis, arrival, (n) => [{ unit, count: n, smithyLvl }],
+    maxCount, hero, risk, maxHp);
+  return {
+    count: best?.step ?? null, scale: best?.step ?? null, net: best?.net,
+    lossRate: best?.lossRate, lostCount: best?.lostCount,
+    arrival, reserve: arrival.reserve, lossCap: risk.lossCap,
+  };
+}
+
+// Entered counts are the budget: the most profitable share of them, scaled
+// evenly across unit types.
+function bestEnteredTeam(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp) {
+  const team = troopUnits.filter(({ count }) => count > 0);
+  if (!team.length || !oasis.animals?.length) return null;
+  const total = team.reduce((sum, { count }) => sum + count, 0);
+  const arrival = teamArrival(oasis, team, hero, dist, tsLvl);
+  const best = profitPlan(oasis, arrival,
+    (step) => team.map((u) => ({ ...u, count: Math.round((u.count * step) / total) })), total, hero, risk, maxHp);
+  return best ? { ...best, arrival } : null;
 }
 
 // Range attributes and text shared by troop rows: now – worst case.
@@ -891,6 +971,7 @@ function renderTroopTabPreview(
       oasis, [{ unit: previewUnit, count: plan.count, smithyLvl: previewSmithyLvl }],
       cx, cy, tsLvl, hero, plan.arrival,
     );
+    if (!metrics || metrics.netRes <= 0) return;
     list.push({ ...oasis, ...metrics, minCount: plan.count, lossCap: plan.lossCap });
   });
 
@@ -1035,18 +1116,15 @@ function renderTroopTab() {
   source.forEach((o) => {
     const dist = Math.hypot(torusDelta(o.x, cx), torusDelta(o.y, cy));
     if (dist > radius) return;
-    const fit = minimumScale(o, troopUnits, hero, risk, dist, tsLvl, maxHp);
-    const m = calculateTroopMetrics(o, troopUnits, cx, cy, tsLvl, hero, fit?.arrival);
-    if (!m) return;
-    if (hero && m.heroHpLoss > maxHp) return;
-    list.push({ ...o, ...m, scale: fit?.scale ?? null, lossCap: fit?.lossCap });
+    const best = bestEnteredTeam(o, troopUnits, hero, risk, dist, tsLvl, maxHp);
+    if (!best) return;
+    const m = calculateTroopMetrics(o, best.team, cx, cy, tsLvl, hero, best.arrival);
+    if (!m || m.netRes <= 0) return;
+    list.push({ ...o, ...m, sendTeam: best.team, lossCap: risk.lossCap });
   });
 
   list.sort((a, b) => {
     if (sortMode !== "dist") {
-      const fitsA = a.scale === 1;
-      const fitsB = b.scale === 1;
-      if (fitsA !== fitsB) return fitsA ? -1 : 1;
       if (a.netRes < 0 && b.netRes >= 0) return 1;
       if (b.netRes < 0 && a.netRes >= 0) return -1;
     }
@@ -1087,12 +1165,8 @@ function renderTroopTab() {
 
     const lossHTML = troopEstimateHTML(o);
     const safety = troopHeroHpHTML(o) + lossHTML;
-    const left = o.remaining ? escapeHTML(String(o.remaining)) + " left · " : "";
-    const fitHTML =
-      o.scale === 1
-        ? `<span class="_vphp-ok">${left}Fits</span>`
-        : `<span class="_vphp-high" title="Copies of this team needed within the loss limit">${left}${o.scale ? "×" + escapeHTML(String(o.scale)) : "Too few"}</span>`;
-    const meta = _metaHTML(o, safety + fitHTML);
+    const left = o.remaining ? `<span title="Animals expected to survive">${escapeHTML(String(o.remaining))} left</span>` : "";
+    const meta = _metaHTML(o, safety + left);
     const stats = troopRangeStats(o);
 
     html += _resultRowHTML({
@@ -1102,7 +1176,8 @@ function renderTroopTab() {
       meta,
       score: escapeHTML(String(o.oasisXP)),
       rallyHref: `/build.php?gid=16&tt=2&eventType=4&targetMapId=${targetMapId}${didParam}`,
-      rallyLabel: "Send",
+      rallyAttrs: ` data-team="${escapeHTML(JSON.stringify(rallyTroops(o.sendTeam)))}"`,
+      rallyLabel: `Send ${escapeHTML(String(o.sendTeam.reduce((n, { count }) => n + count, 0)))}`,
       chips: _garrisonChips(o.animals),
       stats,
     });
@@ -1110,17 +1185,12 @@ function renderTroopTab() {
 
   container.innerHTML = html;
 
-  const troops = {};
-  troopUnits.forEach(({ unit, count }) => {
-    const slot = ((parseInt(unit.id.substring(1)) - 1) % 10) + 1;
-    troops[slot] = count;
-  });
   const isHeroEnabled = document.getElementById("_vptroop-hero")?.checked;
 
   container.querySelectorAll("._vprally-go").forEach((a) => {
     a.addEventListener("click", () => {
       const payload = {
-        troops,
+        troops: JSON.parse(a.dataset.team || "{}"),
         ts: Date.now(),
       };
       if (isHeroEnabled) {

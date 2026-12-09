@@ -1,5 +1,11 @@
 # Changelog
 
+## Best Oasis Finder 70.63 — 2026-12-09
+
+- Troops: entered counts are a budget; each target sends the share with the highest net resources, and **Send n** fills that amount.
+- With **Max troops** set and no counts entered, the count is the most profitable size up to that cap; with no cap, the smallest raid within the loss limit.
+- Targets that cannot make a profit are hidden; the map dialog shows **Not profitable** instead of a negative net.
+
 ## Best Oasis Finder 70.62 — 2026-12-09
 
 - Troops: **Units** (unit choice, max troops and unit counts) collapses; the open state is remembered.
