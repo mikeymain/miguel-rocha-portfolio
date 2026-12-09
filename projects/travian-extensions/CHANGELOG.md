@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.49 — 2026-12-09
+
+- Farm list **Start** now sends raids in the displayed order (bag %, bounty or enabled-first sort). The first Start after updating goes out in the game's order while the extension learns the request; every later Start follows the sort.
+
 ## Best Oasis Finder 70.68 — 2026-12-09
 
 - Units needed and the single-unit troop list are capped at the village's own total of the unit, home and away. **Fetch Troops** reads it from the villages troop overview (Travian Plus). **Max troops** still lowers the cap.
