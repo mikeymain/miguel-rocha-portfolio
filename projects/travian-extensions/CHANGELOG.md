@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.45 — 2026-12-09
+
+- **Village name preview** lists your villages with coordinates when you click the rally point village field. Typing filters the list; click a village to fill the field.
+
 ## Travian QoL 1.8.44 — 2026-12-09
 
 - Counter-attack arrival and oasis history dates show day/month.
