@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.69 — 2026-12-09
+
+- Troops risk label shortened to the level name and loss weight (for example `Reckless ×1`) so it no longer clips.
+
 ## Travian QoL 1.8.53 — 2026-12-09
 
 - NPC split panel starts collapsed; a toggle button in the NPC dialog shows or hides it.

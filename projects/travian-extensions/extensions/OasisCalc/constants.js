@@ -516,7 +516,7 @@ function getRiskThresholds(level, forTroops = true) {
 	const lossWeight = [3, 2, 1.5, 1][step];
 	const name = ["Safe", "Balanced", "Aggressive", "Reckless"][step];
 	return {
-		label: forTroops ? `${name} · losses ×${lossWeight}` : name,
+		label: forTroops ? `${name} ×${lossWeight}` : name,
 		lossWeight,
 		maxTotal: step === 0,
 		hp: [15, 30, 50, 70][step],
