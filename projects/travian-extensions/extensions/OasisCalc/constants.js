@@ -509,7 +509,7 @@ const RISK_LEVELS = 4;
 const DEFAULT_RISK_LEVEL = 2;
 function getRiskThresholds(level, forTroops = true) {
 	const step = Number.isInteger(level) && level >= 1 && level <= RISK_LEVELS ? level - 1 : DEFAULT_RISK_LEVEL - 1;
-	const lossCap = [0.025, 0.05, 0.1, 0.2][step];
+	const lossCap = [0.01, 0.025, 0.05, 0.1][step];
 	const name = ["Safe", "Balanced", "Aggressive", "Reckless"][step];
 	return {
 		label: forTroops ? `${name} · ≤${lossCap * 100}% lost` : name,

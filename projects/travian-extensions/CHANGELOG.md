@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.66 — 2026-12-09
+
+- Troop loss limits are now Safe 1%, Balanced 2.5%, Aggressive 5%, Reckless 10%.
+
 ## Best Oasis Finder 70.65 — 2026-12-09
 
 - Troops with no budget: the count is the one with the most net resources per troop, never below the smallest raid within the loss limit. Reckless no longer hides every target.
