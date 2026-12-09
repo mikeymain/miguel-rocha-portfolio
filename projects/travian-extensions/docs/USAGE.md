@@ -45,7 +45,7 @@ Select **Def** in the Target header to see the defence score and sort weakest fi
 1. Open the map, select the origin village, and set the radius.
 2. Select **Discovery** and pan the map to collect oasis data. Use **Update** to refresh known targets. The coverage meter shows observed areas.
 3. In **Hero**, click **Fetch** and check health, Tournament Square level, and map bonus under **Adjust**. In **Troops**, fetch or enter counts and smithy levels; set hero inclusion, **Unit**, and troop cap.
-4. Use the slider beside **Sort** to set risk tolerance in **Hero** or loss tolerance in **Troops**. Choose **Best score**, **Net resources**, **Res / minute**, **Distance**, or **Res / HP**. Net resources includes modeled troop losses.
+4. Use the slider beside **Sort** to set risk tolerance in **Hero** or loss weight in **Troops**. Choose **Best score**, **Net resources**, **Res / minute**, **Distance**, or **Res / HP**. Net resources includes modeled troop losses.
 
 **Hero risk tolerance.** With **Best score**, targets up to the selected maximum estimated HP loss rank first, ordered by score, so a higher band also includes lower-loss targets. The maximums are **Safe** 7%, **Balanced** 15%, **Aggressive** 30%, and **Reckless** no limit. When spawns are expected before arrival, res, XP, HP and res/HP show a range from the animals seen now to the worst case. Targets outside the band stay in the results if they meet the hero health limit.
 5. Check observation age and current garrison before raiding. Coordinates open the map; **Send** opens a prefilled rally-point page. Sending the raid requires confirmation in the game.
