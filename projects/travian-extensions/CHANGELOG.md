@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.61 — 2026-12-09
+
+- Troop loss limit always accepts 1 lost unit of each type sent, so small raids are no longer inflated to keep the share under the limit. At least one unit must survive.
+
 ## Best Oasis Finder 70.60 — 2026-12-09
 
 - Troop losses: any fractional expected loss counts as at least 1 unit of that type (0.3 lost shows as 1).

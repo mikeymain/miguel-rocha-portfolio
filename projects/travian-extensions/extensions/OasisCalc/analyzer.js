@@ -726,11 +726,14 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
     return raidExchange(total, infDefense + (cavDefense - infDefense) * cavShare);
   };
   const heroOk = (lossFrac) => !hero || maxHp == null || heroRaidLoss(hero, lossFrac) <= maxHp;
-  // Loss share only falls as the team grows, so the first size that fits is found
-  // by doubling then bisecting; whole-unit rounding is checked afterwards.
+  // Units that may be lost at a size: the risk share, but always one of each
+  // unit type sent, since any loss costs at least one unit (unitsLost).
+  const allowedAt = (scale) => Math.max(team.length, lossCap * scale * teamSize);
+  // Expected losses only fall as the team grows, so the first size that fits is
+  // found by doubling then bisecting; whole-unit rounding is checked afterwards.
   const fits = (scale) => {
     const { won, lossFrac } = outcomeAt(scale);
-    return won && lossFrac <= lossCap && heroOk(lossFrac);
+    return won && lossFrac * scale * teamSize <= allowedAt(scale) && heroOk(lossFrac);
   };
   const none = { scale: null, arrival, reserve: arrival.reserve, lossCap };
   let lo = 1, hi = 1;
@@ -753,18 +756,20 @@ function teamSizing(oasis, troopUnits, hero, risk, dist, tsLvl, maxHp, maxScale 
     return { lostCount, lossRate: lostCount / (scale * teamSize), lossFrac };
   };
   const plan = (scale, r) => ({ scale, arrival, reserve: arrival.reserve, lossCap, lossRate: r.lossRate, lostCount: r.lostCount });
+  // At least one unit must survive to bring the loot home.
+  const roundedFits = (scale, r) => r.lostCount <= allowedAt(scale) && r.lostCount < scale * teamSize;
   // Losses that round down can let a slightly smaller raid fit; stop once the
-  // excess over the limit is a whole unit or more.
+  // excess over the allowance is a whole unit or more.
   let best = null;
   for (let scale = lo - 1; scale >= 1; scale--) {
     const r = roundedAt(scale);
-    if (!r || scale * (r.lossFrac - lossCap) >= 1) break;
-    if (r.lossRate <= lossCap) best = plan(scale, r);
+    if (!r || r.lossFrac * scale * teamSize - allowedAt(scale) >= 1) break;
+    if (roundedFits(scale, r)) best = plan(scale, r);
   }
   if (best) return best;
   for (let scale = lo; scale <= Math.min(limit, lo + ROUNDING_STEPS); scale++) {
     const r = roundedAt(scale);
-    if (r && r.lossRate <= lossCap) return plan(scale, r);
+    if (r && roundedFits(scale, r)) return plan(scale, r);
   }
   return none;
 }
