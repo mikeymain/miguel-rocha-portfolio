@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.64 — 2026-12-09
+
+- Ranges read "23 to 25" instead of using a dash.
+
 ## Best Oasis Finder 70.63 — 2026-12-09
 
 - Troops: entered counts are a budget; each target sends the share with the highest net resources, and **Send n** fills that amount.
