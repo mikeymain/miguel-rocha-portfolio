@@ -319,6 +319,8 @@ function saveSettings() {
 
   const heroCheck = document.getElementById("_vptroop-hero");
   if (heroCheck) settings["_vptroop-hero"] = heroCheck.checked;
+  const unitsBox = document.getElementById("_vpunits-box");
+  if (unitsBox) settings["_vpunits-open"] = unitsBox.open;
   settings["_vpescort-enabled"] = document.getElementById("_vpescort-enabled")?.checked || false;
   settings["_vpescort-unit"] = document.getElementById("_vpescort-unit")?.value || "default";
 
@@ -393,6 +395,8 @@ function loadSettings() {
     const heroCheck = document.getElementById("_vptroop-hero");
     if (heroCheck && settings["_vptroop-hero"] !== undefined)
       heroCheck.checked = settings["_vptroop-hero"];
+    const unitsBox = document.getElementById("_vpunits-box");
+    if (unitsBox && settings["_vpunits-open"] !== undefined) unitsBox.open = !!settings["_vpunits-open"];
     const escortCheck = document.getElementById("_vpescort-enabled");
     if (escortCheck) escortCheck.checked = !!settings["_vpescort-enabled"];
 

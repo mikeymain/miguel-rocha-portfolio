@@ -1,5 +1,10 @@
 # Changelog
 
+## Best Oasis Finder 70.62 — 2026-12-09
+
+- Troops: **Units** (unit choice, max troops and unit counts) collapses; the open state is remembered.
+- Ranges with a negative end use a spaced dash (-8,095 – -1,235).
+
 ## Travian QoL 1.8.48 — 2026-12-09
 
 - **Raid fill** averages only the last 20 raids per target, so recent loot counts. The tooltip shows how many raids the average uses.

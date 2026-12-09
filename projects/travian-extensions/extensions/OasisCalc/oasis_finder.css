@@ -641,6 +641,18 @@
   color: #7a818b;
 }
 
+._vpunits-summary {
+  cursor: pointer;
+  padding: 2px 13px 8px;
+  font-size: 10px;
+  color: #8b929c;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  user-select: none;
+}
+._vpunits-summary:hover {
+  color: #cfd3d8;
+}
 ._vptroop-extra {
   display: flex;
   align-items: center;

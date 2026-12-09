@@ -186,7 +186,8 @@ function resPerHpOf({ res, hpLoss }) {
 // "a" when both ends match, else "low–high"; `fmt` formats each number.
 function rangeText(a, b, fmt = String) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
-  return lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi)}`;
+  if (lo === hi) return fmt(lo);
+  return lo < 0 ? `${fmt(lo)} – ${fmt(hi)}` : `${fmt(lo)}–${fmt(hi)}`;
 }
 
 const _serverSpeed = (() => {
@@ -798,7 +799,8 @@ function troopRangeStats(o) {
 function troopRangeValue(o) {
   const fmt = (n) => (n >= 0 ? "+" : "") + n.toLocaleString();
   const lo = Math.min(o.now.netRes, o.netRes), hi = Math.max(o.now.netRes, o.netRes);
-  return escapeHTML(lo === hi ? fmt(lo) : `${fmt(lo)}–${fmt(hi).replace(/^\+/, "")}`);
+  if (lo === hi) return escapeHTML(fmt(lo));
+  return escapeHTML(lo < 0 ? `${fmt(lo)} – ${fmt(hi)}` : `${fmt(lo)}–${fmt(hi).replace(/^\+/, "")}`);
 }
 function troopHeroHpHTML(o) {
   if (o.heroHpLoss == null) return "";

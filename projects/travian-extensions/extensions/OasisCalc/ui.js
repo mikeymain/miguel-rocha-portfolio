@@ -242,6 +242,11 @@ function buildUnitGrid() {
   const grid = document.getElementById("_vpunit-grid");
 
   const fetchBtn = document.getElementById("_vpfetch-troops");
+  const unitsBox = document.getElementById("_vpunits-box");
+  if (unitsBox && !unitsBox.dataset.bound) {
+    unitsBox.dataset.bound = "1";
+    unitsBox.addEventListener("toggle", () => saveSettings());
+  }
   const clearBtn = document.getElementById("_vpclear-troops");
 
   if (!tribeId || !TROOP_DATA[tribeId]) {
@@ -656,6 +661,8 @@ function createUI() {
                     <button id="_vpfetch-troops" class="_vpbtn-mini" style="display:none" title="Read troop counts and smithy levels from this village">Fetch Troops</button>
                     <button id="_vpclear-troops" class="_vpbtn-mini _vpbtn-mini-dim" style="display:none">None</button>
                 </div>
+                <details id="_vpunits-box" class="_vpunits-box" open>
+                <summary class="_vpunits-summary">Units</summary>
                 <div class="_vptroop-extra" id="_vppreview-unit-row" style="display:none">
                     <label for="_vppreview-unit">Unit</label>
                     <select id="_vppreview-unit" class="_vpselect-sm">
@@ -667,6 +674,7 @@ function createUI() {
                     <div class="_vpstepper _vpstepper-box"><button type="button" class="_vpstep-btn _vpstep-down" data-target="_vpmax-troops" data-dir="-50">−</button><input type="number" id="_vpmax-troops" value="0" min="0" step="50" class="_vpnum" title="Cap troops sent in preview (0 = no cap)"><button type="button" class="_vpstep-btn _vpstep-up" data-target="_vpmax-troops" data-dir="50">+</button></div>
                 </div>
                 <div id="_vpunit-grid" class="_vpunit-grid"></div>
+                </details>
             </div>
 
             <div class="_vpcov-section">
