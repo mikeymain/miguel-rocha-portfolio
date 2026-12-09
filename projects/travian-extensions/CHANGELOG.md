@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.42 — 2026-12-09
+
+- New **Village name preview** (Tools): while the rally point village field has focus, the full village name shows under it.
+
 ## Best Oasis Finder 70.58 — 2026-12-09
 
 - Fix: **Send** prefill did nothing because Travian redirects the rally point link to `/building?id=16`. The rally page is now recognised by its troop fields, waits for them to render, and uses the latest Send (within 2 minutes) when the redirect drops the target.

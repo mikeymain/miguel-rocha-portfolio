@@ -6,7 +6,7 @@
 	},
 	"manifest_version": 3,
 	"name": "Travian QoL",
-	"version": "1.8.41",
+	"version": "1.8.42",
 	"description": "Collection of small quality-of-life tweaks for Travian. Each feature is independently toggleable.",
 	"permissions": ["storage", "contextMenus", "webRequest"],
 	"host_permissions": [
@@ -90,6 +90,7 @@
 				"features/npc-split/data.js",
 				"features/npc-split/core.js",
 				"features/npc-split/index.js",
+				"features/village-name-preview/index.js",
 				"features/auction-house/core.js",
 				"features/auction-house/store-mine.js",
 				"features/auction-house/store.js",
