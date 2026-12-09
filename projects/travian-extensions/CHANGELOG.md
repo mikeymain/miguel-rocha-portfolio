@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.48 — 2026-12-09
+
+- **Raid fill** averages only the last 20 raids per target, so recent loot counts. The tooltip shows how many raids the average uses.
+
 ## Best Oasis Finder 70.61 — 2026-12-09
 
 - Troop loss limit always accepts 1 lost unit of each type sent, so small raids are no longer inflated to keep the share under the limit. At least one unit must survive.
