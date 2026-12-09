@@ -1,5 +1,10 @@
 # Changelog
 
+## Best Oasis Finder 70.65 — 2026-12-09
+
+- Troops with no budget: the count is the one with the most net resources per troop, never below the smallest raid within the loss limit. Reckless no longer hides every target.
+- When no target is profitable, the list says so instead of staying empty.
+
 ## Best Oasis Finder 70.64 — 2026-12-09
 
 - Ranges read "23 to 25" instead of using a dash.
