@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.50 — 2026-12-09
+
+- Auction prices are grouped by weapons, armor pieces, offhand and consumables.
+
 ## Travian QoL 1.8.49 — 2026-12-09
 
 - Farm list **Start** now sends raids in the displayed order (bag %, bounty or enabled-first sort). The first Start after updating goes out in the game's order while the extension learns the request; every later Start follows the sort.
