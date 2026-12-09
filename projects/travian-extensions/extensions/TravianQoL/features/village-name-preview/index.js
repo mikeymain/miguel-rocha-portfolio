@@ -52,9 +52,27 @@
 		el.style.display = 'block';
 	}
 
+	const COORD_SELECTOR = 'input[name="x"], input[name$="[x]"], #xCoordInput, input.coordinateX';
+	const LABEL_RE = /village/i;
+
+	// The field's markup differs between game versions, so match it by name,
+	// by sitting in the same box as the X/Y inputs, or by a "Village" label.
+	function isVillageField(el) {
+		if (!(el instanceof HTMLInputElement)) return false;
+		if (el.type && el.type !== 'text' && el.type !== 'search') return false;
+		if (el.matches(COORD_SELECTOR) || /^(y|.*\[y\])$/.test(el.name)) return false;
+		if (el.matches(FIELD_SELECTOR)) return true;
+		const label = (el.id && document.querySelector(`label[for="${CSS.escape(el.id)}"]`))
+			|| el.closest('label')
+			|| el.previousElementSibling;
+		if (label && LABEL_RE.test(label.textContent || '')) return true;
+		const box = el.parentElement?.parentElement;
+		return !!(box && box.querySelector(COORD_SELECTOR));
+	}
+
 	function onFocusIn(e) {
 		const target = e.target;
-		if (!(target instanceof HTMLInputElement) || !target.matches(FIELD_SELECTOR)) return;
+		if (!isVillageField(target)) return;
 		field = target;
 		render();
 	}

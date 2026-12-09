@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.43 — 2026-12-09
+
+- **Village name preview** finds the rally point village field by its X/Y neighbours or its "Village" label, so it works on pages where the field has a different name.
+
 ## Travian QoL 1.8.42 — 2026-12-09
 
 - New **Village name preview** (Tools): while the rally point village field has focus, the full village name shows under it.
