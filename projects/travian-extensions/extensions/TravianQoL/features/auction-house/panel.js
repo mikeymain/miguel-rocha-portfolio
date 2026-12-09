@@ -55,7 +55,9 @@
   function itemCategory(name) {
     const item = name.toLowerCase();
     if (/club|hatchet|axe|sword|mace|lance|spear|staff|bow|crossbow|hammer|dagger/.test(item)) return 'Weapons';
-    if (/helmet|helm|boot|shoe|armor|armour|breastplate|chainmail/.test(item)) return 'Armor pieces';
+    if (/helmet|helm/.test(item)) return 'Helmet';
+    if (/boot|shoe/.test(item)) return 'Boots';
+    if (/armor|armour|breastplate|chainmail|cuirass|tunic/.test(item)) return 'Chest';
     if (/bucket|shield|offhand/.test(item)) return 'Offhand';
     if (/book|cage|ointment|bandage|scroll|tablet/.test(item)) return 'Consumables';
     return 'Other';
@@ -71,7 +73,7 @@
       const category = itemCategory(st.name);
       return { category, row: [label, ...stackCells(s)], name: st.name, qty: st.qty || 0 };
     }).sort((a, b) => {
-      const order = ['Weapons', 'Armor pieces', 'Offhand', 'Consumables', 'Other'];
+      const order = ['Weapons', 'Helmet', 'Chest', 'Boots', 'Offhand', 'Consumables', 'Other'];
       return order.indexOf(a.category) - order.indexOf(b.category) || a.name.localeCompare(b.name) || a.qty - b.qty;
     })
       .map(({ row }) => row);

@@ -1,8 +1,8 @@
 # Changelog
 
-## Travian QoL 1.8.50 — 2026-12-09
+## Travian QoL 1.8.51 — 2026-12-09
 
-- Auction prices are grouped by weapons, armor pieces, offhand and consumables.
+- Auction prices are grouped by weapons, helmet, chest, boots, offhand and consumables.
 
 ## Travian QoL 1.8.49 — 2026-12-09
 
