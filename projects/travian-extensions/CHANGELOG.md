@@ -1,6 +1,10 @@
 # Changelog
 
-## Travian QoL 1.8.51 — 2026-12-09
+## Travian QoL 1.8.53 — 2026-12-09
+
+- NPC split panel starts collapsed; a toggle button in the NPC dialog shows or hides it.
+
+## Travian QoL 1.8.52 — 2026-12-09
 
 - Auction prices are grouped by weapons, helmet, chest, boots, offhand and consumables.
 
