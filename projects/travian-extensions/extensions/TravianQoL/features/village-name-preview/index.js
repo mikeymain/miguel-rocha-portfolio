@@ -32,9 +32,28 @@
 		return !!(group && group.querySelector(COORD_SELECTOR));
 	}
 
+	const toInt = (text) => parseInt((text || '').replace(/[‪-‮‎‏]/g, '').replace(/[−‒–]/g, '-').replace(/[^\d-]/g, ''), 10);
+
+	// The village you are in is the sidebar entry marked active.
+	function activeVillage() {
+		const entry = document.querySelector('#sidebarBoxVillagelist .listEntry.active, .villageList .listEntry.active');
+		if (!entry) return null;
+		const name = ((entry.querySelector('.name') || entry).innerText || '').trim().split('\n')[0].trim();
+		const x = toInt(entry.querySelector('.coordinateX')?.innerText);
+		const y = toInt(entry.querySelector('.coordinateY')?.innerText);
+		return { name, x, y };
+	}
+
+	function isActive(v, active) {
+		if (!active) return false;
+		if (Number.isFinite(active.x) && Number.isFinite(active.y)) return v.x === active.x && v.y === active.y;
+		return v.name === active.name;
+	}
+
 	function fillList() {
 		if (!list) return;
-		list.replaceChildren(...villages.map((v) => {
+		const active = activeVillage();
+		list.replaceChildren(...villages.filter((v) => !isActive(v, active)).map((v) => {
 			const option = document.createElement('option');
 			option.value = v.name;
 			option.label = `(${v.x}|${v.y})`;
@@ -69,6 +88,7 @@
 		if (!isVillageField(e.target)) return;
 		field = e.target;
 		ensureList();
+		fillList();
 		field.setAttribute('list', LIST_ID);
 	}
 
