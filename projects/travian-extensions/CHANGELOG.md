@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.54 — 2026-12-10
+
+- Start all farm lists sends every list's raids in the bag % / bounty sort order, like the single-list Start button. If a startable list is collapsed, the game sends natively.
+
 ## Best Oasis Finder 70.69 — 2026-12-09
 
 - Troops risk label shortened to the level name and loss weight (for example `Reckless ×1`) so it no longer clips.
