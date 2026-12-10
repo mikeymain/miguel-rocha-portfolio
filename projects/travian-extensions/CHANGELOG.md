@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.70 — 2026-12-10
+
+- Hero **Send** fills the hero on the rally point when its field renders or enables after the unit fields.
+
 ## Travian QoL 1.8.54 — 2026-12-10
 
 - Start all farm lists sends every list's raids in the bag % / bounty sort order, like the single-list Start button. If a startable list is collapsed, the game sends natively.
