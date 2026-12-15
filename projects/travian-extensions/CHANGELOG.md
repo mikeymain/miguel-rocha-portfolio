@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.12 — 2026-12-15
+
+- Disabled green buttons (for example Contribute in alliance bonuses) use a muted dark-theme colour and no longer light up on hover.
+
 ## Travian QoL 1.8.55 — 2026-12-15
 
 - Raid fill averages the last 25 raids per target (was 20).
