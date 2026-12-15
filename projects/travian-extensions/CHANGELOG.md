@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.10 — 2026-12-15
+
+- Palace and residence Loyalty tab: the **village** column header is readable (light text on the header colour).
+
 ## Best Oasis Finder 70.70 — 2026-12-10
 
 - Hero **Send** fills the hero on the rally point when its field renders or enables after the unit fields.
