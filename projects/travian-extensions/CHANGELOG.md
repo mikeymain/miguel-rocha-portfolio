@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.55 — 2026-12-15
+
+- Raid fill averages the last 25 raids per target (was 20).
+
 ## Travian Dark Mode 2.7.11 — 2026-12-15
 
 - Statistics: your own highlighted row in the alliance ranking is readable (dark row colour instead of the game's light green).
