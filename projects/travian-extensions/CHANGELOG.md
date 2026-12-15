@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.14 — 2026-12-15
+
+- Alliance bonuses: disabled Contribute x3 also lightens on hover, the same as when a category is selected.
+
 ## Travian Dark Mode 2.7.13 — 2026-12-15
 
 - Alliance bonuses: Contribute and Contribute x3 always look active (gold and purple), even when disabled.
