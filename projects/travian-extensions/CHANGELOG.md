@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.11 — 2026-12-15
+
+- Statistics: your own highlighted row in the alliance ranking is readable (dark row colour instead of the game's light green).
+
 ## Travian Dark Mode 2.7.10 — 2026-12-15
 
 - Palace and residence Loyalty tab: the **village** column header is readable (light text on the header colour).
