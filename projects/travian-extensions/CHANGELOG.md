@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.59 — 2026-12-15
+
+- Map button: opens the map at zoom level 3.
+
 ## Travian QoL 1.8.58 — 2026-12-15
 
 - Village name list: no longer added on the marketplace, where the game has its own autocomplete. Picking a village there takes one click again.
