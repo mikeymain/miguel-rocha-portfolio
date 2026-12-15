@@ -19,8 +19,15 @@
 
 	// The field's markup differs between game versions, so match it by name,
 	// by sitting in the same box as the X/Y inputs, or by a "Village" label.
+	// The marketplace has its own village autocomplete. A second (datalist)
+	// dropdown there makes a pick take two clicks, so leave it alone.
+	function isMarketplace() {
+		return /[?&]gid=17\b/.test(location.search) || !!document.querySelector('#build.gid17');
+	}
+
 	function isVillageField(el) {
 		if (!(el instanceof HTMLInputElement)) return false;
+		if (isMarketplace()) return false;
 		if (el.type && el.type !== 'text' && el.type !== 'search') return false;
 		if (el.matches(COORD_SELECTOR) || /^(y|.*\[y\])$/.test(el.name)) return false;
 		if (el.matches(FIELD_SELECTOR)) return true;
