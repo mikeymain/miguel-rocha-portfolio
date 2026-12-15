@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.15 — 2026-12-15
+
+- Player profile: village table uses dark rows and light text again.
+
 ## Travian QoL 1.8.59 — 2026-12-15
 
 - Map button: opens the map at zoom level 3.
