@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.8.56 — 2026-12-15
+
+- Oasis history: shows only the last 10 raids per oasis. Totals, species, raid count and bag fill count those 10 raids.
+
 ## Travian Dark Mode 2.7.14 — 2026-12-15
 
 - Alliance bonuses: disabled Contribute x3 also lightens on hover, the same as when a category is selected.
