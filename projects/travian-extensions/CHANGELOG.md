@@ -1,5 +1,9 @@
 # Changelog
 
+## Best Oasis Finder 70.71 — 2026-12-15
+
+- Hero **Send** sets the hero and unit amounts again for 10 seconds when the rally point form clears them. Amounts you type are left alone.
+
 ## Travian Dark Mode 2.7.15 — 2026-12-15
 
 - Player profile: village table uses dark rows and light text again.
