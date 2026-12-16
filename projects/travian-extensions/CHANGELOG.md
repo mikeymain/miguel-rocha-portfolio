@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.8 — 2026-12-16
+
+- NPC split: when collapsed, the **NPC split** button now sits in the row of the game's **Distribute remaining resources** button, on the left. The 1.9.7 fix measured the dialog while it was still opening and missed.
+
 ## Oasis Finder 70.73 — 2026-12-16
 
 - **Max troops** in the Troops tab is now kept after a page reload instead of returning to 0.
