@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.23 — 2026-12-16
+
+- **Open Unread** on the reports page now sits directly left of **Delete all reports**. Delete all reports keeps its position.
+
 ## Travian Dark Mode 2.7.18 — 2026-12-16
 
 - Icon filter buttons (report type filters) are dark instead of bright green and yellow. Active filters have a green edge.
