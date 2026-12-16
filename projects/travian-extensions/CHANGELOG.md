@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.76 — 2026-12-16
+
+- Database type filter shows only oases whose every bonus is that resource. Crop no longer lists lumber, clay or iron + crop oases.
+
 ## Travian QoL 1.9.15 — 2026-12-16
 
 - Reports: attacks and raids on players with your hero show **Hero XP** (the defender's supply lost) and **Hero health** lost in the statistics table, as oasis reports already did.
