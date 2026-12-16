@@ -1,5 +1,15 @@
 # Changelog
 
+## Travian QoL 1.9.3 — 2026-12-16
+
+- Oasis history: the Raids column and total show every stored raid. Animals and bag fill still cover the last 10 raids.
+
+## Travian QoL 1.9.0 — 2026-12-15
+
+- The Travian NPC Calculator is now part of Travian QoL as **NPC calculator** (Resources group). The standalone extension is retired: remove it after updating QoL. Its saved tribe cache is rebuilt.
+- FNPC moved with it as **FNPC time**. It no longer counts raid bounty or reads the rally point: it counts production, incoming merchants and animal kill rewards (animals killed by the active village in the past 3 hours × 160, per hour).
+- Animal kill scraping records the attacking village of each oasis report. Kills read before 1.9.0 are not counted in FNPC.
+
 ## Best Oasis Finder 70.71 — 2026-12-15
 
 - Hero **Send** sets the hero and unit amounts again for 10 seconds when the rally point form clears them. Amounts you type are left alone.

@@ -21,6 +21,7 @@
 	/**
 	 * History for one server: totals over all oases and one entry per oasis
 	 * with its last RAIDS_KEPT raids newest first, most recently raided oasis first.
+	 * Raid counts cover every stored raid; animals and bag fill cover the last RAIDS_KEPT.
 	 */
 	function buildHistory(kills, fills, targets, host) {
 		const oases = Object.entries(kills || {})
@@ -40,6 +41,7 @@
 					x: t.x ?? e.x ?? null,
 					y: t.y ?? e.y ?? null,
 					raids,
+					raidCount: e.kills.length,
 					n,
 					total: total(n),
 					fill: known.length ? known.reduce((s, f) => s + f, 0) / known.length : null,
@@ -48,7 +50,7 @@
 			})
 			.sort((a, b) => b.lastAt - a.lastAt);
 		const n = sumKills(oases.map((o) => ({ n: o.n })));
-		return { raids: oases.reduce((s, o) => s + o.raids.length, 0), n, total: total(n), oases };
+		return { raids: oases.reduce((s, o) => s + o.raidCount, 0), n, total: total(n), oases };
 	}
 
 	const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
@@ -123,7 +125,7 @@
 			});
 			tr.append(
 				cell,
-				td(o.raids.length.toLocaleString(), 'ft__num'),
+				td(o.raidCount.toLocaleString(), 'ft__num'),
 				td(o.total.toLocaleString(), 'ft__num'),
 				td(breakdown(o.n)),
 				td(pct(o.fill), 'ft__num'),
