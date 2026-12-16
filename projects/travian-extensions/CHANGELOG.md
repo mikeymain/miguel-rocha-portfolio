@@ -77,6 +77,7 @@
 
 - Clicking **Start** or **Start all** on the Farm List page restarts this server's Farm List timers. No need to click the timer card.
 - While a list is not due, its **Start** button shows the time left instead of its label. **Start all** shows the Farm List timer.
+- Fix: the countdown is drawn above the game's button face, so it is visible.
 
 ## Travian QoL 1.9.5 — 2026-12-16
 
