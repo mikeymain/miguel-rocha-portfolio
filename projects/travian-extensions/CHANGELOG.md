@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.21 — 2026-12-16
+
+- New **Combat simulator Clear all**: a **Clear all** button next to **Play as defender** in the rally point combat simulator empties every unit count, attacker and defender. Hero, buildings and village stay as they are.
+
 ## Oasis Finder 70.78 — 2026-12-16
 
 - Fix: on the farm list, the oasis bonus icon no longer covers its percentage.
