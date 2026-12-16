@@ -1,6 +1,6 @@
 # Changelog
 
-## Night Mode 2.7.17 — 2026-12-16
+## Travian Dark Mode 2.7.17 — 2026-12-16
 
 - The rally point **Combat Simulator** / **Travel simulator** tabs are dark with gold text, instead of white and green.
 
