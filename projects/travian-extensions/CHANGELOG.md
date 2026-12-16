@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 3.94 — 2026-12-16
+
+- The widget casts a smaller, lighter shadow.
+
 ## Travian QoL 1.9.23 — 2026-12-16
 
 - **Open Unread** on the reports page now sits directly left of **Delete all reports**. Delete all reports keeps its position.
