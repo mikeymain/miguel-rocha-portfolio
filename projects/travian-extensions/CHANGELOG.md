@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.83 — 2026-12-16
+
+- Farm list: smaller gaps between the coordinates, distance, troops, last raid and menu columns. Distance is left-aligned; the freed width goes to the target name.
+
 ## Travian QoL 1.9.25–1.9.27 — 2026-12-16
 
 - New toggles: **Auction house: Prices**, **Activity** and **My bids** show or hide each panel tab.
