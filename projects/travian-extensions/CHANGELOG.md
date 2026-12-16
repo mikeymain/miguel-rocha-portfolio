@@ -1,5 +1,10 @@
 # Changelog
 
+## Oasis Finder 70.79 — 2026-12-16
+
+- Fix: on the farm list, an oasis name's coordinates no longer wrap onto the bonus badge. Name and coordinates stay on one line; what does not fit is clipped.
+- Reverts the 70.78 bonus icon change.
+
 ## Travian QoL 1.9.24 and travAlarm 3.95 — 2026-12-16
 
 - Farm list **Start** / **Start all** also restarts travAlarm **Farm List** cards with the same interval, so the button and sidebar timers match.
