@@ -1,5 +1,9 @@
 # Changelog
 
+## Rank Tracker 5.1.29 — 2026-12-16
+
+- Prod so Far → Bounty keeps its total, but its 1h, 3h, 1d and 7d columns now show the average raid income per hour over that period (for example "1,000/h") instead of the bounty gained.
+
 ## TravAlarm 3.91 — 2026-12-16
 
 - Clicking **Start** or **Start all** on the Farm List page restarts this server's Farm List timers. No need to click the timer card.
