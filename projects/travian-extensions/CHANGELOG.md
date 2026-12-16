@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.17 — 2026-12-16
+
+- Fix: farm list **Start** sends only the ticked targets again, not the whole list. With nothing ticked, the game handles the click.
+
 ## Travian QoL 1.9.16 — 2026-12-16
 
 - Reports with your hero: Hero health now subtracts your hero's armor damage reduction, read from the hero API like Oasis Finder does (at most once per 10 minutes per server).
