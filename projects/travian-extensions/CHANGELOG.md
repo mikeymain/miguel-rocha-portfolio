@@ -1,5 +1,11 @@
 # Changelog
 
+## TravAlarm 3.92 — 2026-12-16
+
+- TravAlarm starts off on a new install and on each server it has not run on before. Click **Resume** on the **TravAlarm · Ignored** pill to turn it on. Servers that already have alarms stay on after the update.
+- Hero attacks and raids on villages show **Attacking <village>** instead of **Going to Oasis**.
+- Farm list Start countdowns are visible above the game's button face.
+
 ## Travian QoL 1.9.17 — 2026-12-16
 
 - Fix: farm list **Start** sends only the ticked targets again, not the whole list. With nothing ticked, the game handles the click.

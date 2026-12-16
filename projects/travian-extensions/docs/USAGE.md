@@ -81,7 +81,7 @@ Unknown-age or incomplete readings are excluded. **Errors** shows scan problems,
 4. Set volume, enabled categories and the **All sounds** mute under **Sound Settings**. Allow browser notifications for desktop alerts.
 5. Drag the widget by its title bar to move it. The position is saved.
 6. Click the TravAlarm icon in the browser toolbar for display settings: panel width, opacity, accent color, start minimized, a color for each category and training building, and reset buttons. Changes apply to open Travian tabs immediately.
-7. To pause TravAlarm on one server (for example a test world), click the power button in the widget title bar. The server then shows only **TravAlarm · Ignored**; click **Resume** to turn it back on.
+7. To pause TravAlarm on one server (for example a test world), click the power button in the widget title bar. The server then shows only **TravAlarm · Ignored**; click **Resume** to turn it back on. TravAlarm starts off this way on a new install and on each server it has not run on before.
 
 Categories keep their fixed order. Within a category, pinned timers come first, then finished ones, then the rest from soonest to latest.
 
