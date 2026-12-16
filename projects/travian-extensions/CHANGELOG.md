@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian Dark Mode 2.7.18 — 2026-12-16
+
+- Icon filter buttons (report type filters) are dark instead of bright green and yellow. Active filters have a green edge.
+
 ## Travian Dark Mode 2.7.17 — 2026-12-16
 
 - The rally point **Combat Simulator** / **Travel simulator** tabs are dark with gold text, instead of white and green.
