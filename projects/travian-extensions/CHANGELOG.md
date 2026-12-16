@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.7 — 2026-12-16
+
+- NPC split: when collapsed, the **NPC split** button sits level with the game's **Distribute remaining resources** button instead of above it.
+
 ## Oasis Finder 70.72 — 2026-12-16
 
 - Oasis battle reports where the hero attacked show the HP loss the panel expected at **Send** next to the hero health row (for example "−12% · expected −8 to 10%").
