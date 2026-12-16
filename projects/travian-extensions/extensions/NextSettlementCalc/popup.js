@@ -17,6 +17,7 @@
 		targetCpKey,
 		logKey,
 		serverOrigin,
+		reachedAt,
 	} = TSP;
 	let server = null,
 		data = null,
@@ -303,14 +304,36 @@
 		const floor = thresholds.filter((cp) => cp < target).at(-1) || 0;
 		etaChart.update(etaLog, target, floor);
 	}
-	/** Elapsed time from the account and server start to the settle moment. */
-	function renderTotals(settleAt) {
-		const since = (start) =>
-			start > 0 && Number.isFinite(settleAt) && settleAt >= start
-				? formatDuration((settleAt - start) / 1000)
-				: "—";
-		const account = since(data?.accountStart),
-			world = since(data?.worldStart);
+	/**
+	 * Time from account/server start until the selected target: the logged
+	 * crossing for a reached target, the forecast for one still ahead.
+	 */
+	function renderTotals(now, target, result) {
+		let settleAt = NaN;
+		if (target > 0 && result) {
+			if (result.currentCp >= target)
+				settleAt = reachedAt(etaLog, target)?.at ?? NaN;
+			else if (Number.isFinite(result.seconds))
+				settleAt = now + result.seconds * 1000;
+		}
+
+		const since = (start) => {
+			if (
+				!(start > 0) ||
+				!Number.isFinite(settleAt) ||
+				settleAt < start
+			) return "—";
+
+			const totalMinutes = Math.floor((settleAt - start) / 60000);
+			const hours = Math.floor(totalMinutes / 60);
+			const minutes = totalMinutes % 60;
+
+			return `${hours}h ${minutes}m`;
+		};
+
+		const account = since(data?.accountStart);
+		const world = since(data?.worldStart);
+
 		dom.totalAccount.textContent = account;
 		dom.totalServer.textContent = world;
 		dom.totalRow.hidden = account === "—" && world === "—";
@@ -327,7 +350,7 @@
 					? "Using an older reading. Refresh to update the estimate."
 					: "");
 		if (!Number.isFinite(data.totalCp) || !data.lastUpdate) {
-			renderTotals(NaN);
+			renderTotals(now, 0, null);
 			dom.timeRemaining.textContent = "Need CP data";
 			dom.targetDate.textContent = "Open your Travian statistics";
 			targetDate = null;
@@ -364,13 +387,7 @@
 			result.ratePerDay,
 		).toLocaleString();
 		dom.progressFill.style.width = `${target ? Math.min(100, (result.currentCp / target) * 100) : 0}%`;
-		const settleAt =
-			target > 0 && result.currentCp >= target
-				? now
-				: Number.isFinite(result.seconds) && target
-					? now + result.seconds * 1000
-					: NaN;
-		renderTotals(settleAt);
+		renderTotals(now, target, result);
 		renderEtaHistory();
 		if (result.currentCp >= target && target > 0) {
 			dom.timeRemaining.textContent = "Ready!";

@@ -1,5 +1,11 @@
 # Changelog
 
+## Next Settlement Calc 2.6.33 — 2026-12-16
+
+- New alarm sound: a three-note chime. It plays, waits 6 seconds, then plays again until the alarm stops.
+- **Total since you joined** and **Total since server start** follow the selected target. A target you already reached shows how long it took to reach it.
+- The account start date also comes from the beginner protection countdown when the game shows one (needs the `scripting` permission).
+
 ## TravAlarm 3.92 — 2026-12-16
 
 - TravAlarm starts off on a new install and on each server it has not run on before. Click **Resume** on the **TravAlarm · Ignored** pill to turn it on. Servers that already have alarms stay on after the update.
