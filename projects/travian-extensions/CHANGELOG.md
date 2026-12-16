@@ -1,5 +1,13 @@
 # Changelog
 
+## Night Mode 2.7.17 — 2026-12-16
+
+- The rally point **Combat Simulator** / **Travel simulator** tabs are dark with gold text, instead of white and green.
+
+## Travian QoL 1.9.22 — 2026-12-16
+
+- Fix: combat simulator **Clear all** empties troop counts only. Smithy levels stay.
+
 ## Travian QoL 1.9.21 — 2026-12-16
 
 - New **Combat simulator Clear all**: a **Clear all** button next to **Play as defender** in the rally point combat simulator empties every unit count, attacker and defender. Hero, buildings and village stay as they are.
