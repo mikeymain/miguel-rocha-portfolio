@@ -144,7 +144,7 @@ Open the toolbar popup or **Options** page. Features are enabled by default and 
 | NPC calculator | Troop calculator in the NPC merchant dialog and hero resource pulls. See [NPC calculator](#npc-automerchant). Turning it off takes effect after a reload. |
 | NPC value locks | Lock buttons next to the NPC dialog inputs; **Distribute remaining** leaves locked values unchanged. |
 | Draggable market sliders | Press and drag the marketplace send-resources bars to set an amount. |
-| Hero transfer totals | **Needed** and **Selected** totals in the hero resource transfer dialog. |
+| Hero transfer totals | **Needed** and **Selected** totals in the hero resource transfer dialog. Needs **NPC calculator** on. |
 | FNPC time | Next to a build or training cost the village cannot pay yet, **FNPC: HH:MM · countdown** shows when an NPC trade makes it affordable. It counts production and storage caps, incoming merchant deliveries and animal kill rewards: the hero resources for animals killed by the active village in the past 3 hours (from **Animal kill scraping**; 160 to 800 per animal), as an hourly rate. Raid bounty is not counted. While an FNPC time is shown, the active village's marketplace is re-read in the background at most once every 5 minutes. |
 | Village name list | On the rally point, clicking the village field opens a dropdown of your other villages (full names and coordinates). Typing filters it; pick one to fill the field. |
 | Map opens at zoom 3 | The navigation Map button opens the map at zoom level 3. |

@@ -3,7 +3,7 @@
 ## Travian QoL 1.9.25–1.9.27 — 2026-12-16
 
 - New toggles: **Auction house: Prices**, **Activity** and **My bids** show or hide each panel tab.
-- New toggles: **NPC value locks**, **Draggable market sliders** and **Hero transfer totals**. These previously ran whatever the settings said.
+- New toggles: **NPC value locks**, **Draggable market sliders** and **Hero transfer totals**. Value locks and slider dragging used to run whatever the settings said; Hero transfer totals also needs **NPC calculator** on.
 - **Open Unread** sits left of **Delete all reports** without stretching it or moving it to a second row, and appears as the reports page loads.
 
 ## Oasis Finder 70.82 — 2026-12-16
