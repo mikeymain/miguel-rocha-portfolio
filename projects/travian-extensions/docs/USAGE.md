@@ -9,7 +9,7 @@
 3. Enable **Developer mode**.
 4. Select **Load unpacked**, then choose the extracted extension folder (the one containing `manifest.json`).
 5. Repeat for each extension you want to install. Refresh Travian tabs.
-6. Pin extensions with toolbar popups. Oasis Finder, TravAlarm, and Travian QoL add controls to their matching pages.
+6. Pin extensions with toolbar popups. Oasis Finder, TravAlarm, and Travian NPC Calculator add controls to their matching pages.
 
 No build step is required. Game features requiring a paid Travian option still require that option.
 
@@ -20,7 +20,7 @@ No build step is required. Game features requiring a paid Travian option still r
 3. Click **Load Temporary Add-on** and choose the extension's `manifest.json`.
 4. Refresh Travian. Repeat for each extension. Firefox removes temporary add-ons when it exits, so load them again after restarting.
 
-**Domains:** Oasis Finder and TravAlarm target `*.travian.com`. InactiveSearch Map Opener runs on `*.inactivesearch.com` and `*.inactivesearch.it`. Rank Tracker also supports `.org`, `.net`, `.us`, and `.de`. Next Settlement Calc, QoL, and Night Mode support multiple regional domains; see their manifests. World Watch reads `map.sql` from `.com`, `.org`, `.net`, `.us`, and `.de` worlds.
+**Domains:** Oasis Finder, TravAlarm, and Travian NPC Calculator target `*.travian.com`. InactiveSearch Map Opener runs on `*.inactivesearch.com` and `*.inactivesearch.it`. Rank Tracker also supports `.org`, `.net`, `.us`, and `.de`. Next Settlement Calc, QoL, and Night Mode support multiple regional domains; see their manifests. World Watch reads `map.sql` from `.com`, `.org`, `.net`, `.us`, and `.de` worlds.
 
 ### Updating and keeping your settings
 
@@ -139,8 +139,6 @@ Open the toolbar popup or **Options** page. Features are enabled by default and 
 | Build order | On the resources page, the resource field with the shortest payback (cost ÷ hourly gain after crop upkeep) glows; only that one field is marked. The **Build order** tab in QoL settings lists the next 12 upgrades with cost and payback for any village whose resources page has been opened; pick that village's up to three oases (owned or planned) set Gold +25% there, and switch on Simulate to level 20 per village. **Nearby** under the oasis slots ranks the free oases within 3 tiles of the village by extra production per hour; hover or open the oasis tiles around the village on the map to record them (**Seen n/48**), then **Use best** refreshes planned slots from the best known free oases, even when all slots are filled. Owned oases stay in place. Any extra planned slots are cleared if there are fewer recommendations, and the plan is kept when there are zero recommendations. Boost buildings (Sawmill to Bakery) and the Hero's Mansion are read when the village centre is opened and can be changed; the plan includes their upgrades and the Mansion levels needed for planned oases. Queued upgrades are counted. |
 | Smithy efficiency | On the smithy page each upgrade shows "Level N is efficient from X units (you have Y)": the number of that unit needed for the upgrade to be worth its cost, compared with training more units. The cost includes an even share of that smithy level, split over the units listed. Green once you have enough. Not available for Spartans yet. |
 | NPC split | In the NPC merchant dialog, click **NPC split** to show or hide the panel (collapsed by default). Pick a **Target** (one of your tribe's units, a building and level, **Ratio** or a **Mix** of units from any tribe), then **Fill** to set the four boxes so your stock buys the most whole ones (`N × name`). **Leftover** puts the rest in the target's ratio, your current stock ratio (**Keep**) or one resource. **Ratio** splits the whole stock by the ratio you type per resource. Boxes stay within warehouse and granary capacity. You still confirm the trade yourself. |
-| NPC calculator | Troop calculator in the NPC merchant dialog, hero resource transfers and resource split tools. See [NPC calculator](#npc-automerchant). Turning it off takes effect after a reload. |
-| FNPC time | Next to a build or training cost the village cannot pay yet, **FNPC: HH:MM · countdown** shows when an NPC trade makes it affordable. It counts production and storage caps, incoming merchant deliveries and animal kill rewards: animals killed by the active village in the past 3 hours (from **Animal kill scraping**) × 160 resources, as an hourly rate. Raid bounty is not counted. While an FNPC time is shown, the active village's marketplace is re-read in the background at most once every 5 minutes. |
 | Village name list | On the rally point, clicking the village field opens a dropdown of your other villages (full names and coordinates). Typing filters it; pick one to fill the field. |
 | Map opens at zoom 3 | The navigation Map button opens the map at zoom level 3. |
 | Resource full-at time | Resource bar tooltips show the clock time next to **Full in** / **Empty in**, e.g. **Full in: 3:54:46 (at 18:42)**. With trade routes recorded, the countdown uses net production after routes (the resources page table value); **never** when routes take all production. |
@@ -191,9 +189,7 @@ Refreshes when you open the popup or click **Refresh**; there are no background 
 
 <a id="npc-automerchant"></a>
 
-## NPC calculator (Travian QoL)
-
-Part of Travian QoL since 1.9.0; the standalone Travian NPC Calculator extension is retired. Remove it after installing QoL 1.9.0.
+## Travian NPC Calculator
 
 <a href="images/npc-calculator.png"><img src="images/npc-calculator.png" alt="NPC troop calculator panel" width="320" /></a>
 
@@ -206,7 +202,7 @@ Part of Travian QoL since 1.9.0; the standalone Travian NPC Calculator extension
 3. Enter **Build amount** or click **Max**. Max assumes an optimal NPC split of the total resource pool; actual recruitment also depends on stock distribution and queue conditions.
 4. **Pull from Hero** normally opens the game's transfer dialog with target amounts. When a target is available, each required amount appears in amber parentheses. In night mode, projected stock turns muted green when it meets or exceeds that resource's target. In the light theme, projected stock uses the dialog’s neutral text color. Check amounts and destination before confirming.
 5. If the native dialog is unavailable, **Pull from Hero** can navigate to hero inventory, fill the amounts, and submit the transfer automatically. A pull that doesn't reach the inventory within 30 seconds is dropped.
-6. **FNPC** times are the QoL **FNPC time** feature; see [Travian QoL](#travian-qol).
+6. **FNPC** next to a build or training cost shows when the village can afford it with an NPC trade. It uses the village production and storage caps, plus returning raid bounties and incoming merchant deliveries. While an FNPC time is shown, the extension re-reads the active village's rally point and marketplace in the background, at most once every 5 minutes. Raids still on their way out are estimated from the village's raid bounty over the last hour.
 
 <a id="night-mode"></a>
 
