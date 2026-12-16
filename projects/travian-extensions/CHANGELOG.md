@@ -1,5 +1,9 @@
 # Changelog
 
+## inactive Opener 5.1.10 — 2026-12-16
+
+- Add to farm list: the requests in each batch now start 100 ms apart.
+
 ## Oasis Finder 70.77 — 2026-12-16
 
 - The map panel, farm list oasis details and expected hero health on reports start as soon as the page's HTML is ready, instead of after the whole page has loaded.
