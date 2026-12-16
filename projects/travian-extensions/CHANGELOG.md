@@ -1,5 +1,11 @@
 # Changelog
 
+## Travian Dark Mode 2.7.19 — 2026-12-16
+
+- Alliance bonuses: the bonus picker buttons and their round icon frames are dark; the selected bonus has a green edge.
+- Bonus icons no longer show a white fill.
+- Your own row below the top 5 contributors is dark instead of light grey.
+
 ## Oasis Finder 70.80 — 2026-12-16
 
 - Farm list **Last raid** shows an amber eye for a spy that was detected and a red crossed eye for a failed spy. The game has no icon for these. The type is learned when the report shows in the **Reports** list, with no extra requests.
