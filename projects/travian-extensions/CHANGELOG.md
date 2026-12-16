@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.13 — 2026-12-16
+
+- Troops needed: one **Total** card per sending village. Open the Farm List page once so each list records its village.
+
 ## Travian QoL 1.9.12 — 2026-12-16
 
 - Troops needed: a **Total** card at the top sums the units of every list that is switched on.
