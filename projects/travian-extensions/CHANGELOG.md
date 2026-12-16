@@ -1,9 +1,9 @@
 # Changelog
 
-## Oasis Finder 70.79 — 2026-12-16
+## Oasis Finder 70.81 — 2026-12-16
 
 - Fix: on the farm list, an oasis name's coordinates no longer wrap onto the bonus badge. Name and coordinates stay on one line; what does not fit is clipped.
-- Reverts the 70.78 bonus icon change.
+- Reverts the 70.78 bonus icon change, which did not fix this.
 
 ## Travian QoL 1.9.24 and travAlarm 3.95 — 2026-12-16
 
@@ -20,7 +20,7 @@
 
 - Farm list **Last raid** shows an amber eye for a spy that was detected and a red crossed eye for a failed spy. The game has no icon for these. The type is learned when the report shows in the **Reports** list, with no extra requests.
 
-## Oasis Finder 70.79 — 2026-12-16
+## Oasis Finder 70.81 — 2026-12-16
 
 - Farm list **Last raid** shows a neutral report icon when the game gives a report no icon.
 
