@@ -1,5 +1,13 @@
 # Changelog
 
+## Travian QoL 1.9.18 — 2026-12-16
+
+- New **Farm list start timer**: after **Start** or **Start all**, each list's Start button shows the time left until it is due again, using its **Every (min)** from the Troops needed tab (default 10). Start all shows the soonest list. Deactivated lists show no timer. Buttons keep their game size.
+
+## TravAlarm 3.93 — 2026-12-16
+
+- The farm list Start timers moved to Travian QoL. Farm list Start clicks no longer restart Farm List alarms.
+
 ## Next Settlement Calc 2.6.34 — 2026-12-16
 
 - Totals for village 3 and later targets show days, hours and minutes. The first target stays in hours and minutes.
