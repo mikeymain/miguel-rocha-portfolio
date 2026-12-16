@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.12 — 2026-12-16
+
+- Troops needed: a **Total** card at the top sums the units of every list that is switched on.
+
 ## Oasis Finder 70.75 — 2026-12-16
 
 - Settings no longer reset while typing or clicking the steppers quickly. A control with no choice yet keeps its stored value.
