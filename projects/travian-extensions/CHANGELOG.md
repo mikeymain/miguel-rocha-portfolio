@@ -1,5 +1,18 @@
 # Changelog
 
+## Oasis Finder 70.75 — 2026-12-16
+
+- Settings no longer reset while typing or clicking the steppers quickly. A control with no choice yet keeps its stored value.
+- Fetch Troops rejects a page served for another village, keeps villages with the same name apart, and clears the counts when switching village.
+- Database view: new **Occupied** state filter. Oases seen owned by a player are recorded on the map and removed when seen free again.
+- Units needed: with the hero on Safe, hero + 1 unit is offered when it is the smallest profitable send.
+- Spawn forecast uses the next stronger animal that oasis type usually spawns, not only the strongest one seen.
+- Units needed sizes go by loss percentage only. The box now updates when the hero mount, hero map tier or oasis type changes, so it no longer shifts after moving the risk slider.
+
+## Travian QoL 1.9.11 — 2026-12-16
+
+- Farm list bag fill: the average tooltip shows once. Raids where every unit died are left out of the average.
+
 ## Travian QoL 1.9.9 — 2026-12-16
 
 - Settings: Raid order follows sort, Farm list troops needed, Auction house, NPC calculator and FNPC time now have on/off switches.

@@ -10,7 +10,7 @@ In **Hero**, the slider beside **Sort** prioritizes targets by estimated HP loss
 
 On an oasis battle report where the hero attacked, the hero health row shows **expected** beside it: the HP loss the panel showed when its **Send** link was clicked. Without Travian QoL's **Hero health** row, an **Expected hero health** row is added instead.
 
-**Version 70.74 · JavaScript · Manifest V3**
+**Version 70.75 · JavaScript · Manifest V3**
 
 [Usage guide](../../docs/USAGE.md#oasis-finder) · [Installation](../../README.md#install-in-brave-chrome-or-edge) · [All extensions](../../README.md)
 
