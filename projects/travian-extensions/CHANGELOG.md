@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.19 — 2026-12-16
+
+- Fix: farm list Start timers stay hidden while the game is sending and appear once it finishes. They no longer show below the buttons.
+
 ## inactive Opener 5.1.10 — 2026-12-16
 
 - Add to farm list: the requests in each batch now start 100 ms apart.
