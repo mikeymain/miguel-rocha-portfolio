@@ -1,5 +1,10 @@
 # Changelog
 
+## Travian QoL 1.9.24 and travAlarm 3.95 — 2026-12-16
+
+- Farm list **Start** / **Start all** also restarts travAlarm **Farm List** cards with the same interval, so the button and sidebar timers match.
+- Overdue farm list timers count on as a negative time (for example **-0:12**) on the Start buttons and the sidebar card.
+
 ## Travian Dark Mode 2.7.19 — 2026-12-16
 
 - Alliance bonuses: the bonus picker buttons and their round icon frames are dark; the selected bonus has a green edge.
