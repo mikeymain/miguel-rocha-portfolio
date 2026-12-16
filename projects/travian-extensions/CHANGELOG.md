@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.82 — 2026-12-16
+
+- Fix: on the farm list, oasis names such as **Unoccupied oasis** no longer wrap onto a clipped second line. The name stays on one line next to its coordinates and ends in an ellipsis when it does not fit.
+
 ## travAlarm 3.96 — 2026-12-16
 
 - Clicking a **Farm List** card in the alarm list no longer restarts its timer. A click only silences a fired alarm. Farm list timers restart from the farm list **Start** buttons.
