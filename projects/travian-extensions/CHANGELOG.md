@@ -1,5 +1,10 @@
 # Changelog
 
+## Oasis Finder 70.78 — 2026-12-16
+
+- Fix: on the farm list, the oasis bonus icon no longer covers its percentage.
+- The troops and Last raid columns sit a few px further right.
+
 ## Travian QoL 1.9.19 — 2026-12-16
 
 - Fix: farm list Start timers stay hidden while the game is sending and appear once it finishes. They no longer show below the buttons.
