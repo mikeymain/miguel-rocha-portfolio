@@ -1,5 +1,9 @@
 # Changelog
 
+## Next Settlement Calc 2.6.34 — 2026-12-16
+
+- Totals for village 3 and later targets show days, hours and minutes. The first target stays in hours and minutes.
+
 ## Oasis Finder 70.76 — 2026-12-16
 
 - Send links fill the rally point troop amounts as soon as the form appears, instead of after the whole page has loaded.
