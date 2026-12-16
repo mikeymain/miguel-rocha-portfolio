@@ -1,5 +1,13 @@
 # Changelog
 
+## Oasis Finder 70.80 — 2026-12-16
+
+- Farm list **Last raid** shows an amber eye for a spy that was detected and a red crossed eye for a failed spy. The game has no icon for these. The type is learned when the report shows in the **Reports** list, with no extra requests.
+
+## Oasis Finder 70.79 — 2026-12-16
+
+- Farm list **Last raid** shows a neutral report icon when the game gives a report no icon.
+
 ## TravAlarm 3.94 — 2026-12-16
 
 - The widget casts a smaller, lighter shadow.
