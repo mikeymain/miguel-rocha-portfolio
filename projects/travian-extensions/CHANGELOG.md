@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.9 — 2026-12-16
+
+- Settings: Raid order follows sort, Farm list troops needed, Auction house, NPC calculator and FNPC time now have on/off switches.
+
 ## Oasis Finder 70.74 — 2026-12-16
 
 - Panel settings (radius, search mode, sort, risk and the rest) no longer reset. A map tab no longer saves before it has loaded the stored settings, and a change made in one map tab now updates the other open map tabs, so an older tab cannot write its values back.
