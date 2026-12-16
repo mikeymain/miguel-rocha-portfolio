@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.74 — 2026-12-16
+
+- Panel settings (radius, search mode, sort, risk and the rest) no longer reset. A map tab no longer saves before it has loaded the stored settings, and a change made in one map tab now updates the other open map tabs, so an older tab cannot write its values back.
+
 ## Travian QoL 1.9.8 — 2026-12-16
 
 - NPC split: when collapsed, the **NPC split** button now sits in the row of the game's **Distribute remaining resources** button, on the left. The 1.9.7 fix measured the dialog while it was still opening and missed.
