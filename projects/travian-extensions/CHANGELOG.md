@@ -1,5 +1,9 @@
 # Changelog
 
+## travAlarm 3.96 — 2026-12-16
+
+- Clicking a **Farm List** card in the alarm list no longer restarts its timer. A click only silences a fired alarm. Farm list timers restart from the farm list **Start** buttons.
+
 ## Oasis Finder 70.81 — 2026-12-16
 
 - Fix: on the farm list, an oasis name's coordinates no longer wrap onto the bonus badge. Name and coordinates stay on one line; what does not fit is clipped.
