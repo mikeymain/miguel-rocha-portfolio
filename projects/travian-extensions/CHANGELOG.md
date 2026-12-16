@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.73 — 2026-12-16
+
+- **Max troops** in the Troops tab is now kept after a page reload instead of returning to 0.
+
 ## Travian QoL 1.9.7 — 2026-12-16
 
 - NPC split: when collapsed, the **NPC split** button sits level with the game's **Distribute remaining resources** button instead of above it.

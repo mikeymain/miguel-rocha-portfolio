@@ -10,7 +10,7 @@ Nine standalone browser extensions for Travian: forecasting, statistics history,
 
 | Extension | Purpose | Version |
 | --- | --- | --- |
-| <a id="oasis-finder"></a>[Oasis Finder](extensions/OasisCalc/) | Oasis scoring, units needed, and farm-list defence sorting | 70.72 |
+| <a id="oasis-finder"></a>[Oasis Finder](extensions/OasisCalc/) | Oasis scoring, units needed, and farm-list defence sorting | 70.73 |
 | <a id="travalarm"></a>[TravAlarm](extensions/travAlarm/) | Incoming attack alerts, game timers and custom reminders | 3.91 |
 | <a id="travian-qol"></a>[Travian QoL](extensions/TravianQoL/) | Farm-list selection, reports, NPC calculator and interface utilities | 1.9.7 |
 | <a id="rank-tracker"></a>[Rank Tracker](extensions/TravianRankTracker/) | Rankings, statistics history and comparison graphs · [Chrome Web Store](https://chromewebstore.google.com/detail/travian-rank-tracker/hajaioodahlkmolammplpnpbjakllmkm) | 5.1.29 |
