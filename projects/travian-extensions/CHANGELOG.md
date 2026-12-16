@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.4 — 2026-12-16
+
+- Oasis history: the Bag fill column is now Resources, the hero resources for the animals killed (160 to 800 per animal). The top line shows the total.
+
 ## Travian QoL 1.9.3 — 2026-12-16
 
 - Oasis history: the Raids column and total show every stored raid. Animals and bag fill still cover the last 10 raids.

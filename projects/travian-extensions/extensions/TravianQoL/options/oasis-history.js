@@ -1,16 +1,18 @@
 // Oasis history tab: the last RAIDS_KEPT oasis raid reports the
 // farmlist-oasis-kills feature has read per oasis, with animals killed per
-// species, in total and per oasis. Bag fill
-// comes from the farm list record of the same report (farmlist-raid-fill).
+// species, in total and per oasis, and the resources the hero gets for them.
 (function () {
 	const TARGETS_KEY = 'travianQoL.farmTargets';
 	const FILL_KEY = 'travianQoL.raidFill';
 	const KILLS_KEY = 'travianQoL.oasisKills';
 	const RAIDS_KEPT = 10;
+	// Resources the hero gets per animal killed, in NATURE_NAMES order (rat to elephant).
+	const ANIMAL_RES = [160, 160, 160, 160, 320, 320, 480, 480, 480, 800];
 
 	const sumKills = (raids) =>
 		raids.reduce((sum, r) => sum.map((v, i) => v + (r.n[i] || 0)), Array(10).fill(0));
 	const total = (n) => n.reduce((a, b) => a + b, 0);
+	const resources = (n) => n.reduce((s, v, i) => s + (v || 0) * (ANIMAL_RES[i] || 0), 0);
 
 	/** "Rat 3 · Spider 2" for the species with kills, or "0". */
 	function breakdown(n) {
@@ -21,7 +23,7 @@
 	/**
 	 * History for one server: totals over all oases and one entry per oasis
 	 * with its last RAIDS_KEPT raids newest first, most recently raided oasis first.
-	 * Raid counts cover every stored raid; animals and bag fill cover the last RAIDS_KEPT.
+	 * Raid counts cover every stored raid; animals, resources and bag fill cover the last RAIDS_KEPT.
 	 */
 	function buildHistory(kills, fills, targets, host) {
 		const oases = Object.entries(kills || {})
@@ -30,7 +32,7 @@
 				const t = targets?.[id] || {};
 				const fillByKey = new Map((fills?.[id] || []).map((r) => [r.key, r.fill]));
 				const raids = e.kills
-					.map((k) => ({ id: k.id || null, t: k.t, n: k.n, total: total(k.n), fill: fillByKey.get(k.id) ?? null }))
+					.map((k) => ({ id: k.id || null, t: k.t, n: k.n, total: total(k.n), res: resources(k.n), fill: fillByKey.get(k.id) ?? null }))
 					.sort((a, b) => b.t - a.t)
 					.slice(0, RAIDS_KEPT);
 				const n = sumKills(raids);
@@ -44,16 +46,16 @@
 					raidCount: e.kills.length,
 					n,
 					total: total(n),
+					res: resources(n),
 					fill: known.length ? known.reduce((s, f) => s + f, 0) / known.length : null,
 					lastAt: raids[0].t,
 				};
 			})
 			.sort((a, b) => b.lastAt - a.lastAt);
 		const n = sumKills(oases.map((o) => ({ n: o.n })));
-		return { raids: oases.reduce((s, o) => s + o.raidCount, 0), n, total: total(n), oases };
+		return { raids: oases.reduce((s, o) => s + o.raidCount, 0), n, total: total(n), res: resources(n), oases };
 	}
 
-	const pct = (v) => (v == null ? '–' : `${Math.round(v * 100)}%`);
 	const when = (ts) => new Date(ts).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 	function td(text, cls) {
@@ -86,7 +88,7 @@
 		return o.raids.map((r) => {
 			const tr = document.createElement('tr');
 			tr.className = 'oh__raid';
-			tr.append(td(when(r.t)), td(''), td(r.total.toLocaleString(), 'ft__num'), td(breakdown(r.n)), td(pct(r.fill), 'ft__num'), td(''));
+			tr.append(td(when(r.t)), td(''), td(r.total.toLocaleString(), 'ft__num'), td(breakdown(r.n)), td(r.res.toLocaleString(), 'ft__num'), td(''));
 			return tr;
 		});
 	}
@@ -95,7 +97,7 @@
 		const totals = document.createElement('div');
 		totals.className = 'oh__totals';
 		const head = document.createElement('strong');
-		head.textContent = `${history.raids.toLocaleString()} raids · ${history.total.toLocaleString()} animals`;
+		head.textContent = `${history.raids.toLocaleString()} raids · ${history.total.toLocaleString()} animals · ${history.res.toLocaleString()} resources`;
 		const species = document.createElement('span');
 		species.textContent = breakdown(history.n);
 		totals.append(head, species);
@@ -103,7 +105,7 @@
 		const table = document.createElement('table');
 		table.className = 'ft__table oh__table';
 		const headRow = table.createTHead().insertRow();
-		for (const [label, num] of [['Oasis'], ['Raids', 1], ['Animals', 1], ['Species'], ['Bag fill', 1], ['Last raid']]) {
+		for (const [label, num] of [['Oasis'], ['Raids', 1], ['Animals', 1], ['Species'], ['Resources', 1], ['Last raid']]) {
 			const th = document.createElement('th');
 			th.textContent = label;
 			if (num) th.className = 'ft__num';
@@ -128,7 +130,7 @@
 				td(o.raidCount.toLocaleString(), 'ft__num'),
 				td(o.total.toLocaleString(), 'ft__num'),
 				td(breakdown(o.n)),
-				td(pct(o.fill), 'ft__num'),
+				td(o.res.toLocaleString(), 'ft__num'),
 				td(when(o.lastAt)),
 			);
 			if (isOpen) body.append(...raidRows(o));
@@ -180,6 +182,6 @@
 		draw();
 	}
 
-	window.TravianQoLOasisHistory = { RAIDS_KEPT, buildHistory, breakdown };
+	window.TravianQoLOasisHistory = { RAIDS_KEPT, ANIMAL_RES, buildHistory, breakdown, resources };
 	if (document.getElementById('oh-root')) init();
 })();
