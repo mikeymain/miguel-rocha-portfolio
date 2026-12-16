@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.76 — 2026-12-16
+
+- Send links fill the rally point troop amounts as soon as the form appears, instead of after the whole page has loaded.
+
 ## Next Settlement Calc 2.6.33 — 2026-12-16
 
 - New alarm sound: a three-note chime. It plays, waits 6 seconds, then plays again until the alarm stops.
