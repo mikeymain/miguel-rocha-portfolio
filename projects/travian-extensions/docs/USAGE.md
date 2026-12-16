@@ -77,7 +77,7 @@ Unknown-age or incomplete readings are excluded. **Errors** shows scan problems,
 
 1. Open Travian and visit the relevant game pages to populate timers. Expand a category to view its alarms.
 2. Click **Add** for a custom reminder. Durations: `15` = 15 minutes, `1h` = 1 hour, `1m` = 1 minute, `1s` = 1 second, `1:30` = 1 minute 30 seconds, and `0:45:00` = 45 minutes. `10pm` schedules the next occurrence on your computer's clock.
-3. Use **Presets** for reusable reminders. Selecting the same **Farm List** preset again keeps its deadline, even when it is overdue. Click its timer card to restart its current interval. Edit the card to change both the next deadline and the interval used for future repeats. Pin or delete timers with their controls.
+3. Use **Presets** for reusable reminders. Selecting the same **Farm List** preset again keeps its deadline, even when it is overdue. Click its timer card to restart its current interval. Clicking **Start** or **Start all** on the game's Farm List page also restarts this server's Farm List timers. While a list is not due, its **Start** button shows the time left since it was last started (**Start all** shows the timer). Edit the card to change both the next deadline and the interval used for future repeats. Pin or delete timers with their controls.
 4. Set volume, enabled categories and the **All sounds** mute under **Sound Settings**. Allow browser notifications for desktop alerts.
 5. Drag the widget by its title bar to move it. The position is saved.
 6. Click the TravAlarm icon in the browser toolbar for display settings: panel width, opacity, accent color, start minimized, a color for each category and training building, and reset buttons. Changes apply to open Travian tabs immediately.

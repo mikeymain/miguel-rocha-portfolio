@@ -1,5 +1,10 @@
 # Changelog
 
+## TravAlarm 3.91 — 2026-12-16
+
+- Clicking **Start** or **Start all** on the Farm List page restarts this server's Farm List timers. No need to click the timer card.
+- While a list is not due, its **Start** button shows the time left instead of its label. **Start all** shows the Farm List timer.
+
 ## Travian QoL 1.9.5 — 2026-12-16
 
 - FNPC time: animal kill rewards use each species' reward (160 to 800 per animal, as in Oasis history) instead of 160 for every animal.
