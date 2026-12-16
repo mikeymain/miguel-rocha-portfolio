@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.15 — 2026-12-16
+
+- Reports: attacks and raids on players with your hero show **Hero XP** (the defender's supply lost) and **Hero health** lost in the statistics table, as oasis reports already did.
+
 ## Travian QoL 1.9.14 — 2026-12-16
 
 - Troops needed: lists are grouped under their village's Total card.
