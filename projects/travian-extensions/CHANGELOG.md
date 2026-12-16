@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.72 — 2026-12-16
+
+- Oasis battle reports where the hero attacked show the HP loss the panel expected at **Send** next to the hero health row (for example "−12% · expected −8 to 10%").
+
 ## Travian Dark Mode 2.7.16 — 2026-12-16
 
 - Player profile: Details and Ranks table has dark cells again.
