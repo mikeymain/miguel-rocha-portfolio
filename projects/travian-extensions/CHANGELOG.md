@@ -1,5 +1,13 @@
 # Changelog
 
+## Oasis Finder 70.77 — 2026-12-16
+
+- The map panel, farm list oasis details and expected hero health on reports start as soon as the page's HTML is ready, instead of after the whole page has loaded.
+
+## inactive Opener 5.1.9 — 2026-12-16
+
+- The panel and the filter fix start as soon as the page's HTML is ready, instead of after the whole page has loaded.
+
 ## Travian QoL 1.9.18 — 2026-12-16
 
 - New **Farm list start timer**: after **Start** or **Start all**, each list's Start button shows the time left until it is due again, using its **Every (min)** from the Troops needed tab (default 10). Start all shows the soonest list. Deactivated lists show no timer. Buttons keep their game size.
