@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.5 — 2026-12-16
+
+- FNPC time: animal kill rewards use each species' reward (160 to 800 per animal, as in Oasis history) instead of 160 for every animal.
+
 ## Travian QoL 1.9.4 — 2026-12-16
 
 - Oasis history: the Bag fill column is now Resources, the hero resources for the animals killed (160 to 800 per animal). The top line shows the total.
