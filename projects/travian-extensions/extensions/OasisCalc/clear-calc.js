@@ -28,6 +28,17 @@
   }
 
 
+  // Stores the dialog's animals so the farm list shows them. An owned oasis
+  // (profile link) is skipped; no animals counts only with the game's "none" cell.
+  function record(dialog, troopTable) {
+    if (dialog.querySelector('a[href*="/profile/"], a[href*="spieler.php"]')) return;
+    const coords = parseCoords(dialog.querySelector(".titleInHeader")?.textContent);
+    if (!coords) return;
+    const animals = readAnimals(troopTable);
+    if (!animals.length && !troopTable.querySelector("td.none")) return;
+    recordOasisDetails(coords.x, coords.y, animals);
+  }
+
   function buildPlan(oasis) {
     const tribe = TROOP_DATA[detectTribe()];
     if (!tribe) return null;

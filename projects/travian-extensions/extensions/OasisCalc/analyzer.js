@@ -99,6 +99,33 @@ function analyzeTiles(tiles) {
   }
 }
 
+// The map reuses cached tile batches while panning, so the opened oasis
+// dialog (#tileDetails) is often the freshest read. clear-calc.js passes its
+// animals here; an empty list means the dialog showed no animals.
+function recordOasisDetails(x, y, animals) {
+  if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !Array.isArray(animals)) return;
+  const limit = Math.floor(MAP_SIZE / 2);
+  const normX = ((x + limit) % MAP_SIZE + MAP_SIZE) % MAP_SIZE - limit;
+  const normY = ((y + limit) % MAP_SIZE + MAP_SIZE) % MAP_SIZE - limit;
+  const key = `${normX}|${normY}`;
+  if (occupiedOases.has(key)) return;
+  const previous = resultsMap.get(key);
+  // An unchanged read only renews the age once a minute, not on every check.
+  const same = previous && !previous.observationIncomplete &&
+    JSON.stringify(previous.animals) === JSON.stringify(animals) &&
+    Date.now() - previous.scannedAt < 60000;
+  if (same || (!previous && !animals.length && resolvedOases.has(key))) return;
+  resolvedOases.add(key);
+  sessionScannedOases.add(key);
+  if (animals.length) {
+    resultsMap.set(key, { x: normX, y: normY, animals: animals.map(({ id, count }) => ({ id, count })), scannedAt: Date.now() });
+  } else {
+    resultsMap.delete(key);
+  }
+  saveScanData();
+  _debouncedRender();
+}
+
 let _renderTimer = 0;
 function _debouncedRender() {
   clearTimeout(_renderTimer);
