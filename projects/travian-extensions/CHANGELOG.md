@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.85 — 2026-12-17
+
+- Farm list: opening an oasis on the map now updates its animals and age on the farm list. The map reuses cached tiles while panning, so the counts it showed could stay old.
+
 ## Travian QoL 1.9.28 — 2026-12-17
 
 - Farm list: Start buttons showing a timer have one fixed width, so their left edges line up whatever the target count.
