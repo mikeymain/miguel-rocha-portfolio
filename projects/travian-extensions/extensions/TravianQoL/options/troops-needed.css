@@ -32,3 +32,4 @@
 .tn__list--total { box-shadow: inset 0 0 0 1px var(--amber-line); }
 .tn__group { display: flex; flex-direction: column; gap: 6px; }
 .tn__group > .tn__list:not(.tn__list--total) { margin-left: 16px; }
+#tn-ts { display: inline-flex; align-items: center; gap: 16px; }

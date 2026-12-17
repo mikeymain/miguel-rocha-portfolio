@@ -75,14 +75,15 @@
 	 * `slots` are readSlot() results. Returns { units: [{ tribe, t, count }],
 	 * slots, skipped, longest } where `longest` is the longest round trip in seconds.
 	 */
-	function listNeeds(slots, { intervalMin, troopSpeed = 1, tsLevel = 0 }) {
+	function listNeeds(slots, { intervalMin, troopSpeed = 1, tsLevel = 0, allTargets = false }) {
 		const interval = intervalMin * 60;
 		const totals = new Map();
 		let counted = 0;
 		let skipped = 0;
 		let longest = 0;
 		for (const slot of slots) {
-			if (slot.disabled) continue;
+			// allTargets also counts deactivated slots.
+			if (slot.disabled && !allTargets) continue;
 			const units = (slot.units || []).filter((u) => UNIT_SPEED[u.tribe]?.[u.t - 1] !== undefined);
 			if (!slot.units || !units.length || units.length !== slot.units.length || !Number.isFinite(slot.dist)) {
 				skipped++;

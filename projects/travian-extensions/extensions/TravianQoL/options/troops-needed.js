@@ -103,6 +103,7 @@
 		const core = window.TravianQoLTroopsNeeded;
 		const troopSpeed = core.serverTroopSpeed(host);
 		const tsLevel = settings.ts[host] ?? 0;
+		const allTargets = !!settings.allTargets;
 		const setOff = (key) => (on) => {
 			const off = { ...settings.off };
 			if (on) delete off[key];
@@ -113,7 +114,7 @@
 		const onLists = lists.filter((list) => !isOff(list)).map((list) => {
 			const key = `${host}|${list.listId}`;
 			const intervalMin = settings.intervals[key] ?? DEFAULT_INTERVAL_MIN;
-			return { list, key, intervalMin, needs: core.listNeeds(list.slots, { intervalMin, troopSpeed, tsLevel }) };
+			return { list, key, intervalMin, needs: core.listNeeds(list.slots, { intervalMin, troopSpeed, tsLevel, allTargets }) };
 		});
 		const cardOf = new Map(onLists.map((entry) => [entry, listCard(entry)]));
 		function listCard({ list, key, intervalMin, needs }) {
@@ -127,7 +128,7 @@
 			);
 			const units = el('div', 'tn__units');
 			units.append(...needs.units.map(unitChip));
-			if (!needs.units.length) units.append(el('span', 'tn__meta', 'No enabled slots with known troops.'));
+			if (!needs.units.length) units.append(el('span', 'tn__meta', allTargets ? 'No slots with known troops.' : 'No enabled slots with known troops.'));
 			card.append(head, units);
 			if (needs.skipped) card.append(el('p', 'tn__warn', `${needs.skipped} slot${needs.skipped === 1 ? '' : 's'} not counted: unknown troops or distance.`));
 			return card;
@@ -146,7 +147,7 @@
 			top.append(el('h2', 'tn__name', village ? `Total · ${village}` : 'Total'), el('span', 'tn__meta', `${count} list${count === 1 ? '' : 's'}`));
 			const row = el('div', 'tn__units');
 			row.append(...units.map(unitChip));
-			if (!units.length) row.append(el('span', 'tn__meta', 'No enabled slots with known troops.'));
+			if (!units.length) row.append(el('span', 'tn__meta', allTargets ? 'No slots with known troops.' : 'No enabled slots with known troops.'));
 			total.append(top, row);
 			group.append(total, ...entries.map((entry) => cardOf.get(entry)));
 			return group;
@@ -171,7 +172,16 @@
 			hostSelect.value = Server.pick(hosts);
 			const host = hostSelect.value;
 			const settings = settingsOf();
-			tsWrap.replaceChildren(numberField('Tournament Square', settings.ts[host] ?? 0, 0, 20, (v) => save({ ts: { ...settings.ts, [host]: clampInt(v, 0, 20, 0) } })));
+			const allLabel = el('label', 'tn__field');
+			const allInput = el('input', 'switch');
+			allInput.type = 'checkbox';
+			allInput.checked = !!settings.allTargets;
+			allInput.addEventListener('change', () => save({ allTargets: allInput.checked }));
+			allLabel.append(allInput, el('span', null, 'All targets'));
+			tsWrap.replaceChildren(
+				allLabel,
+				numberField('Tournament Square', settings.ts[host] ?? 0, 0, 20, (v) => save({ ts: { ...settings.ts, [host]: clampInt(v, 0, 20, 0) } })),
+			);
 			const lists = listsFor(data[SLOTS_KEY], host);
 			if (!lists.length) {
 				root.replaceChildren(el('p', 'ft__empty', 'Open the Farm List page and expand each list to record its slots.'));

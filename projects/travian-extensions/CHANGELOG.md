@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.31 — 2026-12-17
+
+- Troops needed: new **All targets** switch counts deactivated targets too, not just active ones.
+
 ## TravAlarm 3.97 — 2026-12-17
 
 - A finished alarm now counts up as a negative overdue time (for example `-1:05`) instead of showing DONE, on its card and in the collapsed section header.
