@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.28 — 2026-12-17
+
+- Farm list: Start buttons showing a timer have one fixed width, so their left edges line up whatever the target count.
+
 ## Oasis Finder 70.84 — 2026-12-17
 
 - Farm list: distance and troops values are right-aligned under their headers, the same as population.

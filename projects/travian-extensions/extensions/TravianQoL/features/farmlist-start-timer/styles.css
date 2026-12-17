@@ -5,6 +5,12 @@ button:has(> .qol-fl-left) {
 	position: relative;
 	color: transparent !important;
 }
+/* The hidden label "Start (n)" varies with the target count; a fixed width
+   keeps every timed Start button's left edge in line. */
+button.startFarmList:has(> .qol-fl-left) {
+	width: 110px !important;
+	min-width: 110px !important;
+}
 button:has(> .qol-fl-left) > :not(.qol-fl-left) {
 	visibility: hidden !important;
 }
