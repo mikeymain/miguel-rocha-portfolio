@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.84 — 2026-12-17
+
+- Farm list: distance and troops values are right-aligned under their headers, the same as population.
+
 ## Oasis Finder 70.83 — 2026-12-16
 
 - Farm list: smaller gaps between the coordinates, distance, troops, last raid and menu columns. Distance is left-aligned; the freed width goes to the target name.
