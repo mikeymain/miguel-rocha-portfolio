@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 3.98 — 2026-12-17
+
+- Farm List alarms still flash when due but no longer play a sound. Existing installs are muted once; turn the sound back on with the **Farm List** switch in the sound settings.
+
 ## Travian QoL 1.9.31 — 2026-12-17
 
 - Troops needed: new **All targets** switch counts deactivated targets too, not just active ones.
