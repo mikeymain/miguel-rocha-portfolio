@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 3.97 — 2026-12-17
+
+- A finished alarm now counts up as a negative overdue time (for example `-1:05`) instead of showing DONE, on its card and in the collapsed section header.
+
 ## Travian QoL 1.9.30 — 2026-12-17
 
 - Fix: **Open Unread** no longer appears on a single report page. It shows only on the report list, next to Delete all reports.
