@@ -44,7 +44,10 @@ chrome.runtime.onMessage.addListener((request, sender) => {
 		// Restart travAlarm Farm List cards with the same period; ignore when it is not installed.
 		const intervals = request.intervals.filter((ms) => Number.isFinite(ms) && ms > 0 && ms <= MAX_FARM_INTERVAL_MS);
 		if (!intervals.length || !Number.isFinite(request.at)) return;
-		chrome.runtime.sendMessage(TRAVALARM_ID, { type: 'FARM_LISTS_STARTED', intervals, at: request.at })
+		// The game host lets travAlarm name a new Farm List card for that server.
+		const host = typeof request.host === 'string' && /^[a-z0-9.-]+\.travian\.[a-z.]+$/i.test(request.host)
+			? { host: request.host } : {};
+		chrome.runtime.sendMessage(TRAVALARM_ID, { type: 'FARM_LISTS_STARTED', intervals, at: request.at, ...host })
 			.catch(() => {});
 		return;
 	}

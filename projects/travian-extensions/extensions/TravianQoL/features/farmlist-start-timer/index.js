@@ -4,7 +4,8 @@
 // Start all shows the time until the first list is due. Once due, the time
 // counts on as a negative overdue time. Lists with every target deactivated
 // (disabled Start) show no timer. A start also restarts travAlarm's sidebar
-// Farm List cards that use the same period, so both timers match.
+// Farm List cards that use the same period, so both timers match, and adds a
+// card for a period that has none (e.g. a 6 and a 10 minute list).
 //
 // Compliance note: reads trusted clicks only, never blocks or sends them. No
 // fetches. Adds one text span inside each waiting Start button.
@@ -147,7 +148,7 @@
 		chrome.storage.local.set({ [STARTS_KEY]: starts });
 		const intervals = [...new Set(keys.map((key) => core().intervalMs(settings, key)))];
 		try {
-			chrome.runtime?.sendMessage?.({ action: 'qol_farm_started', intervals, at: now })?.catch?.(() => {});
+			chrome.runtime?.sendMessage?.({ action: 'qol_farm_started', intervals, at: now, host: host() })?.catch?.(() => {});
 		} catch {
 			// Extension reloaded: the page keeps working, the sidebar is not restarted.
 		}
@@ -157,7 +158,7 @@
 	window.TravianQoL.register({
 		id: 'farmlist-start-timer',
 		label: 'Farm list start timer',
-		description: 'Start buttons show the time left until the list is due again (negative once overdue), from its Every (min) setting on the Troops needed tab. Starting also restarts the matching travAlarm Farm List card.',
+		description: 'Start buttons show the time left until the list is due again (negative once overdue), from its Every (min) setting on the Troops needed tab. Starting also restarts the travAlarm Farm List card with that period, or adds one.',
 		init() {
 			if (!isFarmListPage() || clickHandler) return;
 			chrome.storage.local.get([STARTS_KEY, SETTINGS_KEY], (res) => {

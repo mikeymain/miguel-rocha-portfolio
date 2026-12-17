@@ -816,6 +816,15 @@ function handleMessage(msg, sender, sendResponse) {
 // same period from that moment, so both timers show the same time.
 const FARM_START_MAX_SKEW_MS = 60000;
 const FARM_START_MAX_INTERVAL_MS = 1440 * 60000;
+const REGION_SHORT = { europe: "eur", america: "ame", arabia: "ara", international: "int",
+  hispano: "esp", nordic: "nor", balkans: "blk", asia: "asi", com: "" };
+/** Same "[tag]" the content script builds from the game host (state.js generateServerTag). */
+function serverTagFromHost(host) {
+  if (typeof host !== "string" || !/^[a-z0-9.-]+\.travian\.[a-z.]+$/i.test(host)) return null;
+  const parts = host.replace(/^www\./, "").replace(/\.travian\.[a-z]+$/, "")
+    .split(".").map((part) => REGION_SHORT[part] ?? part).filter((p) => p !== "");
+  return parts.length ? `[${parts.join(".")}]` : null;
+}
 function restartFarmListsFromStart(msg) {
   const at = Number(msg.at);
   const now = Date.now();
@@ -832,6 +841,28 @@ function restartFarmListsFromStart(msg) {
     alarm.silenced = false;
     logFarmRestart(alarm, "FARM_LISTS_STARTED", previousTime, null);
     changed = true;
+  }
+  // A period with no Farm List card on that server gets one, e.g. "6m Farm List [s1]".
+  const tag = serverTagFromHost(msg.host);
+  if (tag) {
+    for (const interval of intervals) {
+      const exists = alarms.some((a) => a.customType === "farmlist" &&
+        Number(a.recurring) === interval && a.name.endsWith(tag));
+      if (exists) continue;
+      alarms.push({
+        id: generateId(),
+        name: `${+(interval / 60000).toFixed(2)}m Farm List ${tag}`,
+        scheduledTime: at + interval,
+        createdAt: at,
+        notified: false,
+        silenced: false,
+        recurring: interval,
+        customType: "farmlist",
+        isPinned: false,
+        noSound: false,
+      });
+      changed = true;
+    }
   }
   if (changed) runAlarmTick();
   return changed;
