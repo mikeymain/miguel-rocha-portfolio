@@ -141,3 +141,41 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 	sendResponse({ ok: true, count: urls.length });
 	openOasisTabs(urls, sender.tab);
 });
+
+// Data of servers not used for SERVER_IDLE_DAYS is deleted, so old servers
+// cannot fill storage again. Every server key is "<prefix>_<host>"; content
+// scripts stamp la_<host> on use (constants.js). A server with data but no
+// stamp yet gets one now, so existing data has the full idle period.
+const SERVER_IDLE_DAYS = 30;
+const SERVER_KEY = /^[a-z0-9]+_([a-z0-9.-]+\.travian\.com)$/i;
+
+function staleServerKeys(all, now) {
+	const hosts = new Map();
+	for (const key of Object.keys(all)) {
+		const host = key.match(SERVER_KEY)?.[1];
+		if (!host) continue;
+		if (!hosts.has(host)) hosts.set(host, []);
+		hosts.get(host).push(key);
+	}
+	const remove = [];
+	const stamp = {};
+	for (const [host, keys] of hosts) {
+		const last = Number(all['la_' + host]);
+		if (!Number.isFinite(last) || last <= 0) stamp['la_' + host] = now;
+		else if (now - last > SERVER_IDLE_DAYS * 86400000) remove.push(...keys);
+	}
+	return { remove, stamp };
+}
+
+async function pruneStaleServers() {
+	try {
+		const { remove, stamp } = staleServerKeys(await chrome.storage.local.get(null), Date.now());
+		if (Object.keys(stamp).length) await chrome.storage.local.set(stamp);
+		if (remove.length) await chrome.storage.local.remove(remove);
+	} catch (e) {
+		console.warn('[OasisCalc] Could not prune old server data', e);
+	}
+}
+
+chrome.runtime.onStartup?.addListener(pruneStaleServers);
+chrome.runtime.onInstalled?.addListener(pruneStaleServers);

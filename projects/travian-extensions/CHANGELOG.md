@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.88 — 2026-12-17
+
+- Data of servers whose map has not been opened for 30 days is deleted automatically, so old servers no longer fill storage.
+
 ## TravAlarm 3.98 — 2026-12-17
 
 - Farm List alarms still flash when due but no longer play a sound. Existing installs are muted once; turn the sound back on with the **Farm List** switch in the sound settings.
