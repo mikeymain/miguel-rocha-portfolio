@@ -1,5 +1,12 @@
 # Changelog
 
+## InactiveSearch Map Opener 5.2.0 — 2026-12-17
+
+- Each result shows how long the village and its player have gone without a population increase, from InactiveSearch's player pages plus a local 30-day village history.
+- Villages already on your InactiveSearch farmlist are marked and, with **Exclude my farmlist** (on by default), are no longer opened.
+- New filters: Natars, minimum village/player inactive days, account population, village count, tribes, and alliance (only, exclude, or no alliance). Filtered rows are neither added nor opened.
+- New **Scan** button previews the result without adding or opening anything.
+
 ## Oasis Finder 70.86 — 2026-12-17
 
 - Farm list: animals seen on the map reach the farm list again. The map's first view on load was missed, and scans made shortly before leaving the map were not saved.

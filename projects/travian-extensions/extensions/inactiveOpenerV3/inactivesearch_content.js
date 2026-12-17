@@ -8,7 +8,14 @@ const MAX_PAGES = 100;
 
 let statusDiv = null;
 let startBtn = null;
+let scanBtn = null;
 let runId = 0;
+let filters = { ...IO.DEFAULT_FILTERS };
+let filterPanel = null;
+// Last scan: { href, filtersJson, rows (no el), players, history, sid, btnCount, pages }.
+let lastScan = null;
+
+const todayUtc = () => new Date().toISOString().slice(0, 10);
 
 // Status colours, all >= 4.5:1 on the white panel.
 const COLOR_INFO = "#1a5fa8";
@@ -24,10 +31,12 @@ function setStatus(text, color = COLOR_INFO) {
 
 // Disable Start while a run is active so it cannot be started twice.
 function setRunning(running) {
-	if (!startBtn) return;
-	startBtn.disabled = running;
-	startBtn.style.opacity = running ? "0.6" : "1";
-	startBtn.style.cursor = running ? "not-allowed" : "pointer";
+	for (const btn of [startBtn, scanBtn]) {
+		if (!btn) continue;
+		btn.disabled = running;
+		btn.style.opacity = running ? "0.6" : "1";
+		btn.style.cursor = running ? "not-allowed" : "pointer";
+	}
 }
 
 // Hover, active and focus states for the panel controls.
@@ -40,6 +49,9 @@ function injectStyles() {
 #is-automator-panel button:active:not(:disabled) { filter: brightness(0.76); }
 #is-automator-panel button:focus-visible,
 #is-automator-panel input:focus-visible { outline: 2px solid #1a5fa8; outline-offset: 2px; }
+tr.io-dropped { opacity: .45; }
+.io-badge, .io-listed { display: block; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.io-listed { color: #2f7d00; }
 `;
 	(document.head || document.documentElement).appendChild(style);
 }
@@ -218,7 +230,27 @@ function addControls() {
 		setRunning(false);
 	};
 
+	scanBtn = document.createElement("button");
+	scanBtn.type = "button";
+	scanBtn.textContent = "Scan";
+	Object.assign(scanBtn.style, btnStyle("#555"));
+	scanBtn.onclick = () => {
+		const hadFocus = document.activeElement === scanBtn;
+		setRunning(true);
+		if (hadFocus) stopBtn.focus();
+		const run = scanOnly();
+		const myRun = runId;
+		const done = () => {
+			if (runId === myRun) setRunning(false);
+		};
+		run.then(done, (e) => {
+			setStatus(`Scan failed: ${e.message}`, COLOR_ERROR);
+			done();
+		});
+	};
+
 	btnContainer.appendChild(startBtn);
+	btnContainer.appendChild(scanBtn);
 	btnContainer.appendChild(stopBtn);
 
 	// --- Sort by population (reorders the current results page) ---
@@ -248,12 +280,18 @@ function addControls() {
 	statusDiv.style.color = "#555";
 	statusDiv.textContent = "Ready.";
 
+	const filtersDiv = document.createElement("div");
 	body.appendChild(settingsDiv);
+	body.appendChild(filtersDiv);
 	body.appendChild(btnContainer);
 	body.appendChild(sortBtn);
 	div.appendChild(body);
 	div.appendChild(statusDiv);
 	document.body.appendChild(div);
+	IO.loadFilters().then((loaded) => {
+		filters = loaded;
+		filterPanel = IO.buildFilterPanel(filtersDiv, filters, onFiltersChanged, scanOptions());
+	});
 }
 
 // --- LOGIC ---
@@ -288,37 +326,38 @@ function sortVillagesByPopulation(descending = true) {
 	return true;
 }
 
-// Fetch every results page (the site keeps the active filters server-side, so
-// "?page=N" returns the same filtered search), collect coordinates, then hand
-// the karte.php URLs to the background to open as tabs. Every village is first
-// added to the InactiveSearch farmlist. That happens only
-// after every page is read, in case added villages drop out of the results and
-// shift the later pages.
-async function collectAndOpen(openInBackground) {
-	const myRun = ++runId;
-	const serverDomain = getServerDomain();
-	if (!serverDomain) {
-		setStatus("Could not detect server domain in URL.", COLOR_ERROR);
-		return;
-	}
+// Every filter that needs no player data: farmlist, tribe, alliance. Player data is
+// only fetched for rows that survive them.
+function cheapFilters() {
+	return {
+		...filters,
+		minVillageInactive: 0,
+		minPlayerInactive: 0,
+		accountPopMin: null,
+		accountPopMax: null,
+		villagesMin: null,
+		villagesMax: null,
+	};
+}
 
+// Fetch every results page (the site keeps the active filters server-side, so
+// "?page=N" returns the same filtered search) and parse the rows. Returns
+// { rows, sid, btnCount, pages }, or null when stopped or nothing was found.
+async function gatherRows(myRun) {
 	const seen = new Set();
-	const urls = [];
-	const vids = new Set();
+	const rows = [];
 	let sid = null;
-	let farmlistBtnCount = 0;
+	let btnCount = 0;
 	const addFrom = (doc) => {
 		let added = 0;
-		for (const { x, y } of scrapeCoords(doc)) {
-			const key = `${x}|${y}`;
+		for (const row of IO.parseRows(doc)) {
+			const key = row.vid ?? `${row.x}|${row.y}`;
 			if (seen.has(key)) continue;
 			seen.add(key);
-			urls.push(`https://${serverDomain}/karte.php?x=${x}&y=${y}`);
+			rows.push(row);
 			added++;
 		}
-		const buttons = farmlistButtons(doc);
-		farmlistBtnCount += buttons.length;
-		for (const vid of unlistedVids(buttons)) vids.add(vid);
+		btnCount += farmlistButtons(doc).length;
 		sid ??= doc.querySelector("table.table-inactives")?.dataset.sid ?? null;
 		return added;
 	};
@@ -329,7 +368,7 @@ async function collectAndOpen(openInBackground) {
 
 	while (true) {
 		const added = addFrom(doc);
-		setStatus(`Page ${pageNum}: +${added}. Total: ${urls.length}`);
+		setStatus(`Page ${pageNum}: +${added}. Total: ${rows.length}`);
 
 		const nextHref = findNextHref(doc);
 		if (!nextHref || pageNum >= MAX_PAGES) break;
@@ -338,40 +377,151 @@ async function collectAndOpen(openInBackground) {
 		visited.add(nextUrl);
 
 		await new Promise((r) => setTimeout(r, jitter(200)));
-		if (runId !== myRun) return;
+		if (runId !== myRun) return null;
 
 		try {
 			const res = await fetch(nextUrl, { credentials: "include" });
 			if (!res.ok) throw new Error(`HTTP ${res.status}`);
 			doc = new DOMParser().parseFromString(await res.text(), "text/html");
 		} catch (e) {
-			setStatus(`Failed loading page ${pageNum + 1}: ${e.message}. Opening ${urls.length} found so far.`, COLOR_WARN);
+			setStatus(`Failed loading page ${pageNum + 1}: ${e.message}. Using ${rows.length} found so far.`, COLOR_WARN);
 			break;
 		}
-		if (runId !== myRun) return;
+		if (runId !== myRun) return null;
 		pageNum++;
 	}
 
-	if (urls.length === 0) {
+	if (rows.length === 0) {
 		setStatus("No villages found.", COLOR_ERROR);
+		return null;
+	}
+	return { rows, sid, btnCount, pages: pageNum };
+}
+
+// Player data for the rows that pass the cheap filters. Natars (uid 1) are skipped.
+async function loadPlayers(rows, serverDomain, myRun, today) {
+	const { kept } = IO.applyFilters(rows, new Map(), new Map(), cheapFilters(), today);
+	const uids = [...new Set(kept.map((r) => r.uid).filter((uid) => uid && uid !== "1"))];
+	if (uids.length === 0) return new Map();
+	const players = await IO.fetchPlayers(uids, serverDomain, {
+		onProgress: (done, total) => setStatus(`Players: ${done} / ${total}`),
+		isCancelled: () => runId !== myRun,
+		today,
+	});
+	return runId === myRun ? players : null;
+}
+
+// Pages, player data and local history for one search. Null when stopped or failed.
+async function runScan(myRun, serverDomain, today) {
+	const gathered = await gatherRows(myRun);
+	if (!gathered) return null;
+	try {
+		const players = await loadPlayers(gathered.rows, serverDomain, myRun, today);
+		if (!players) return null;
+		const history = await IO.updateLocalHistory(serverDomain, gathered.rows, today);
+		if (runId !== myRun) return null;
+		return {
+			...gathered,
+			rows: gathered.rows.map(({ el, ...row }) => row),
+			players,
+			history,
+			href: location.href,
+			filtersJson: JSON.stringify(filters),
+		};
+	} catch (e) {
+		setStatus(`Player data failed: ${e.message}`, COLOR_ERROR);
+		return null;
+	}
+}
+
+const scanMatches = (scan) => scan && scan.href === location.href && scan.filtersJson === JSON.stringify(filters);
+
+// Options for the filter panel: alliances and tribes present in the results.
+function scanOptions(scan = lastScan) {
+	const rows = scan?.rows ?? [];
+	const alliances = [...new Set(rows.map((r) => r.alliance).filter(Boolean))].sort();
+	const tribes = [...new Set(rows.map((r) => r.tribe).filter((t) => t > 0))].sort((a, b) => a - b);
+	return { alliances, tribes };
+}
+
+// Filter the scanned rows, annotate the page and show the summary.
+function applyAndAnnotate(scan, today) {
+	const { kept, dropped } = IO.applyFilters(scan.rows, scan.players, scan.history, filters, today);
+	IO.annotateRows(scan.rows, scan.players, scan.history, filters, today);
+	setStatus(IO.formatDropped(kept.length, scan.rows.length, dropped));
+	return kept;
+}
+
+function onFiltersChanged(next) {
+	filters = next;
+	if (lastScan) applyAndAnnotate(lastScan, todayUtc());
+}
+
+// Scan: collect, fetch player data, filter and annotate. No farmlist POSTs, no tabs.
+async function scanOnly() {
+	const myRun = ++runId;
+	const serverDomain = getServerDomain();
+	if (!serverDomain) {
+		setStatus("Could not detect server domain in URL.", COLOR_ERROR);
+		return;
+	}
+	const today = todayUtc();
+	const scan = await runScan(myRun, serverDomain, today);
+	if (!scan || runId !== myRun) return;
+	lastScan = scan;
+	applyAndAnnotate(scan, today);
+	filterPanel?.update(filters, scanOptions(scan));
+}
+
+// Collect and filter the villages, add the unlisted ones to the InactiveSearch
+// farmlist, then hand the karte.php URLs to the background to open as tabs. Adding
+// happens only after every page is read, in case added villages drop out of the
+// results and shift the later pages. Reuses the last scan when the page and filters
+// are unchanged.
+async function collectAndOpen(openInBackground) {
+	const myRun = ++runId;
+	const serverDomain = getServerDomain();
+	if (!serverDomain) {
+		setStatus("Could not detect server domain in URL.", COLOR_ERROR);
+		return;
+	}
+	const today = todayUtc();
+	const scan = scanMatches(lastScan) ? lastScan : await runScan(myRun, serverDomain, today);
+	if (!scan || runId !== myRun) return;
+	lastScan = scan;
+
+	const kept = applyAndAnnotate(scan, today);
+	filterPanel?.update(filters, scanOptions(scan));
+	if (kept.length === 0) {
+		setStatus("No villages match the filters.", COLOR_ERROR);
 		return;
 	}
 
-	if (farmlistBtnCount === 0 || !sid) {
+	const toAdd = kept.filter((row) => !row.listed);
+	if (toAdd.length > 0 && (scan.btnCount === 0 || !scan.sid)) {
 		setStatus("No Add to farmlist buttons found. Are you signed in to InactiveSearch?", COLOR_ERROR);
 		return;
 	}
-	// Villages already on the farmlist have their button hidden and are skipped.
+	const vids = toAdd.map((row) => row.vid).filter(Boolean);
 	try {
-		if (!(await addVillagesToFarmlist([...vids], sid, myRun))) return;
+		if (vids.length > 0 && !(await addVillagesToFarmlist(vids, scan.sid, myRun))) return;
 	} catch (e) {
 		setStatus(`Add to farmlist failed: ${e.message}`, COLOR_ERROR);
 		return;
 	}
+	markListed(scan, vids);
 
-	setStatus(`Opening ${urls.length} villages from ${pageNum} page(s)...`);
+	const urls = kept.map(({ x, y }) => `https://${serverDomain}/karte.php?x=${x}&y=${y}`);
+	setStatus(`Opening ${urls.length} villages from ${scan.pages} page(s)...`);
 	browser.runtime.sendMessage({ type: "START_QUEUE", urls, openInBackground });
 	return true;
+}
+
+// Rows just added to the farmlist are listed from now on, so a rerun from the
+// cached scan does not post them again.
+function markListed(scan, vids) {
+	const added = new Set(vids);
+	lastScan = { ...scan, rows: scan.rows.map((row) => (added.has(row.vid) ? { ...row, listed: true } : row)) };
 }
 
 // The "Add to farmlist" button (lucide list-plus icon) on each result row, only
@@ -388,17 +538,6 @@ function farmlistButtons(doc) {
 
 const farmlistVid = (btn) =>
 	btn.getAttribute("data-vid") || btn.closest("[data-vid]")?.getAttribute("data-vid") || null;
-
-// Village ids behind the list-plus buttons that are still visible.
-function unlistedVids(buttons) {
-	const out = [];
-	for (const btn of buttons) {
-		if (btn.classList.contains("hidden") || btn.closest("tr")?.classList.contains("hide-farm")) continue;
-		const vid = farmlistVid(btn);
-		if (vid) out.push(vid);
-	}
-	return out;
-}
 
 const FARMLIST_START_BATCH = 4;
 const FARMLIST_MAX_BATCH = 10;
@@ -506,19 +645,6 @@ async function postFarmlistAdd(vid, sid, token) {
 	} catch {
 		return { status: 503, data: {}, retryAfterSec: 0 };
 	}
-}
-
-// Read "(x|y)" coordinates from the results table rows.
-function scrapeCoords(doc) {
-	const out = [];
-	const re = /\(?\s*(-?\d{1,4})\s*\|\s*(-?\d{1,4})\s*\)?/;
-	let cells = doc.querySelectorAll("table.table-inactives tbody td.coords");
-	if (cells.length === 0) cells = doc.querySelectorAll("table.table-inactives tbody tr");
-	cells.forEach((cell) => {
-		const m = cell.textContent.match(re);
-		if (m) out.push({ x: parseInt(m[1], 10), y: parseInt(m[2], 10) });
-	});
-	return out;
 }
 
 // The pager is a pair of a.btn-pagination links with lucide chevron icons; the
