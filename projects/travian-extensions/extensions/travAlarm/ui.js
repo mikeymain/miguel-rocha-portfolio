@@ -607,17 +607,12 @@ function rebuildUI() {
       );
     }
 
-    // Done badge: show count of done alarms in collapsed header
+    // Done badge: overdue time of the oldest done alarm in the collapsed header
     const doneCount = alarms.filter((a) => a.scheduledTime <= now).length;
     const doneBadge = section.querySelector(".tw-section-done-badge");
     if (doneBadge) {
-      if (doneCount > 0) {
-        doneBadge.textContent = "DONE";
-        doneBadge.style.display = "";
-      } else {
-        doneBadge.textContent = "";
-        doneBadge.style.display = "none";
-      }
+      doneBadge.textContent = doneCount ? overdueText(soonestAlarm.scheduledTime, now) : "";
+      doneBadge.style.display = doneCount ? "" : "none";
     }
 
     // Flash the section header when ALL alarms in this category are done
@@ -1103,6 +1098,11 @@ async function deleteAlarms(alarms) {
 // TICK (TIMER UPDATE) — once per second, driven from content.js
 // ==========================================
 let _doneCount = -1;
+
+/** Negative overdue time shown by a done alarm instead of a "done" label. */
+function overdueText(scheduledTime, now) {
+  return `-${formatHMS(Math.max(0, Math.floor((now - scheduledTime) / 1000)))}`;
+}
 const _finishFormat = new Intl.DateTimeFormat([], {
   hour: "2-digit",
   minute: "2-digit",
@@ -1217,7 +1217,8 @@ function tick() {
 
     const doneBadge = header.querySelector(".tw-section-done-badge");
     if (doneBadge) {
-      doneBadge.textContent = done ? "DONE" : "";
+      const oldest = Math.min(...alarms.map((a) => a.scheduledTime));
+      doneBadge.textContent = done ? overdueText(oldest, now) : "";
       doneBadge.style.display = done ? "" : "none";
     }
 
@@ -1252,9 +1253,8 @@ function tick() {
 
     const s = Math.max(0, Math.ceil(remaining / 1000));
     const isSilenced = silencedAlarms.has(uniqueId) || a.silenced;
-    // Farm List cards count on past zero as a negative overdue time.
-    const overdue = a.customType === "farmlist" ? Math.floor(-remaining / 1000) : 0;
-    const newText = overdue > 0 ? `-${formatHMS(overdue)}` : s === 0 ? "DONE" : formatHMS(s);
+    // Done alarms count on past zero as a negative overdue time.
+    const newText = s === 0 ? overdueText(a.scheduledTime, now) : formatHMS(s);
     if (ref.lastText !== newText) ref.timeNode.textContent = newText;
     ref.lastText = newText;
 
