@@ -12,15 +12,18 @@ let _dbLoaded = false;
 // Same race: early tile batches would persist an empty resultsMap over history.
 let _scanLoaded = false;
 
-let _scanSaveTimer = 0;
-let _scanSavePending = false;
+// Saved per map response, like saveOasisBonuses: a 2s debounce lost the
+// scans of a map left soon after loading, because the visibilitychange flush
+// started an async merge that died with the page and the pagehide fallback
+// then found nothing pending. Writes are chained; scans arriving during a
+// write are coalesced into one follow-up write.
+let _scanWriting = false;
+let _scanDirty = false;
 // Another map tab may have saved fresher scans; merge by newest scannedAt
 // instead of overwriting storage with this tab's whole list. Oases resolved
 // here as occupied/empty are dropped. merge=false is the unload fallback,
 // where an async read-then-write may not finish.
 function writeScanData(merge = true) {
-  clearTimeout(_scanSaveTimer);
-  _scanSavePending = false;
   const snapshot = Array.from(resultsMap.entries());
   const resolved = new Set(resolvedOases);
   const save = (entries) => browser.storage.local.set({ [SCAN_DATA_KEY]: entries });
@@ -40,17 +43,21 @@ function writeScanData(merge = true) {
 function saveScanData() {
   // INVARIANT: never remove this guard — see learnings.md storage-corruption entries
   if (!_scanLoaded) return;
-  clearTimeout(_scanSaveTimer);
-  _scanSavePending = true;
-  _scanSaveTimer = setTimeout(() => writeScanData(), 2000);
+  _scanDirty = true;
+  if (_scanWriting) return;
+  _scanWriting = true;
+  (async () => {
+    while (_scanDirty) {
+      _scanDirty = false;
+      try { await writeScanData(); } catch (_) { /* next scan retries */ }
+    }
+    _scanWriting = false;
+  })();
 }
-// Leaving the map within the debounce window must not drop the latest scan.
-function flushScanData(merge = true) {
-  if (_scanLoaded && _scanSavePending) writeScanData(merge);
-}
-window.addEventListener?.("pagehide", () => flushScanData(false));
-document.addEventListener?.("visibilitychange", () => {
-  if (document.visibilityState === "hidden") flushScanData();
+// Leaving the map mid-write must not drop the latest scan: write this tab's
+// list without the async read, which may not finish during unload.
+window.addEventListener?.("pagehide", () => {
+  if (_scanLoaded && (_scanWriting || _scanDirty)) writeScanData(false);
 });
 
 function loadScanData() {

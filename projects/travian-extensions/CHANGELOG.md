@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.86 — 2026-12-17
+
+- Farm list: animals seen on the map reach the farm list again. The map's first view on load was missed, and scans made shortly before leaving the map were not saved.
+
 ## Travian QoL 1.9.29 — 2026-12-17
 
 - Fix: ticking some targets and pressing **Start** sent the whole list. With only some targets ticked, the game now sends just those; the sorted raid order applies when every active target is ticked.

@@ -45,3 +45,7 @@ document.addEventListener(_EVT_TD, (e) => {
     console.error("[OasisCalc] Failed to analyse a tile batch", err);
   }
 });
+
+// page-bridge.js holds batches until this side listens (see there).
+document.addEventListener("oasiscalc:map-ping:v1", () => document.dispatchEvent(new CustomEvent("oasiscalc:map-ready:v1")));
+document.dispatchEvent(new CustomEvent("oasiscalc:map-ready:v1"));

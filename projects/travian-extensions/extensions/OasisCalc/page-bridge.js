@@ -5,6 +5,23 @@
  */
 (function () {
   const _td = "oasiscalc:map-data:v1";
+  // Runs at document_start so the map's first map/position call is caught,
+  // which is before bridge.js (document_end) listens. Batches wait until it
+  // answers; the ping covers either load order.
+  const _ready = "oasiscalc:map-ready:v1";
+  const _ping = "oasiscalc:map-ping:v1";
+  let _listening = false;
+  const _queue = [];
+  function _send(json) {
+    if (!_listening) { _queue.push(json); return; }
+    document.dispatchEvent(new CustomEvent(_td, { detail: json }));
+  }
+  document.addEventListener(_ready, function () {
+    if (_listening) return;
+    _listening = true;
+    _queue.splice(0).forEach(_send);
+  });
+  document.dispatchEvent(new CustomEvent(_ping));
 
   let _wrapped = false;
 
@@ -31,9 +48,7 @@
           const _origSuccess = wrapped.success || function () {};
           wrapped.success = function (data) {
             try {
-              document.dispatchEvent(
-                new CustomEvent(_td, { detail: JSON.stringify(data) }),
-              );
+              _send(JSON.stringify(data));
             } catch (_) {}
             return _origSuccess.apply(this, arguments);
           };
