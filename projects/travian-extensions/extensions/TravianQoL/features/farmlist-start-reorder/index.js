@@ -48,11 +48,13 @@
 		if (!wrapper) return null;
 		const listIdEl = wrapper.querySelector('input[data-farm-list-id]');
 		const listId = listIdEl?.dataset?.farmListId ?? null;
-		// Only the ticked targets: the game's Start sends just those.
-		const rows = wrapper.querySelectorAll(
-			'tr.slot:not(.disabled) input[data-slot-id]:checked',
-		);
-		const slotIds = [...rows].map((input) => input.dataset.slotId);
+		const active = [...wrapper.querySelectorAll('tr.slot:not(.disabled) input[data-slot-id]')];
+		const ticked = active.filter((input) => input.checked);
+		// Only replay when every active target is ticked. The server can
+		// ignore a replayed subset and send the whole list, so a partial
+		// selection is left to the game's own Start, which sends just those.
+		if (ticked.length !== active.length) return { listId, slotIds: [] };
+		const slotIds = ticked.map((input) => input.dataset.slotId);
 		return { listId, slotIds };
 	}
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.29 — 2026-12-17
+
+- Fix: ticking some targets and pressing **Start** sent the whole list. With only some targets ticked, the game now sends just those; the sorted raid order applies when every active target is ticked.
+
 ## Oasis Finder 70.85 — 2026-12-17
 
 - Farm list: opening an oasis on the map now updates its animals and age on the farm list. The map reuses cached tiles while panning, so the counts it showed could stay old.
