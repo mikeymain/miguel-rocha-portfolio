@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.34 — 2026-12-17
+
+- Farm list shift-click ticks the range even when the previous click was on a row's text rather than its checkbox. The range now takes the state the shift-clicked box toggles to.
+
 ## Travian QoL 1.9.33 — 2026-12-17
 
 - Farm list shift-click selects again: tick a target, then shift-click another to tick every target between them. Shift- and Ctrl-clicks directly on a checkbox now stick.

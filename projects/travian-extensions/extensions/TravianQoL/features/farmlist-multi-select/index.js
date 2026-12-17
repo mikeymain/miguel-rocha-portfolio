@@ -202,9 +202,10 @@
 				const a = boxes.indexOf(anchor);
 				const b = boxes.indexOf(checkbox);
 				const [lo, hi] = a < b ? [a, b] : [b, a];
-				// The range takes the anchor's state: tick a row, shift-click
-				// another, and everything between is ticked (file-manager style).
-				const value = anchor.checked;
+				// The range takes the state the shift-clicked box would toggle
+				// to (Gmail style), so an unticked anchor, e.g. from clicking a
+				// row's text, still ticks the range.
+				const value = !checkbox.checked;
 				for (let i = lo; i <= hi; i++) setChecked(boxes[i], value);
 			} else {
 				// Ctrl/Cmd-click, or shift-click without a valid anchor — toggle this row.
