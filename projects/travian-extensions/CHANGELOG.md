@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.33 — 2026-12-17
+
+- Farm list shift-click selects again: tick a target, then shift-click another to tick every target between them. Shift- and Ctrl-clicks directly on a checkbox now stick.
+
 ## TravAlarm 4.00 — 2026-12-17
 
 - Farm List alarms play a sound again when due. Installs muted by 3.98 are unmuted once. Clicking a ringing Farm List card silences it without restarting the timer.

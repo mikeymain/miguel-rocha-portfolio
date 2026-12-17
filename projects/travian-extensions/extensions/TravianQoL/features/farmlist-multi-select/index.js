@@ -191,21 +191,26 @@
 
 		const boxes = getCheckboxes(list);
 		const anchor = anchors.get(list);
-
-		if (shift && anchor && boxes.includes(anchor) && anchor !== checkbox) {
-			const a = boxes.indexOf(anchor);
-			const b = boxes.indexOf(checkbox);
-			const [lo, hi] = a < b ? [a, b] : [b, a];
-			// Range gets set to the *opposite* of the anchor's current state so
-			// shift-click on an already-checked anchor unchecks the range, which
-			// matches the mental model of "extend the selection from there".
-			const value = !anchor.checked;
-			for (let i = lo; i <= hi; i++) setChecked(boxes[i], value);
-		} else {
-			// Ctrl/Cmd-click, or shift-click without a valid anchor — toggle this row.
-			setChecked(checkbox, !checkbox.checked);
-		}
 		anchors.set(list, checkbox);
+
+		// Apply after this click finishes dispatching. When the click lands on
+		// the checkbox itself, the browser has already flipped it and will flip
+		// it back because of preventDefault, and click() on it is ignored while
+		// its own click is in progress. Deferring sees the original state.
+		setTimeout(() => {
+			if (shift && anchor && boxes.includes(anchor) && anchor !== checkbox) {
+				const a = boxes.indexOf(anchor);
+				const b = boxes.indexOf(checkbox);
+				const [lo, hi] = a < b ? [a, b] : [b, a];
+				// The range takes the anchor's state: tick a row, shift-click
+				// another, and everything between is ticked (file-manager style).
+				const value = anchor.checked;
+				for (let i = lo; i <= hi; i++) setChecked(boxes[i], value);
+			} else {
+				// Ctrl/Cmd-click, or shift-click without a valid anchor — toggle this row.
+				setChecked(checkbox, !checkbox.checked);
+			}
+		}, 0);
 	}
 
 	window.TravianQoL.register({
