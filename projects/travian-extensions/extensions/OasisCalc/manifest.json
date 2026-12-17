@@ -6,7 +6,7 @@
   },
   "manifest_version": 3,
   "name": "Travian Best Oasis Finder",
-  "version": "70.86",
+  "version": "70.87",
   "description": "Oasis scoring and farm-list sorting for Travian.",
   "icons": {
     "16": "icon16.png",
@@ -14,7 +14,7 @@
     "48": "icon.png",
     "128": "icon128.png"
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "unlimitedStorage"],
   "host_permissions": ["*://*.travian.com/*"],
   "background": {
     "service_worker": "background.js",

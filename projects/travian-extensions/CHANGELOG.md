@@ -1,5 +1,9 @@
 # Changelog
 
+## Oasis Finder 70.87 — 2026-12-17
+
+- Farm list: animals update again. Storage was full at the browser's 10 MB limit, mostly map coverage, so every scan save failed without notice. The extension now has unlimited storage, and a failed save is logged to the console.
+
 ## InactiveSearch Map Opener 5.2.0 — 2026-12-17
 
 - Each result shows how long the village and its player have gone without a population increase, from InactiveSearch's player pages plus a local 30-day village history.

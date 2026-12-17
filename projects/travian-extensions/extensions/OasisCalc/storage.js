@@ -49,7 +49,8 @@ function saveScanData() {
   (async () => {
     while (_scanDirty) {
       _scanDirty = false;
-      try { await writeScanData(); } catch (_) { /* next scan retries */ }
+      // A full storage quota once rejected every save without a trace.
+      try { await writeScanData(); } catch (err) { console.error("[OasisCalc] Scan save failed", err); }
     }
     _scanWriting = false;
   })();
