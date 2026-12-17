@@ -1,5 +1,9 @@
 # Changelog
 
+## TravAlarm 4.00 — 2026-12-17
+
+- Farm List alarms play a sound again when due. Installs muted by 3.98 are unmuted once. Clicking a ringing Farm List card silences it without restarting the timer.
+
 ## TravAlarm 3.99 and Travian QoL 1.9.32 — 2026-12-17
 
 - A farm list **Start** whose **Every (min)** interval has no travAlarm Farm List card yet adds one for that server (for example `6m Farm List`). A 6 and a 10 minute list each keep their own card; later starts restart it.

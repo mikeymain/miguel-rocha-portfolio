@@ -34,8 +34,7 @@ const DEFAULT_SOUND_CATEGORIES = {
   attack: true,
   hero: true,
   building: true,
-  // Farm List cards only flash by default; their sound can be re-enabled.
-  farmlist: false,
+  farmlist: true,
   storage: true,
   training: true,
   culture: true,
@@ -55,7 +54,7 @@ const STORAGE_KEYS = {
   DISMISSED_WORLD: "_w4wd",
   VOLUME: "_w4vol",
   SOUND_ENABLED: "_w4snd_on",
-  FARMLIST_MUTED_ONCE: "_w4fl_mute1",
+  FARMLIST_RING_ONCE: "_w4fl_ring1",
 };
 const ALARM_TICK = "_w4tick";
 
@@ -299,7 +298,7 @@ chrome.storage.local
     STORAGE_KEYS.DISMISSED_WORLD,
     STORAGE_KEYS.VOLUME,
     STORAGE_KEYS.SOUND_ENABLED,
-    STORAGE_KEYS.FARMLIST_MUTED_ONCE,
+    STORAGE_KEYS.FARMLIST_RING_ONCE,
   ])
   .then((res) => {
     // One malformed stored record must not stop the whole load: until it
@@ -347,9 +346,9 @@ chrome.storage.local
         ...res[STORAGE_KEYS.SOUND_CATEGORIES],
       };
     }
-    // One-time switch to the new silent Farm List default; a later re-enable sticks.
-    const muteFarmListOnce = !res[STORAGE_KEYS.FARMLIST_MUTED_ONCE];
-    if (muteFarmListOnce) soundCategories = { ...soundCategories, farmlist: false };
+    // One-time undo of the 3.98 Farm List mute; a later mute sticks.
+    const ringFarmListOnce = !res[STORAGE_KEYS.FARMLIST_RING_ONCE];
+    if (ringFarmListOnce) soundCategories = { ...soundCategories, farmlist: true };
     if (res[STORAGE_KEYS.VOLUME] != null) volume = res[STORAGE_KEYS.VOLUME];
     if (res[STORAGE_KEYS.SOUND_ENABLED] === false) soundEnabled = false;
 
@@ -360,10 +359,10 @@ chrome.storage.local
     // Signal that state is ready — deferred GET_ACTIVE_ALARMS can now respond
     _stateLoaded = true;
     _stateReadyResolve();
-    if (muteFarmListOnce) {
+    if (ringFarmListOnce) {
       Promise.resolve(saveState())
-        .then(() => chrome.storage.local.set({ [STORAGE_KEYS.FARMLIST_MUTED_ONCE]: true }))
-        .catch((error) => console.warn("TravAlarm could not save the Farm List mute", error));
+        .then(() => chrome.storage.local.set({ [STORAGE_KEYS.FARMLIST_RING_ONCE]: true }))
+        .catch((error) => console.warn("TravAlarm could not save the Farm List sound", error));
     }
 
     // Now safe to run the tick — alarms array is populated from storage
