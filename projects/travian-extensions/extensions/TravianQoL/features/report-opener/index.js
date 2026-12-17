@@ -14,6 +14,10 @@
 		'justifySelf', 'alignSelf', 'gridColumn', 'gridRow', 'order', 'verticalAlign',
 	];
 
+	// The report list only: a single report (?id=...) has no Delete all.
+	const isReportList = () =>
+		/\/report/.test(location.pathname) && !new URLSearchParams(location.search).has('id');
+
 	function openAllUnread() {
 		const links = [];
 
@@ -46,7 +50,10 @@
 	// The game's "Delete all reports" button: matched by class or label.
 	function findDeleteAll() {
 		const archiveBtn = document.querySelector('button.archive');
-		const root = (archiveBtn && archiveBtn.closest('form')) || document;
+		// Never fall back to the whole document: other extensions' panels
+		// (travAlarm's sidebar) have their own delete buttons.
+		const root = (archiveBtn && archiveBtn.closest('form')) || document.getElementById('content');
+		if (!root) return null;
 		return Array.from(root.querySelectorAll('button')).find((b) =>
 			b.id !== '_ro-btn' &&
 			(/\bdelete/i.test(b.className) || /delete all/i.test(b.textContent || '')));
@@ -84,6 +91,11 @@
 	// Insert an "Open Unread" button left of "Delete all reports"; fall back to
 	// after Archive. Safe to call repeatedly: the id guard prevents duplicates.
 	function injectButton() {
+		if (!isReportList()) {
+			document.getElementById('_ro-btn')?.remove();
+			ungroup();
+			return;
+		}
 		if (document.getElementById('_ro-btn')) return;
 
 		const del = findDeleteAll();

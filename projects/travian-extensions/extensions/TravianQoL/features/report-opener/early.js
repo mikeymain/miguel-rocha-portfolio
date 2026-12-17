@@ -5,6 +5,8 @@
 	const qol = window.TravianQoL;
 	const feature = qol.features.find((entry) => entry.id === 'report-opener');
 	if (!feature || !/\/report/.test(location.pathname)) return;
+	// A single report (?id=...) is not the list: no Open Unread there.
+	if (new URLSearchParams(location.search).has('id')) return;
 
 	chrome.storage.sync.get([qol.STORAGE_KEY], (res) => {
 		if (chrome.runtime?.lastError || qol.contentStarted) return;

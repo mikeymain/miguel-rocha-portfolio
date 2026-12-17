@@ -1,5 +1,9 @@
 # Changelog
 
+## Travian QoL 1.9.30 — 2026-12-17
+
+- Fix: **Open Unread** no longer appears on a single report page. It shows only on the report list, next to Delete all reports.
+
 ## Oasis Finder 70.87 — 2026-12-17
 
 - Farm list: animals update again. Storage was full at the browser's 10 MB limit, mostly map coverage, so every scan save failed without notice. The extension now has unlimited storage, and a failed save is logged to the console.
